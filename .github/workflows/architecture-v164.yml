@@ -7,6 +7,7 @@ on:
       - 'mall/render-architecture-bay-v164.js'
       - 'mall/render-architecture-atrium-v164.js'
       - 'mall/render-architecture-storefronts-v164.js'
+      - 'mall/render-architecture-interiors-v164.js'
       - 'review/architecture-v164/**'
       - 'scripts/*architecture-v164.mjs'
       - '.github/workflows/architecture-v164.yml'

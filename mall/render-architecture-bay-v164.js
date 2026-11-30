@@ -65,7 +65,7 @@ export function mountArchitectureBayV164(building){
  const floorSwaps=[];
  const G=building.geometryGroups.G;
  G.traverse(o=>{
-  if(!o.isMesh||!o.userData.walkableFloor||!o.name.startsWith('floor_original_'))return;
+  if(!o.isMesh||!o.userData.walkableFloor)return;
   const original=o.material,mat=original.clone();
   mat.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 vBayWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBayWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -88,9 +88,11 @@ export function mountArchitectureBayV164(building){
      else if(r>=6.03 && r<6.14)diffuseColor.rgb*=vec3(.74,.51,.40);
      else if(r>=6.14 && r<6.44)diffuseColor.rgb*=vec3(1.26,1.13,.92);
      else if(r>=6.44 && r<6.60)diffuseColor.rgb*=vec3(.55,.43,.33);
-    }`);
+    }
+    ${shell.storefronts.map(f=>{const mid=(f.doorStart+f.doorEnd)/2;return `if(vBayWorld.y>-.012&&vBayWorld.y<.03&&abs(p.y-(${mid.toFixed(4)}))<${(f.entryWidth/2).toFixed(4)}&&((p.x-(${f.at.toFixed(4)}))*${(-f.facing).toFixed(1)})>0.0&&((p.x-(${f.at.toFixed(4)}))*${(-f.facing).toFixed(1)})<1.18){float t=(p.x-(${f.at.toFixed(4)}))*${(-f.facing).toFixed(1)};diffuseColor.rgb*=t<.075||t>1.10?vec3(.66,.59,.46):vec3(1.08,1.03,.92);}`;}).join('\n')}
+    `);
   };
-  mat.customProgramCacheKey=()=> 'pinewood-v164-world-terrazzo';
+  mat.customProgramCacheKey=()=> 'pinewood-v164-world-terrazzo-threshold';
   floorSwaps.push({o,original,mat});
  });
  if(!floorSwaps.length)throw Error('No original structural floor surfaces found');

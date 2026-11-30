@@ -39,3 +39,12 @@ test('seven individual storefronts retain full apertures, glazing and sign aspec
  for(const f of p.fronts){assert.ok(Math.abs(f.entryWidth-4.2)<.0001);assert.equal(f.entryHeight,3.6);assert.ok(f.signRetained&&f.glazingRetained);}
  assert.ok(p.fronts.find(f=>f.room==='annex_anchor').visibleHeadroom===3.36);
 });
+
+import {architectureInteriorsV164,validateArchitectureInteriorsV164} from '../mall/architecture-interiors-v164.mjs';
+test('seven distinct interior profiles preserve the original ceiling and fitted lamp positions',()=>{
+ const shell=constructPhysicalShell({level:'G',chapter:1}),p=architectureInteriorsV164(shell);
+ assert.deepEqual(validateArchitectureInteriorsV164(p,shell),[]);
+ assert.equal(p.rooms.length,7);assert.equal(p.area,2461);assert.equal(p.sourceFixtures,35);
+ assert.equal(p.lights.length,2);assert.ok(p.parts.length>80);assert.ok(p.faces.length>20);
+ assert.ok(p.rooms.find(r=>r.id==='annex_anchor').underside>7.5);
+});
