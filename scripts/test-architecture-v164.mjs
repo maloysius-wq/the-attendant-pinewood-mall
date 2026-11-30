@@ -83,3 +83,14 @@ test('eight service rooms preserve all three real shaft apertures and five sourc
  const blocked=architectureServiceV164(G,forced);assert.deepEqual(validateServiceV164(blocked,G,forced),[]);
  assert.equal(blocked.parts.filter(q=>q.room==='training_t04').length,0);
 });
+
+import {architectureSectionV164,validateSectionV164} from '../mall/architecture-section-v164.mjs';
+test('measured section removes actual redundant slab and masonry volumes without changing walkable floors',()=>{
+ const shells=['G','B1','M1'].map(level=>constructPhysicalShell({level,chapter:6}));
+ const before=JSON.stringify(shells),q=architectureSectionV164(shells);
+ assert.deepEqual(validateSectionV164(q,shells),[]);assert.equal(JSON.stringify(shells),before);
+ assert.equal(q.overlapArea,387);assert.ok(Math.abs(q.removedSlabVolume-66.78)<.001);
+ assert.equal(q.pairs.length,7);assert.equal(q.stairs.length,2);assert.equal(q.finishes.length,16);
+ assert.ok(q.parts.filter(b=>b.id.startsWith('freight_')).every(b=>b.x1>=18.5&&b.x2<=22.5&&b.z1>=-115.8&&b.z2<=-110.5));
+ assert.ok(q.slabs.find(s=>s.room==='east_gallery').pieces.some(b=>Math.abs(b.top-b.bottom-.02)<.001));
+});
