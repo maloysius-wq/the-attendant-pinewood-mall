@@ -40,11 +40,21 @@ test('seven individual storefronts retain full apertures, glazing and sign aspec
  assert.ok(p.fronts.find(f=>f.room==='annex_anchor').visibleHeadroom===3.36);
 });
 
-import {architectureInteriorsV164,validateArchitectureInteriorsV164} from '../mall/architecture-interiors-v164.mjs';
+import {architectureInteriorsV164,validateArchitectureInteriorsV164,retailCeilingFinishesV164} from '../mall/architecture-interiors-v164.mjs';
 test('seven distinct interior profiles preserve the original ceiling and fitted lamp positions',()=>{
  const shell=constructPhysicalShell({level:'G',chapter:1}),p=architectureInteriorsV164(shell);
  assert.deepEqual(validateArchitectureInteriorsV164(p,shell),[]);
  assert.equal(p.rooms.length,7);assert.equal(p.area,2461);assert.equal(p.sourceFixtures,35);
  assert.equal(p.lights.length,2);assert.ok(p.parts.length>80);assert.ok(p.faces.length>20);
  assert.ok(p.rooms.find(r=>r.id==='annex_anchor').underside>7.5);
+});
+
+test('coincident retail undersides receive one thin finish, not another slab',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:1}),M=constructPhysicalShell({level:'M1',chapter:1});
+ const finishes=retailCeilingFinishesV164(G,M);
+ assert.equal(finishes.length,1);
+ const f=finishes[0];assert.equal(f.room,'food_court');assert.equal(f.coincidentArea,243);
+ assert.deepEqual([f.x1,f.x2,f.z1,f.z2],[29,46,-97,-80]);
+ assert.ok(Math.abs(f.underside-f.y-.012)<1e-6);
+ assert.ok(Math.abs(f.y-5.198)<1e-6);
 });

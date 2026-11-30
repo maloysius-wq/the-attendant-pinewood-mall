@@ -105,3 +105,26 @@ export function validateArchitectureInteriorsV164(plan,shell,measuredLights=know
  if(plan.rooms.length!==7||plan.area!==2461||plan.sourceFixtures!==35||plan.ceilings.length<7)errors.push('source retail inventory changed');
  return errors;
 }
+
+/** The original G ceiling and M1 floor can share an underside (V67
+ * uses a .19 m structural floor). A thin, attached finish plane on the
+ * complete affected ceiling plate prevents coincident underside material
+ * competition in the reversible preview. Never move the structural slabs.
+ */
+export function retailCeilingFinishesV164(ground,mezzanine){
+ if(ground?.level!=='G'||mezzanine?.level!=='M1')throw Error('Actual G and M1 shells required');
+ const results=[];
+ for(const c of ground.ceilings.filter(c=>INTERIOR_PROFILES_V164[c.room])){
+  const underside=c.y-c.thickness/2;
+  let coincidentArea=0;
+  for(const p of mezzanine.floorPlates){
+   const bottom=p.y-.19;
+   if(Math.abs(bottom-underside)>.001)continue;
+   const w=Math.max(0,Math.min(c.x2,p.x2)-Math.max(c.x1,p.x1));
+   const d=Math.max(0,Math.min(c.z2,p.z2)-Math.max(c.z1,p.z1));
+   coincidentArea+=w*d;
+  }
+  if(coincidentArea>.01)results.push({id:c.id,room:c.room,x1:c.x1,x2:c.x2,z1:c.z1,z2:c.z2,underside,y:underside-.012,coincidentArea});
+ }
+ return results;
+}
