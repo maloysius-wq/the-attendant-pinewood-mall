@@ -28,14 +28,15 @@ try{
   // The original licensed 638-model game can take several minutes to load
   // under software Chromium. First await its EXISTING, proven V137 game
   // handoff using the same timeout as the successful prior Chapter 1 smoke.
+  // One bounded, timer-polled readiness gate: the V164 software-rendered
+  // frame can exceed the old separate 15s RAF-poll limit even when V138
+  // is already installed. Keep the same overall startup deadline.
   await page.waitForFunction(()=>
-   window.__PINEWOOD_CH1_V137_QA__?.getState?.().chapter===1,
+   window.__PINEWOOD_CH1_V137_QA__?.getState?.().chapter===1&&
+   !!window.__PINEWOOD_CH1_LIGHTS_V138_QA__&&
+   !!window.__PINEWOOD_V112_QA__&&
+   !!document.getElementById('chapterStartBtn')?.onclick,
    null,{timeout:540000,polling:500});
-  // Once the actual game is ready, V138 is installed synchronously inside
-  // the same relocateStoryV70 hook. Missing lighting QA is a real regression,
-  // not a reason to wait another four minutes.
-  await page.waitForFunction(()=>!!window.__PINEWOOD_CH1_LIGHTS_V138_QA__,
-   null,{timeout:15000});
  }catch(error){
   // Never consume four more minutes on a blank screen without reporting what
   // the actual production loader displayed and which original hooks mounted.
@@ -71,11 +72,13 @@ try{
  assert.equal(baseline.version,candidate?164:163);
  if(candidate){assert.equal(baseline.manifest.lighting.sourceCircuitPoints.A,5);assert.equal(baseline.manifest.lighting.sourceCircuitPoints.B,6);assert.equal(baseline.manifest.lighting.sourceCircuitPoints.C,10);}
  const bootMs=performance.now()-startup;
+ // Persist real startup and circuit measurements before any GPU screenshot.
+ await writeFile(folder+'/runtime-startup.json',JSON.stringify({candidate,bootMs,scene:baseline,before},null,2));
  for(const id of ['A','B','C']){
   assert.ok(before.sources[id].some(x=>x.kind==='light'));
   assert.ok(before.sources[id].every(x=>Math.abs(x.current-x.original*(candidate&&x.kind==='light'?.16/4.5:.16))<.00001));
  }
- await page.screenshot({path:folder+'/chapter1-before-power.png',timeout:120000,
+ await page.screenshot({path:folder+'/chapter1-before-power.png',timeout:candidate?240000:120000,
   animations:'disabled'});
  const sequence=await page.evaluate(()=>{
   const qa=window.__PINEWOOD_CH1_V137_QA__,lit=window.__PINEWOOD_CH1_LIGHTS_V138_QA__;
@@ -97,7 +100,8 @@ try{
     'original architectural '+id+' '+element.kind+' did not follow real breaker');
   }
  }
- await page.screenshot({path:folder+'/chapter1-all-three-powered.png',timeout:120000,
+ await writeFile(folder+'/actual-circuit-states.json',JSON.stringify(sequence,null,2));
+ await page.screenshot({path:folder+'/chapter1-all-three-powered.png',timeout:candidate?240000:120000,
   animations:'disabled'});
  // Measure actual rendered-frame intervals, not an invented FPS value.
  const frames=await page.evaluate(()=>new Promise(resolve=>{
