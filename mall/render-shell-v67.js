@@ -85,7 +85,7 @@ async function preloadTextures(paths){
 }
 function renderFloor(group,p,mats){
  const w=p.x2-p.x1,d=p.z2-p.z1;
- const material=p.id==='v126_original_sunburst_arcade_carpet'?mats.sunburstCarpet:p.material==='terrazzo'?mats.terrazzo:p.material==='carpet'?mats.carpet:mats.tiles;
+ const material=p.id==='v126_original_sunburst_arcade_carpet'?mats.sunburstCarpet:p.material==='terrazzo'?mats.terrazzo:p.material==='carpet'?mats.carpet:p.material==='concrete'?mats.outer:mats.tiles;
  const mesh=addBox(group,'floor_'+p.id,(p.x1+p.x2)/2,p.y-.095,(p.z1+p.z2)/2,w,.19,d,material);
  mesh.userData.walkableFloor=true;return mesh;
 }

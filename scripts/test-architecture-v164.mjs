@@ -21,7 +21,7 @@ test('raised roof carries glazing on five existing paired column rows, all servi
  assert.equal(ATRIUM_V164.fountain.outer,5.57);assert.ok(ATRIUM_V164.fountain.copingTop<=.83);
 });
 
-import {constructPhysicalShell,mezzStairFloorOpeningV164,northAnnexRoofProjectionV164,validatePhysicalShell,isSegmentBlocked} from '../mall/physical-shell-v67.mjs';
+import {constructPhysicalShell,mezzStairFloorOpeningV164,northAnnexRoofProjectionV164,employeeExitApronV164,validatePhysicalShell,isSegmentBlocked} from '../mall/physical-shell-v67.mjs';
 import {architectureGalleriesV164,validateArchitectureGalleriesV164} from '../mall/architecture-galleries-v164.mjs';
 test('both full-length galleries are measured against actual ceiling and column geometry',()=>{
  const shell=constructPhysicalShell({level:'G',chapter:1}),p=architectureGalleriesV164(shell);
@@ -231,4 +231,28 @@ test('Stage 11B all seven accepted M1 edge closures have one canonical physical 
   }
  }
  assert.ok(nav.canStand(51,-103));assert.ok(nav.canStand(20,-98));
+});
+
+test('Stage 11B actual exit apron supports all released walk cells and weather headers remain overhead',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:6}),p=employeeExitApronV164();
+ const a=G.floorPlates.find(f=>f.id===p.id);
+ assert.deepEqual(a,p);
+ assert.ok(G.floorPlates.filter(f=>f.id!==p.id).every(f=>Math.min(f.x2,p.x2)-Math.max(f.x1,p.x1)<=1e-6||Math.min(f.z2,p.z2)-Math.max(f.z1,p.z1)<=1e-6));
+ const unlocked=buildGameplayLayoutV70({chapter:6,level:'G'}),locked=buildGameplayLayoutV70({chapter:4});
+ for(let x=86;x<=89;x++)for(let z=-43;z<=-41;z++){
+  const key=x+','+z;
+  assert.equal(unlocked.tags.get(key),'east_employee_exit_apron');
+  assert.ok(x>=p.x1&&x<=p.x2&&z>=p.z1&&z<=p.z2);
+  assert.ok(locked.tags.get(key)!=='east_employee_exit_apron');
+ }
+ assert.ok(unlocked.canStand(89,-42));
+ const ext=architectureExteriorV164(G);
+ for(const h of ext.headers){
+  const w=G.walls.find(w=>w.id===h.sourceWallId);
+  assert.ok(w&&w.role==='lintel'&&w.bottom>=2.5);
+  assert.ok(!unlocked.colliders.some(c=>c.id===w.id));
+ }
+ assert.ok(!isSegmentBlocked(G,{x:85.5,z:-42},{x:86.5,z:-42}));
+ assert.ok(!isSegmentBlocked(G,{x:46.5,z:-99},{x:47.5,z:-99}));
+ assert.deepEqual(validatePhysicalShell(G),[]);
 });

@@ -237,6 +237,13 @@ function verticalTransitions(level){
 function fixture(id,model,roomId,x,z,targetHeight){
  return {id,model,room:roomId,x,z,y:levelData(room(roomId).level).y,targetHeight};
 }
+/** Shared physical exterior threshold; all chapters see the same slab,
+ * but only the existing chapter-six release grants exterior traversal. */
+export function employeeExitApronV164(){
+ const d=MALL.doors.find(d=>d.id==='east_employee_exit');
+ if(!d||d.x!==MALL.footprints.annex.x2||d.minChapter!==6)throw Error('Canonical exit changed');
+ return {...rect(d.x,d.x+3.5,d.z-1.7,d.z+1.7),id:'v164_employee_exit_apron',y:0,material:'concrete'};
+}
 function floorPlates(level){
  const y=levelData(level).y;
  if(level==='G'){
@@ -273,7 +280,7 @@ function floorPlates(level){
    {...ANNEX_SPINE_V127B.floor,id:'v127b_original_annex_staff_tile',y,material:'tile'},
    {...rect(ANNEX_ANCHOR_ROOM_V128.x1,ANNEX_ANCHOR_ROOM_V128.x2,
     ANNEX_ANCHOR_ROOM_V128.z1,ANNEX_ANCHOR_ROOM_V128.z2),
-    id:'v128_northstar_original_retail_tile',y,material:'tile'}];
+    id:'v128_northstar_original_retail_tile',y,material:'tile'},employeeExitApronV164()];
  }
  if(level==='B1')return [{...MALL.footprints.B1,id:'basement',y,material:'tile'}];
  return MALL.rooms.filter(r=>r.level==='M1').flatMap(r=>
@@ -330,6 +337,21 @@ function structuralClosuresV164(shell){
   if(shell.walls.some(w=>overlaps(w)&&Math.min(w.top,bottom+height)-Math.max(w.bottom,bottom)>EPS))
    throw Error('V164 closure duplicates source masonry '+id);
   out.push(wall(id,axis,at,start,end,bottom,height,'concrete',role));
+ }
+ if(level==='G'){
+  // Exact existing Stage 9 weather headers, now part of the source shell.
+  // Both begin above the real access opening; no walk-level collider.
+  const exit=MALL.doors.find(d=>d.id==='east_employee_exit');
+  if(!exit||exit.x!==86||exit.z!==-42)throw Error('V164 exit header source changed');
+  const headers=[
+   wall('v164_employee_exit_header','x',exit.x,exit.z-1,exit.z+1,2.5,6,'concrete','lintel'),
+   wall('v164_expansion_weather_header','x',MALL.footprints.original.x2,-101.2,-96.8,8.5,4.3,'concrete','lintel')
+  ];
+  for(const w of headers){
+   if(shell.walls.some(o=>o.axis===w.axis&&near(o.at,w.at)&&Math.min(o.end,w.end)-Math.max(o.start,w.start)>EPS&&Math.min(o.top,w.top)-Math.max(o.bottom,w.bottom)>EPS))
+    throw Error('V164 weather header overlaps source '+w.id);
+   out.push({...w,thickness:.46});
+  }
  }
  // G's west/north employee edges are already enclosed by the V116
  // shuttered tenants and boiler plant. Never duplicate those source

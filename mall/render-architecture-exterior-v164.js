@@ -20,7 +20,11 @@ export function mountArchitectureExteriorV164(building,stage){
  }
  if(stage)for(const b of p.front)add(front,b);
  for(const b of p.envelope)add(root,b);
- for(const b of p.headers)add(root,b);
+ for(const b of p.headers){
+  const o=building.geometryGroups.G.getObjectByName(b.sourceWallId);
+  if(!o?.isMesh)throw Error('Missing physical exterior header '+b.sourceWallId);
+  swaps.push({o,old:o.material,mat:mats[b.mat]});
+ }
  // Reuse the actual local asphalt material, scaled to its original
  // world-metre UV density. Keep the original front lot geometry intact.
  if(stage){

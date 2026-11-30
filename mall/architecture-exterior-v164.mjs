@@ -63,8 +63,12 @@ export function architectureExteriorV164(shell){
  const east=shell.walls.filter(w=>w.role==='exterior'&&w.axis==='x'&&w.at===exit.x);
  const seam=shell.walls.filter(w=>w.role==='exterior'&&w.axis==='x'&&w.at===a.x2);
  if(!east.some(w=>Math.abs(w.end-(exit.z-exit.width/2))<E)||!east.some(w=>Math.abs(w.start-(exit.z+exit.width/2))<E)||!seam.some(w=>Math.abs(w.end+101.2)<E)||!seam.some(w=>Math.abs(w.start+96.8)<E))throw Error('Source envelope apertures changed');
- add(headers,'employee_exit_header','annex',exit.x-.23,exit.x+.23,exit.height,8.5,exit.z-exit.width/2,exit.z+exit.width/2);
- add(headers,'expansion_weather_header','original',a.x2-.23,a.x2+.23,8.5,12.8,-101.2,-96.8);
+ for(const [id,mat] of [['employee_exit_header','annex'],['expansion_weather_header','original']]){
+  const w=shell.walls.find(w=>w.id==='v164_'+id);
+  if(!w||w.axis!=='x'||w.role!=='lintel'||w.thickness!==.46)throw Error('Missing canonical weather header '+id);
+  add(headers,id,mat,w.at-w.thickness/2,w.at+w.thickness/2,w.bottom,w.top,w.start,w.end);
+  headers.at(-1).sourceWallId=w.id;
+ }
  // A limited, level, review-only paved perimeter. No new walkable floor
  // inside the footprint, no new parking marks or changes to cinematic lot.
  // Its inner edges are the real shell; front edge ends at the sidewalk.
