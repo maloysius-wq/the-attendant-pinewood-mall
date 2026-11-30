@@ -541,7 +541,10 @@ window.__PINEWOOD_OPENING_V34__={
    mode:active.root.dataset.renderWorld||'exterior',
    interiorReady:!!active.interiorBuilding?.firstFrameFullyLoaded,
    uniqueLicensedModels:active.interiorBuilding?.uniqueModels||0,
-   retiredInteriorMeshes:active.stage?.retiredInteriorMeshes??null
+   retiredInteriorMeshes:active.stage?.retiredInteriorMeshes??null,
+   architectureVersion:active.interiorBuilding?.architectureV164?.version??null,
+   architectureStageAttached:active.interiorBuilding?.architectureV164?.stageAttached??false,
+   architectureCircuits:active.interiorBuilding?.architectureV164?.getRuntimeCircuits()??null
   }:null;},
  get handheldPhone(){return active?.handheld?.status||null;},
  qaRenderNow(){

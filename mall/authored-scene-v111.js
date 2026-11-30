@@ -206,8 +206,11 @@ export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady
   const composed={...building,authored};
   if(architectureCandidate&&authored.source==='published'){
    architecture=mountSharedArchitectureV164(composed,{stage:await Promise.resolve(openingStageReady)});
+   // Film and game start from exactly the same pre-breaker state.
+   architecture.setRuntimeCircuits([],chapter===1);
   }
-  composed.dispose=()=>{architecture?.dispose();authored.dispose();building.dispose();};
+  let disposed=false;
+  composed.dispose=()=>{if(disposed)return;disposed=true;architecture?.dispose();authored.dispose();building.group.removeFromParent();building.dispose();};
   return composed;
  }catch(e){architecture?.dispose();authored?.dispose();building.dispose();throw e;}
 }
