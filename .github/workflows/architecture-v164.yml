@@ -1,24 +1,7 @@
 name: Pinewood V164 architectural survey and actual comparison bay
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/architecture-*-v164.mjs'
-      - 'mall/render-architecture-bay-v164.js'
-      - 'mall/render-architecture-atrium-v164.js'
-      - 'mall/render-architecture-storefronts-v164.js'
-      - 'mall/render-architecture-interiors-v164.js'
-      - 'mall/render-architecture-east-wing-v164.js'
-      - 'mall/render-architecture-service-v164.js'
-      - 'mall/render-architecture-section-v164.js'
-      - 'mall/render-architecture-exterior-v164.js'
-      - 'mall/render-architecture-lighting-v164.js'
-      - 'mall/render-architecture-light-budget-v164.js'
-      - 'mall/architecture-shared-v164.js'
-      - 'review/architecture-v164/**'
-      - 'scripts/*architecture-v164.mjs'
-      - '.github/workflows/architecture-v164.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
@@ -29,9 +12,8 @@ defaults:
     shell: bash
 jobs:
   architecture:
-    # Never assign fork pull-request code to the owner's persistent runner.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

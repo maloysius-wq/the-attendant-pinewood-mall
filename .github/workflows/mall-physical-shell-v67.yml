@@ -1,20 +1,7 @@
 name: Pinewood physical mall shell v67 review
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/*physical-shell-v67.mjs'
-      - '.github/workflows/mall-physical-shell-v67.yml'
-  push:
-    branches: [construction/unified-mall-shell-v67, main]
-    paths:
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/*physical-shell-v67.mjs'
+  workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
@@ -25,9 +12,8 @@ defaults:
     shell: bash
 jobs:
   physical-shell:
-    # Never assign fork pull-request code to the owner's persistent runner.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4

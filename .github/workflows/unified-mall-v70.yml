@@ -28,9 +28,8 @@ defaults:
     shell: bash
 jobs:
   physical-world-navigation:
-    # Never assign fork pull-request code to the owner's persistent runner.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:

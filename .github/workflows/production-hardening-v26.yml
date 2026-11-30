@@ -19,9 +19,8 @@ defaults:
     shell: bash
 jobs:
   hardening:
-    # Never assign fork pull-request code to the owner's persistent runner.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +68,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save playwright@1.55.0
-          npx playwright install chromium # OS dependencies must already be provisioned on the owner runner
+          npx playwright install chromium
 
       - name: Start local Pinewood server
         run: |

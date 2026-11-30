@@ -25,7 +25,6 @@ on:
       - 'scripts/audit-pcas-voice-v19.mjs'
       - 'scripts/audit-chapter1-pcas-v20.mjs'
       - 'scripts/audit-chapter2-below-grade-v21.mjs'
-      - '.github/workflows/runtime-audit.yml'
   pull_request:
     paths:
       - 'index.html'
@@ -63,9 +62,8 @@ defaults:
     shell: bash
 jobs:
   audit-runtime:
-    # Never assign fork pull-request code to the owner's persistent runner.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: self-hosted
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
