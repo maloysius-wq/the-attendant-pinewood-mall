@@ -87,6 +87,14 @@ Cassette Castle fixture/merchandise placement rules:
 - For runtime changes, verify the GitHub Pages deployment and relevant targeted checks. Report unrelated asynchronous/background CI separately; do not stall the development handoff waiting for every workflow in the repository.
 - Do not expand focused-workflow path filters into all of `scripts/**` unless there is a concrete dependency that justifies it.
 
+## Self-hosted CI runner rule (owner request 2026-11-30)
+
+- Use the owner's existing `self-hosted` GitHub Actions runner for Pinewood verification and release hardening moving forward. Do not fall back to GitHub-hosted runners without explicit owner approval.
+- Use the existing documented label `self-hosted`; do not invent platform/custom labels. Existing CI requires Bash, Python 3, Node 22, curl, Chromium and Playwright system dependencies. Verify actual runner assignment and errors before claiming execution.
+- Never execute fork pull-request code on the persistent owner runner. Only owner-controlled same-repository branches and trusted push/dispatch/release/schedule events may use it. Use least-privilege permissions and isolated synthetic browser contexts; never access owner Builder drafts or machine-local secrets. Do not install system packages or modify machine configuration without explicit approval.
+- Migrate focused legacy workflows when they are next used; do not mass-trigger the historical suite. Prefer scoped CI and cancel superseded same-workflow runs via concurrency; do not interpret old hosted queue entries as self-hosted verification.
+- Initial migration covers V164 architecture, editable Builder, actual runtime/film, matched performance, unified navigation, physical shell, runtime audit and release hardening. Other historical workflows still require migration before future use. No runtime changes are implied by runner selection.
+
 ## Session startup
 
 1. Use the GitHub plugin.
