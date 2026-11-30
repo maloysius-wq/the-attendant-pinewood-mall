@@ -4,6 +4,8 @@ import {installMallPlantersV63} from './landscape-v63.js?v=81';
 import {installParkingMarkingsV84} from './parking-markings-v84.js';
 import {installParkingPropsV84} from './parking-props-v84.js';
 import {ENTRY_CODE,keypadCenter} from './keypad-spec-v72.mjs';
+import {localArchitectureCandidateV164} from '../mall/architecture-candidate-v164.mjs';
+import {featherStormSkyTextureV164} from './storm-sky-seam-v164.mjs';
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const lit=(color,intensity=.4)=>new THREE.MeshStandardMaterial({color,roughness:.73,emissive:color,emissiveIntensity:intensity});
@@ -57,7 +59,7 @@ export const shots={
  inside:{pos:v(12,1.73,-24.2),end:v(10,1.73,-26.1),look:v(0,2.4,-40),endLook:v(0,2.4,-40)},
  interiorWide:{pos:v(10,1.73,-26.1),end:v(6.7,1.73,-28.1),look:v(0,2.5,-39),endLook:v(0,2.5,-39)}
 };
-export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=false}={}){
+export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=false,seamlessSky=localArchitectureCandidateV164()}={}){
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x111a22);scene.fog=new THREE.FogExp2(0x18242a,.010);
  const world=new THREE.Group();scene.add(world);
  const concrete=mat(0x727069,.96),steel=mat(0x48545a,.72,.37),facade=mat(0x586367,.96),dark=mat(0x1d292d,.92),windowMat=glass();
@@ -264,7 +266,8 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
      texture.colorSpace=THREE.SRGBColorSpace;
      texture.mapping=THREE.EquirectangularReflectionMapping;
      texture.anisotropy=8;
-     return {state:'ready',file:'storm-night-sky.jpg',texture};
+     const seam=seamlessSky?featherStormSkyTextureV164(texture):null;
+     return {state:'ready',file:'storm-night-sky.jpg',texture,seam};
     })
   :Promise.resolve({state:'legacy'});
  const environmentReady=upgradeOpeningSceneV37({
@@ -275,7 +278,7 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
   // The v37 atmosphere sets a fallback flat color while loading. Apply the
   // panoramic midnight cloud texture only AFTER it finishes to avoid a race.
   if(sky.texture)scene.background=sky.texture;
-  status.sidewalk=sidewalk;status.sky={state:sky.state,file:sky.file||null};
+  status.sidewalk=sidewalk;status.sky={state:sky.state,file:sky.file||null,...(sky.seam?{seam:sky.seam}:{})};
   return status;
  });
  stage.assetReady=useImportedLandscape

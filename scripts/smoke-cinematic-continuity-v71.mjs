@@ -38,7 +38,7 @@ try{
   const qa=window.__PINEWOOD_OPENING_V34__;
   return{startup:qa.startupStatus,world:qa.cinematicWorld,
    clock:qa.dashboardClock,facade:qa.environmentV37?.facadeV65,
-   landscape:qa.environmentV37?.landscape,rain:qa.sceneStats?.rainParticles,
+   landscape:qa.environmentV37?.landscape,sky:qa.environmentV37?.sky,rain:qa.sceneStats?.rainParticles,
    css:getComputedStyle(document.querySelector('#pwm-opening')).userSelect};
  });
  assert.equal(initial.startup.firstFrameRendered,true);
@@ -46,6 +46,7 @@ try{
  assert.equal(initial.world.architectureVersion,candidate?164:null);
  if(candidate){
   assert.equal(initial.world.architectureStageAttached,true);
+  assert.ok(initial.sky?.seam?.edgeDeltaAfter===0&&initial.sky.seam.band>0,'actual candidate storm sky wraps');
   for(const list of Object.values(initial.world.architectureCircuits))for(const s of list)assert.ok(Math.abs(s.current-s.original*(s.kind==='light'?.16/4.5:.16))<1e-5,'film starts in actual unpowered state');
  }
  const bootMs=performance.now()-startup;

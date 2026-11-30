@@ -278,3 +278,17 @@ test('V164 light budget culls only zero or finite off-frustum point lights and r
  budget.setEnabled(false);other.onBeforeRender(null,other,camera,null);assert.equal(off.visible,true);other.onAfterRender(null,other,camera,null);
  budget.dispose();assert.equal(scene.onBeforeRender,b);assert.equal(scene.onAfterRender,a);assert.ok(off.visible&&zero.visible);assert.equal(retired.visible,false);
 });
+
+import {featherStormSkyPixelsV164} from '../opening/storm-sky-seam-v164.mjs';
+test('V164 storm longitude seam matches exactly and never changes central image or alpha',()=>{
+ const w=400,h=6,rgba=new Uint8ClampedArray(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;rgba.set([x<200?20+y:180+y,x%256,75+y,200+y],i);}
+ const old=rgba.slice(),q=featherStormSkyPixelsV164(rgba,w,h);
+ assert.equal(q.band,14);assert.ok(q.edgeDeltaBefore>0);assert.equal(q.edgeDeltaAfter,0);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4;assert.equal(rgba[i+3],old[i+3]);
+  if(x>=q.band-1&&x<=w-q.band)assert.deepEqual(rgba.slice(i,i+4),old.slice(i,i+4));
+ }
+ for(let y=0;y<h;y++)assert.deepEqual(rgba.slice(y*w*4,y*w*4+3),rgba.slice((y*w+w-1)*4,(y*w+w-1)*4+3));
+ assert.throws(()=>featherStormSkyPixelsV164(rgba,1,1));
+});
