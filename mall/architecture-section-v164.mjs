@@ -77,7 +77,10 @@ export function architectureSectionV164(shells){
  const stairs=[...B.stairs.filter(s=>s.bottomLevel==='B1'),...G.stairs.filter(s=>s.bottomLevel==='G')];
  for(const s of stairs)for(const [i,t] of s.steps.entries())if(i%4===0||i===s.steps.length-1)for(const sign of [-1,1]){
   const x=t.x+sign*(s.width/2+.12),z=t.z;
-  add('stair_post_'+s.id+'_'+i+'_'+sign,'trim',x-.035,x+.035,t.y,t.y+.78,z-.035,z+.035);
+  const first=s.steps[0],last=s.steps.at(-1),railY=s.bottomY+.86+(z-first.z)*s.rise/(last.z-first.z);
+  const edge=t.x+sign*s.width/2;
+  add('stair_post_'+s.id+'_'+i+'_'+sign,'trim',x-.035,x+.035,t.y-.06,railY,z-.035,z+.035);
+  add('stair_bracket_'+s.id+'_'+i+'_'+sign,'trim',Math.min(x,edge)-.035,Math.max(x,edge)+.035,t.y-.10,t.y-.045,z-.07,z+.07);
  }
  // Actual B1/M1 ceilings only, no fixtures over open shafts or overlap
  // voids. One modest mounted luminaire per sufficiently large plate.
