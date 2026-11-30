@@ -14,7 +14,7 @@ export function mountArchitectureAtriumV164(building){
  if(retired.length!==11)throw Error('Unexpected original atrium light inventory '+retired.length);
  const originalVisibility=retired.map(o=>o.visible);
  const root=new THREE.Group();root.name='V164 review-only reconstructed atrium';
- const roof=new THREE.Group();roof.name='pitched glazing and truss structure';root.add(roof);
+ const roof=new THREE.Group();roof.name='pitched glazing and truss structure';roof.userData.architectureOverheadV164=true;root.add(roof);
  const fountain=new THREE.Group();fountain.name='original footprint rebuilt dry fountain';fountain.position.set(0,0,-71);root.add(fountain);
  const make=(color,options={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...options});
  const mats={

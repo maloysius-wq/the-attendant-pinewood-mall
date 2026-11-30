@@ -29,7 +29,18 @@ export function mountSharedArchitectureV164(building,{stage=null}={}){
   lightBudget=mountArchitectureLightBudgetV164(building,{stage});
  }catch(e){lightBudget?.dispose();for(const l of layers.reverse())l.dispose();throw e;}
  const manifest={...parts.bay.manifest,...Object.fromEntries(Object.entries(parts).filter(([id])=>id!=='bay').map(([id,l])=>[id,l.manifest]))};
- let enabled=true,disposed=false;
+ // Only explicitly tagged overhead assemblies follow the canonical roof
+ // cutaway. Keep all source wall, floor, stairs and editable identities.
+ const overhead=[];
+ building.group.traverse(o=>{if(o.userData.architectureOverheadV164)overhead.push({o,original:o.visible});});
+ const originalSetRoofVisible=building.setRoofVisible;
+ let enabled=true,disposed=false,roofVisible=building.roofs.visible&&building.ceilings.visible;
+ function syncOverhead(){for(const s of overhead)s.o.visible=roofVisible&&s.original;}
+ function setRoofVisible(v){
+  if(disposed)throw Error('V164 assembly disposed');
+  roofVisible=!!v;originalSetRoofVisible.call(building,roofVisible);syncOverhead();
+ }
+ building.setRoofVisible=setRoofVisible;syncOverhead();
  const api={version:164,manifest,mountMs:performance.now()-start,stageAttached:!!stage,
   setEnabled(value){
    if(disposed)throw Error('V164 assembly disposed');
@@ -37,13 +48,16 @@ export function mountSharedArchitectureV164(building,{stage=null}={}){
    enabled=!!value;lightBudget.setEnabled(enabled);
    // Forward compose, reverse unwind: shader/material swaps are layered.
    for(const l of enabled?layers:[...layers].reverse())l.setEnabled(enabled);
+   syncOverhead();
   },
+  setRoofVisible,
+  getRoofState(){return {roofVisible:building.roofs.visible,ceilingsVisible:building.ceilings.visible,overheadNodes:overhead.length,overheadVisible:enabled?overhead.filter(s=>s.o.visible).length:0};},
   setPower(mode){parts.lighting.setPower(mode);},
   getPower(){return parts.lighting.getPower();},
   setRuntimeCircuits(active,chapter1){parts.lighting.setRuntimeCircuits(active,chapter1);},
   getRuntimeCircuits(){return parts.lighting.getRuntimeCircuits();},
   getRenderLightBudget(){return lightBudget.getState();},
-  dispose(){if(disposed)return;disposed=true;lightBudget.dispose();for(const l of [...layers].reverse())l.dispose();delete building.architectureV164;}
+  dispose(){if(disposed)return;disposed=true;if(building.setRoofVisible===setRoofVisible)building.setRoofVisible=originalSetRoofVisible;lightBudget.dispose();for(const l of [...layers].reverse())l.dispose();delete building.architectureV164;}
  };
  building.architectureV164=api;
  return api;

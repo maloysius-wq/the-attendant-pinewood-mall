@@ -20,14 +20,15 @@ export function mountArchitectureBayV164(building){
   darkLens:make(0x777970)
  };
  const geo=new THREE.BoxGeometry(1,1,1),matrix=new THREE.Matrix4(),groups=new Map();
- for(const p of parts){if(!groups.has(p.mat))groups.set(p.mat,[]);groups.get(p.mat).push(p);}
- for(const [key,items] of groups){
-  const mesh=new THREE.InstancedMesh(geo,mats[key],items.length);mesh.name='v164_'+key;
+ for(const p of parts){const key=p.kind+'_'+p.mat;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);}
+ for(const items of groups.values()){
+  const key=items[0].mat,mesh=new THREE.InstancedMesh(geo,mats[key],items.length);mesh.name='v164_'+key;
+  if(items[0].kind==='overhead')mesh.userData.architectureOverheadV164=true;
   for(const [i,p] of items.entries())mesh.setMatrixAt(i,matrix.makeScale(p.w,p.h,p.d).setPosition(p.x,p.y,p.z));
   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.receiveShadow=true;root.add(mesh);
  }
  for(const p of plan.lights){
-  const l=new THREE.PointLight(0xe8d8ae,42,17,2);l.position.set(p.x,p.y,p.z);l.userData.chapter1CircuitV138=p.room==='west_gallery'?'B':'C';root.add(l);
+  const l=new THREE.PointLight(0xe8d8ae,42,17,2);l.position.set(p.x,p.y,p.z);l.userData.chapter1CircuitV138=p.room==='west_gallery'?'B':'C';l.userData.architectureOverheadV164=true;root.add(l);
  }
  // World-space wall material at the original masonry boundary, not
  // decorative boxes blocking walkways. Geometry is a 3mm finish face.

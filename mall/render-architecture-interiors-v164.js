@@ -59,7 +59,7 @@ export function mountArchitectureInteriorsV164(building){
     uv.needsUpdate=true;geometries.push(g);
     const m=new THREE.Mesh(g,ceilingMat);m.name='v164_attached_ceiling_finish_'+f.id;
     m.rotation.x=Math.PI/2;m.position.set((f.x1+f.x2)/2,f.y,(f.z1+f.z2)/2);
-    m.receiveShadow=true;root.add(m);attachedFinishes++;
+    m.receiveShadow=true;m.userData.architectureOverheadV164=true;root.add(m);attachedFinishes++;
    }
   }
   const mats={beam:make(p.beam,{map:plasterMap}),trim:make(p.trim,{metalness:.24}),slot:make(0x3a3936),lens:make(0xded2b8,{emissive:0xe3cfa0,emissiveIntensity:.50})};
@@ -67,7 +67,7 @@ export function mountArchitectureInteriorsV164(building){
    const items=plan.parts.filter(q=>q.room===r.id&&q.mat===key);if(!items.length)continue;
    const mesh=new THREE.InstancedMesh(unit,mat,items.length);mesh.name='v164_interior_'+r.id+'_'+key;
    for(const [i,q] of items.entries())mesh.setMatrixAt(i,new THREE.Matrix4().makeScale(q.w,q.h,q.d).setPosition(q.x,q.y,q.z));
-   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.receiveShadow=true;root.add(mesh);batchCount++;
+   mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.receiveShadow=true;mesh.userData.architectureOverheadV164=true;root.add(mesh);batchCount++;
   }
   const wm=make(p.wall,{map:sourceWall.material.map,side:THREE.FrontSide});
   worldShader(wm,'v164_retail_wall_'+r.id,`
@@ -90,7 +90,7 @@ export function mountArchitectureInteriorsV164(building){
    root.add(m);
   }
  }
- for(const p of plan.lights){const l=new THREE.PointLight(0xe8d3ad,28,15,2);l.position.set(p.x,p.y,p.z);l.userData.chapter1CircuitV138='C';root.add(l);}
+ for(const p of plan.lights){const l=new THREE.PointLight(0xe8d3ad,28,15,2);l.position.set(p.x,p.y,p.z);l.userData.chapter1CircuitV138='C';l.userData.architectureOverheadV164=true;root.add(l);}
  building.group.add(root);
  function setEnabled(v){root.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;}
  setEnabled(true);

@@ -16,7 +16,7 @@ export function mountArchitectureEastWingV164(building){
   const items=plan.parts.filter(p=>p.mat===key);if(!items.length)continue;
   const mesh=new THREE.InstancedMesh(unit,mat,items.length);mesh.name='v164_east_wing_'+key;
   for(const [i,p] of items.entries())mesh.setMatrixAt(i,new THREE.Matrix4().makeScale(p.w,p.h,p.d).setPosition(p.x,p.y,p.z));
-  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.receiveShadow=true;root.add(mesh);batches++;
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.receiveShadow=true;mesh.userData.architectureOverheadV164=true;root.add(mesh);batches++;
  }
  function shader(mat,key,code){
   mat.onBeforeCompile=s=>{
@@ -59,7 +59,7 @@ export function mountArchitectureEastWingV164(building){
   m.receiveShadow=true;root.add(m);
  }
  for(const l of plan.connectors.filter(l=>l.power>0)){
-  const light=new THREE.PointLight(0xe6d4ad,19*l.power,9,2);light.name='v164_existing_connector_circuit_review';light.position.set(l.x,l.y,l.z);light.userData.chapter1CircuitV138='C';root.add(light);
+  const light=new THREE.PointLight(0xe6d4ad,19*l.power,9,2);light.name='v164_existing_connector_circuit_review';light.position.set(l.x,l.y,l.z);light.userData.chapter1CircuitV138='C';light.userData.architectureOverheadV164=true;root.add(light);
  }
  building.group.add(root);
  function setEnabled(v){root.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;}

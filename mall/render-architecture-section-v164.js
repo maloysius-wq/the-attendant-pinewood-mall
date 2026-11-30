@@ -17,10 +17,10 @@ export function mountArchitectureSectionV164(building){
  for(const [kind,items] of [['ceiling',p.slabs],['wall',p.walls]])for(const s of items){
   const old=kind==='ceiling'?building.ceilings.getObjectByName('ceiling_'+s.id):building.geometryGroups[s.level].getObjectByName(s.id);
   if(!old?.isMesh)throw Error('Missing original '+kind+' '+s.id);
-  const created=s.pieces.map((b,i)=>mesh(b,old.material,'v164_section_'+s.id+'_'+i));
+  const created=s.pieces.map((b,i)=>{const o=mesh(b,old.material,'v164_section_'+s.id+'_'+i);if(kind==='ceiling')o.userData.architectureOverheadV164=true;return o;});
   replacements.push({old,created,visible:old.visible});
  }
- for(const b of p.parts)mesh(b,mats[b.mat],'v164_section_'+b.id);
+ for(const b of p.parts){const o=mesh(b,mats[b.mat],'v164_section_'+b.id);if(/^(hall_|hanger_|level_case_|level_lens_)/.test(b.id))o.userData.architectureOverheadV164=true;}
  for(const b of p.edgeClosures){
   const o=building.geometryGroups.M1.getObjectByName(b.sourceWallId);
   if(!o?.isMesh)throw Error('Missing canonical edge '+b.sourceWallId);
@@ -46,7 +46,7 @@ export function mountArchitectureSectionV164(building){
   };mat.customProgramCacheKey=()=> 'v164_section_ceiling_'+c.level;
   swaps.push({o,old:o.material,mat});
  }
- for(const l of p.lights){const o=new THREE.PointLight(0xcdd9c9,l.power??12,l.range??9,2);o.position.set(l.x,l.y,l.z);o.name='v164_section_attached_'+l.id;root.add(o);}
+ for(const l of p.lights){const o=new THREE.PointLight(0xcdd9c9,l.power??12,l.range??9,2);o.position.set(l.x,l.y,l.z);o.name='v164_section_attached_'+l.id;o.userData.architectureOverheadV164=true;root.add(o);}
  building.group.add(root);
  function setEnabled(v){
   root.visible=!!v;

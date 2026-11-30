@@ -16,10 +16,10 @@ export function mountArchitectureExteriorV164(building,stage){
  function add(parent,b){
   const w=b.x2-b.x1,h=b.top-b.bottom,d=b.z2-b.z1,g=new THREE.BoxGeometry(w,h,d),uv=g.getAttribute('uv');
   for(let i=0;i<uv.count;i++){const f=Math.floor(i/4);uv.setXY(i,uv.getX(i)*(f<2?d:w)/2.4,uv.getY(i)*(f===2||f===3?d:h)/2.4);}uv.needsUpdate=true;geometries.push(g);
-  const o=new THREE.Mesh(g,mats[b.mat]);o.name='v164_exterior_'+b.id;o.position.set((b.x1+b.x2)/2,(b.bottom+b.top)/2,(b.z1+b.z2)/2);o.receiveShadow=true;parent.add(o);
+  const o=new THREE.Mesh(g,mats[b.mat]);o.name='v164_exterior_'+b.id;o.position.set((b.x1+b.x2)/2,(b.bottom+b.top)/2,(b.z1+b.z2)/2);o.receiveShadow=true;parent.add(o);return o;
  }
  if(stage)for(const b of p.front)add(front,b);
- for(const b of p.envelope)add(root,b);
+ for(const b of p.envelope)add(root,b).userData.architectureOverheadV164=true;
  for(const b of p.headers){
   const o=building.geometryGroups.G.getObjectByName(b.sourceWallId);
   if(!o?.isMesh)throw Error('Missing physical exterior header '+b.sourceWallId);
@@ -101,7 +101,7 @@ export function mountArchitectureExteriorV164(building,stage){
  let trims=0;
  for(const b of p.vestibule){
   const bounds=new THREE.Box3(new THREE.Vector3(b.x1,b.bottom,b.z1),new THREE.Vector3(b.x2,b.top,b.z2));
-  if(keepouts.some(k=>k.intersectsBox(bounds)))continue;add(root,b);trims++;
+  if(keepouts.some(k=>k.intersectsBox(bounds)))continue;add(root,b).userData.architectureOverheadV164=true;trims++;
  }
  const ceiling=building.ceilings.getObjectByName('ceiling_'+p.ceiling.id);
  if(!ceiling?.material)throw Error('Original vestibule ceiling missing');

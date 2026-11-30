@@ -23,7 +23,7 @@ export function mountArchitectureServiceV164(building){
    const items=plan.parts.filter(q=>q.room===room&&q.mat===key);if(!items.length)continue;
    const m=new THREE.InstancedMesh(geo,mat,items.length);m.name='v164_service_'+room+'_'+key;
    for(const [i,q] of items.entries())m.setMatrixAt(i,new THREE.Matrix4().makeScale(q.w,q.h,q.d).setPosition(q.x,q.y,q.z));
-   m.instanceMatrix.needsUpdate=true;m.computeBoundingBox();m.receiveShadow=true;root.add(m);batches++;
+   m.instanceMatrix.needsUpdate=true;m.computeBoundingBox();m.receiveShadow=true;m.userData.architectureOverheadV164=true;root.add(m);batches++;
   }
  }
  const glsl=n=>Number(n).toFixed(5);
@@ -73,7 +73,7 @@ export function mountArchitectureServiceV164(building){
   mesh.receiveShadow=true;root.add(mesh);
  }
  // Limited review-only output; actual production circuits are later work.
- for(const l of plan.lights){const o=new THREE.PointLight(0xdfd8bc,14,9,2);o.name='v164_service_attached_'+l.id;if(l.room==='security')o.userData.chapter1CircuitV138='C';o.position.set(l.x,l.y,l.z);root.add(o);}
+ for(const l of plan.lights){const o=new THREE.PointLight(0xdfd8bc,14,9,2);o.name='v164_service_attached_'+l.id;if(l.room==='security')o.userData.chapter1CircuitV138='C';o.position.set(l.x,l.y,l.z);o.userData.architectureOverheadV164=true;root.add(o);}
  building.group.add(root);
  function setEnabled(v){root.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;}
  setEnabled(true);
