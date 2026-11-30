@@ -8,7 +8,7 @@ export function mountArchitectureSectionV164(building){
  const plaster=building.ceilings.getObjectByName('ceiling_annex_threshold_ceiling_0')?.material?.map,stone=building.group.getObjectByName('v118_west_inner_01_shaft')?.material?.map;
  if(!plaster||!stone)throw Error('Missing local source materials');
  const make=(color,opts={})=>{const m=new THREE.MeshStandardMaterial({color,roughness:.87,...opts});materials.push(m);return m;};
- const mats={upper:make(0xb2a898,{map:plaster}),trim:make(0x6e766e,{metalness:.28}),pier:make(0xa49982,{map:stone}),hallCeiling:make(0xc6c6b4,{map:plaster}),shaft:make(0x7d847c,{map:stone}),housing:make(0x747b73,{metalness:.30}),lens:make(0xdcdcc5,{emissive:0xc6d4c4,emissiveIntensity:.52}),deadLens:make(0x6c756c)};
+ const mats={upper:make(0xb2a898,{map:plaster}),trim:make(0x6e766e,{metalness:.28}),pier:make(0xa49982,{map:stone}),hallCeiling:make(0xc6c6b4,{map:plaster}),adminWall:make(0xb7b5a4,{map:plaster}),shaft:make(0x7d847c,{map:stone}),housing:make(0x747b73,{metalness:.30}),lens:make(0xdcdcc5,{emissive:0xc6d4c4,emissiveIntensity:.52}),deadLens:make(0x6c756c)};
  function mesh(b,mat,name){
   const w=b.x2-b.x1,h=b.top-b.bottom,d=b.z2-b.z1,g=new THREE.BoxGeometry(w,h,d),uv=g.getAttribute('uv');
   for(let i=0;i<uv.count;i++){const f=Math.floor(i/4),u=f<2?d:w,v=f===2||f===3?d:h;uv.setXY(i,uv.getX(i)*u/3,uv.getY(i)*v/3);}uv.needsUpdate=true;geometries.push(g);
@@ -41,7 +41,7 @@ export function mountArchitectureSectionV164(building){
   };mat.customProgramCacheKey=()=> 'v164_section_ceiling_'+c.level;
   swaps.push({o,old:o.material,mat});
  }
- for(const l of p.lights){const o=new THREE.PointLight(0xcdd9c9,12,9,2);o.position.set(l.x,l.y,l.z);o.name='v164_section_attached_'+l.id;root.add(o);}
+ for(const l of p.lights){const o=new THREE.PointLight(0xcdd9c9,l.power??12,l.range??9,2);o.position.set(l.x,l.y,l.z);o.name='v164_section_attached_'+l.id;root.add(o);}
  building.group.add(root);
  function setEnabled(v){
   root.visible=!!v;
@@ -49,5 +49,5 @@ export function mountArchitectureSectionV164(building){
   for(const s of [...swaps,...stairSwaps])s.o.material=v?s.mat:s.old;
  }
  setEnabled(true);
- return {root,manifest:{slabAssemblies:p.slabs.length,overlapArea:p.overlapArea,removedSlabVolume:p.removedSlabVolume,wallPairs:p.pairs.length,removedWallVolume:p.removedWallVolume,wallAssemblies:p.walls.length,replacementMeshes:replacements.reduce((n,s)=>n+s.created.length,0),parts:p.parts.length,stairs:p.stairs.length,stairTreads:stairSwaps.length,levelCeilings:swaps.length,workingLights:p.lights.length,shaft:p.shaft,upperPublicFloorAdded:false,originalFloorTopsUnchanged:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+ return {root,manifest:{slabAssemblies:p.slabs.length,overlapArea:p.overlapArea,removedSlabVolume:p.removedSlabVolume,wallPairs:p.pairs.length,removedWallVolume:p.removedWallVolume,wallAssemblies:p.walls.length,replacementMeshes:replacements.reduce((n,s)=>n+s.created.length,0),parts:p.parts.length,stairs:p.stairs.length,stairTreads:stairSwaps.length,levelCeilings:swaps.length,workingLights:p.lights.length,shaft:p.shaft,shaftRoofY:p.shaftRoofY,edgeClosures:p.edgeClosures.length,hallFixtures:p.hallFixtures.length,hallWorking:p.hallFixtures.filter(f=>f.on).length,upperPublicFloorAdded:false,originalFloorTopsUnchanged:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }

@@ -19,7 +19,7 @@ const bound=(id,mat,x1,x2,bottom,top,z1,z2)=>({id,mat,x1,x2,bottom,top,z1,z2});
 export function architectureSectionV164(shells){
  const G=shells.find(s=>s.level==='G'),M=shells.find(s=>s.level==='M1'),B=shells.find(s=>s.level==='B1');
  if(!G||!M||!B)throw Error('All actual levels required');
- const slabs=[],walls=[],parts=[],pairs=[],lights=[],finishes=[];
+ const slabs=[],walls=[],parts=[],pairs=[],lights=[],finishes=[],edgeClosures=[],hallFixtures=[];
  const Mboxes=M.floorPlates.map(floorBox);
  for(const c of G.ceilings){
   const box=ceilingBox(c),hits=Mboxes.filter(b=>overlaps(box,b));
@@ -65,14 +65,49 @@ export function architectureSectionV164(shells){
    add('hall_rib_'+x,'pier',x-.10,x+.10,8.10,8.22,-101.9,-94.1);
    for(const z of [-101.4,-94.6])add('hanger_'+x+'_'+z,'trim',x-.045,x+.045,8.34,roof,z-.045,z+.045);
   }
+  // Fixture centers between hanger/rib rows; each casing is fixed to the
+  // underside of the new hall ceiling, not an orphaned point light.
+  const count=Math.ceil((b-a)/8);
+  for(let i=0;i<count;i++){
+   const x=a+(i+.5)*(b-a)/count,z=-98,id='hall_fixture_'+a+'_'+i;
+   add(id+'_case','housing',x-.68,x+.68,8.10,8.22,z-.29,z+.29);
+   const on=i%3!==2;
+   add(id+'_lens',on?'lens':'deadLens',x-.60,x+.60,8.075,8.10,z-.23,z+.23);
+   hallFixtures.push({id,x,z,on});if(on)lights.push({id,x,y:8.015,z,power:18,range:12});
+  }
  }
+ // The four office south walls were omitted by roomWalls' M1 footprint
+ // boundary rule. These are actual source floor edges, not new rooms.
+ // Add outward-facing enclosure volume only beyond the occupied slab,
+ // and preserve all existing walls and doorways. Same for the hall's
+ // measured exposed north edge. No new walkable surface or floor cap.
+ const edge=(id,x1,x2,z1,z2,bottom=5.4,top=8.4)=>{
+  const q=bound('edge_'+id,'adminWall',x1,x2,bottom,top,z1,z2);
+  if(M.floorPlates.some(f=>Math.min(q.x2,f.x2)-Math.max(q.x1,f.x1)>E&&Math.min(q.z2,f.z2)-Math.max(q.z1,f.z1)>E))throw Error('M1 edge closure intrudes floor '+id);
+  // Source wall intersections are intentional end joints only.
+  edgeClosures.push(q);parts.push(q);
+ };
+ for(const id of ['payroll_office','roster_records','kessler_office','contractor_ledger']){
+  const r=MALL.rooms.find(r=>r.id===id&&r.level==='M1');
+  if(!r||r.z2!==M.footprints.M1.z2||M.portals.some(p=>p.axis==='z'&&Math.abs(p.at-r.z2)<E&&(p.from===id||p.to===id)))throw Error('M1 outer edge changed '+id);
+  const existing=M.walls.some(w=>w.axis==='z'&&Math.abs(w.at-r.z2)<E&&Math.min(w.end,r.x2)-Math.max(w.start,r.x1)>E);
+  if(existing)throw Error('M1 wall already exists '+id);
+  edge(id,r.x1,r.x2,r.z2,r.z2+.24);
+ }
+ edge('hall_north',11.15,47,-102.24,-102,5.4,8.34);
+ // Source south parapet remains: close only the open area above it,
+ // with one short edge closure for the remaining metre before payroll.
+ edge('hall_south_above_guard',11.15,29,-94,-93.76,6.65,8.34);
+ edge('hall_south_gap',29,30,-94,-93.76,5.4,8.34);
  // Shaft lining is wholly inside the existing G void. Two open approach
  // faces retained (west/south); no floor or lid or B1 walkable wall.
  const shaft=G.verticals.find(v=>v.type==='elevator')?.shaft;
  if(!shaft)throw Error('Actual freight shaft missing');
- add('freight_north','shaft',shaft.x1+.02,shaft.x2-.02,-.19,3.54,shaft.z1+.02,shaft.z1+.18);
- add('freight_east','shaft',shaft.x2-.18,shaft.x2-.02,-.19,3.54,shaft.z1+.18,shaft.z2-.02);
- for(const x of [shaft.x1+.42,shaft.x2-.42])add('freight_guide_'+x,'trim',x-.055,x+.055,-.19,3.54,shaft.z1+.18,shaft.z1+.29);
+ const shaftRoof=G.roofs.find(r=>r.type==='original-atrium-roof'&&r.x1<=shaft.x1&&r.x2>=shaft.x2&&r.z1<=shaft.z1&&r.z2>=shaft.z2);
+ if(!shaftRoof)throw Error('Freight shaft original roof bearing missing');
+ add('freight_north','shaft',shaft.x1,shaft.x2,-.19,shaftRoof.y,shaft.z1,shaft.z1+.18);
+ add('freight_east','shaft',shaft.x2-.18,shaft.x2,-.19,shaftRoof.y,shaft.z1+.18,shaft.z2);
+ for(const x of [shaft.x1+.42,shaft.x2-.42])add('freight_guide_'+x,'trim',x-.055,x+.055,-.19,shaftRoof.y,shaft.z1+.18,shaft.z1+.29);
  // Handrail posts follow original treads, inside actual shaft aperture.
  const stairs=[...B.stairs.filter(s=>s.bottomLevel==='B1'),...G.stairs.filter(s=>s.bottomLevel==='G')];
  for(const s of stairs)for(const [i,t] of s.steps.entries())if(i%4===0||i===s.steps.length-1)for(const sign of [-1,1]){
@@ -93,7 +128,7 @@ export function architectureSectionV164(shells){
   add('level_lens_'+c.id,on?'lens':'deadLens',x-.59,x+.59,y-.155,y-.13,z-.22,z+.22);
   if(on)lights.push({id:c.id,x,y:y-.21,z});
  }
- return {slabs,walls,pairs,parts,lights,finishes,stairs,shaft,overlapArea:slabs.reduce((n,s)=>n+s.overlapArea,0),removedSlabVolume:slabs.reduce((n,s)=>n+s.removedVolume,0),removedWallVolume:walls.reduce((n,s)=>n+s.removedVolume,0)};
+ return {slabs,walls,pairs,parts,lights,finishes,stairs,shaft,edgeClosures,hallFixtures,shaftRoofY:shaftRoof.y,overlapArea:slabs.reduce((n,s)=>n+s.overlapArea,0),removedSlabVolume:slabs.reduce((n,s)=>n+s.removedVolume,0),removedWallVolume:walls.reduce((n,s)=>n+s.removedVolume,0)};
 }
 export function validateSectionV164(p,shells){
  const errors=[],M=shells.find(s=>s.level==='M1'),G=shells.find(s=>s.level==='G');
@@ -102,9 +137,15 @@ export function validateSectionV164(p,shells){
   for(const a of s.pieces){if(!valid(a)||M.floorPlates.some(f=>overlaps(a,floorBox(f))))errors.push('remaining slab overlap '+s.id);}
   if(Math.abs(volume(s.source)-s.removedVolume-s.pieces.reduce((n,a)=>n+volume(a),0))>E)errors.push('lost slab volume '+s.id);
  }
+ if(p.edgeClosures.length!==7||p.hallFixtures.length!==10||p.shaftRoofY!==12.8)errors.push('missing measured edge/roof/fixture correction');
+ for(const e of p.edgeClosures){
+  if(M.floorPlates.some(f=>Math.min(e.x2,f.x2)-Math.max(e.x1,f.x1)>E&&Math.min(e.z2,f.z2)-Math.max(e.z1,f.z1)>E))errors.push('edge closure crosses original floor '+e.id);
+  if(M.portals.some(q=>q.type==='doorway'&&q.axis==='z'&&q.at>=e.z1-E&&q.at<=e.z2+E&&Math.min(q.end,e.x2)-Math.max(q.start,e.x1)>E))errors.push('edge closure crosses original portal '+e.id);
+ }
  const ids=new Set();for(const b of p.parts){
   if(ids.has(b.id)||!valid(b))errors.push('invalid section part '+b.id);ids.add(b.id);
   if(b.id.startsWith('freight_')&&(b.x1<p.shaft.x1||b.x2>p.shaft.x2||b.z1<p.shaft.z1||b.z2>p.shaft.z2))errors.push('shaft outside actual void '+b.id);
+  if(b.id.startsWith('hall_fixture_')&&!p.parts.some(c=>c.id.startsWith('hall_ceiling_')&&b.x1>=c.x1-E&&b.x2<=c.x2+E&&b.z1>=c.z1-E&&b.z2<=c.z2+E&&b.top<=c.bottom+E))errors.push('hall fixture lacks ceiling '+b.id);
   if(b.id.startsWith('upper_')&&b.bottom<5.37-E)errors.push('upper enclosure obstructs ground floor');
   if(b.id.startsWith('level_')){
    const c=shells.flatMap(s=>s.ceilings).find(c=>b.id.endsWith(c.id));

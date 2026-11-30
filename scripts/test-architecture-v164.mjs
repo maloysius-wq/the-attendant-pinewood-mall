@@ -94,3 +94,12 @@ test('measured section removes actual redundant slab and masonry volumes without
  assert.ok(q.parts.filter(b=>b.id.startsWith('freight_')).every(b=>b.x1>=18.5&&b.x2<=22.5&&b.z1>=-115.8&&b.z2<=-110.5));
  assert.ok(q.slabs.find(s=>s.room==='east_gallery').pieces.some(b=>Math.abs(b.top-b.bottom-.02)<.001));
 });
+
+test('Stage 8 correction supports freight at original roof and bounds administrative edge closures outside all original floors',()=>{
+ const shells=['G','B1','M1'].map(level=>constructPhysicalShell({level,chapter:6}));
+ const q=architectureSectionV164(shells);
+ assert.deepEqual(validateSectionV164(q,shells),[]);
+ assert.equal(q.edgeClosures.length,7);assert.equal(q.shaftRoofY,12.8);
+ assert.equal(q.hallFixtures.length,10);assert.equal(q.hallFixtures.filter(f=>f.on).length,8);
+ assert.equal(q.parts.find(p=>p.id==='freight_north').top,12.8);
+});
