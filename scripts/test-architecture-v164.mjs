@@ -103,3 +103,13 @@ test('Stage 8 correction supports freight at original roof and bounds administra
  assert.equal(q.hallFixtures.length,10);assert.equal(q.hallFixtures.filter(f=>f.on).length,8);
  assert.equal(q.parts.find(p=>p.id==='freight_north').top,12.8);
 });
+
+import {architectureExteriorV164,validateExteriorV164} from '../mall/architecture-exterior-v164.mjs';
+test('exterior source reconciliation preserves the original entry, parking, handoff and roof section',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:6}),p=architectureExteriorV164(G);
+ assert.deepEqual(validateExteriorV164(p,G),[]);
+ assert.equal(p.paint.stalls,196);assert.equal(p.opening.width,1.78);
+ assert.equal(p.handoff.z,-32.75);assert.equal(p.envelope.length,12);
+ assert.equal(p.front.filter(b=>b.id.startsWith('front_pier_')).length,30);
+ assert.ok(p.faces.every(f=>G.walls.some(w=>w.id===f.id)));
+});
