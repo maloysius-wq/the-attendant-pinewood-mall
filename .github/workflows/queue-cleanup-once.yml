@@ -1,0 +1,64 @@
+name: One-time cancellation of superseded development CI
+on:
+  push:
+    branches: ['ci/queue-cleanup-20261130']
+    paths: ['.github/workflows/queue-cleanup-once.yml']
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: one-time-queue-cleanup
+  cancel-in-progress: false
+jobs:
+  cancel-obsolete:
+    if: ${{ github.repository == 'maloysius-wq/the-attendant-pinewood-mall' && github.ref == 'refs/heads/ci/queue-cleanup-20261130' && github.event_name == 'push' }}
+    runs-on: self-hosted
+    timeout-minutes: 30
+    steps:
+      - name: Cancel only ancestor commits on the specified development branch
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner, repo = context.repo.repo;
+            const branch = "feature/v164-architectural-reconstruction", event = "pull_request";
+            const current = async () => (await github.rest.repos.getBranch({owner,repo,branch})).data.commit.sha;
+            const head = await current();
+            core.info("Preserving all runs for current development HEAD " + head);
+            const candidates = new Map();
+            for (const status of ["queued", "in_progress", "pending", "waiting"]) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,branch,event,status,per_page:100});
+              for (const run of runs) {
+                if (run.head_branch === branch && run.event === event &&
+                    run.head_repository?.full_name === owner + "/" + repo &&
+                    run.head_sha !== head && run.id !== context.runId)
+                  candidates.set(run.id,run);
+              }
+            }
+            const ancestry = new Map();
+            let cancelled = 0, skipped = 0, failures = 0;
+            const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+            for (const run of candidates.values()) {
+              if (await current() !== head) { core.warning("Development HEAD moved; stopping without cancelling newer work."); break; }
+              if (!ancestry.has(run.head_sha)) {
+                try {
+                  const cmp = (await github.rest.repos.compareCommitsWithBasehead({owner,repo,basehead:run.head_sha+"..."+head})).data;
+                  ancestry.set(run.head_sha,cmp.status==="ahead" && cmp.behind_by===0 && cmp.merge_base_commit.sha===run.head_sha);
+                } catch(e) { ancestry.set(run.head_sha,false); core.warning("Cannot prove ancestry for "+run.head_sha+"; preserving its runs."); }
+              }
+              if (!ancestry.get(run.head_sha)) { skipped++; continue; }
+              try {
+                await github.rest.actions.cancelWorkflowRun({owner,repo,run_id:run.id});
+                cancelled++;
+                core.info("Cancellation accepted: "+run.id+" "+run.name+" "+run.head_sha);
+              } catch(e) {
+                if (e.status===409 || e.status===404) { skipped++; continue; }
+                if (e.status===403 || e.status===429) {
+                  core.warning("API rate limit or permission failure; stopping safely.");
+                  failures++; break;
+                }
+                failures++; core.warning("Cancellation failed for "+run.id+": "+e.status);
+              }
+              await sleep(1200);
+            }
+            core.info("Cancellation requests accepted="+cancelled+", skipped="+skipped+", failures="+failures);
+            if (failures) core.setFailed("Some cancellation requests were not accepted.");
