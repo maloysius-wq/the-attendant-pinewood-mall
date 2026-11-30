@@ -87,13 +87,12 @@ Cassette Castle fixture/merchandise placement rules:
 - For runtime changes, verify the GitHub Pages deployment and relevant targeted checks. Report unrelated asynchronous/background CI separately; do not stall the development handoff waiting for every workflow in the repository.
 - Do not expand focused-workflow path filters into all of `scripts/**` unless there is a concrete dependency that justifies it.
 
-## Self-hosted CI runner rule (owner request 2026-11-30)
+## Lean GitHub-hosted CI rule (owner request 2026-11-30)
 
-- Use the owner's existing `self-hosted` GitHub Actions runner for Pinewood verification and release hardening moving forward. Do not fall back to GitHub-hosted runners without explicit owner approval.
-- Use the existing documented label `self-hosted`; do not invent platform/custom labels. Existing CI requires Bash, Python 3, Node 22, curl, Chromium and Playwright system dependencies. Verify actual runner assignment and errors before claiming execution.
-- Never execute fork pull-request code on the persistent owner runner. Only owner-controlled same-repository branches and trusted push/dispatch/release/schedule events may use it. Use least-privilege permissions and isolated synthetic browser contexts; never access owner Builder drafts or machine-local secrets. Do not install system packages or modify machine configuration without explicit approval.
-- Historical workflow definitions are preserved byte-for-byte under `.github/workflow-archive/`, not auto-discovered. Use `.github/workflows/manual-targeted-regression.yml` for one explicitly selected existing test/audit/smoke/capture/simulate script. Review archived recipes for full historical suites; never mass restore auto triggers. Prefer scoped CI and cancel superseded runs via concurrency; old hosted queue entries do not count as self-hosted verification.
-- Active CI is deliberately limited to unified navigation, physical shell, runtime audit, production release/manual hardening, V164 architecture/Builder/runtime/film/matched benchmark while relevant, and one manual targeted regression launcher. Do not add new automatic historical triggers. After V164, retire its feature-specific workflows when no longer needed. No scheduled full suite without owner approval.
+- The owner's latest explicit direction is to use GitHub-hosted Ubuntu 24.04 runners again. This supersedes the earlier self-hosted-only instruction. Do not use self-hosted runners unless the owner asks again.
+- Keep the 134 historical workflows archived byte-for-byte outside .github/workflows. Never mass restore old automatic triggers or add overlapping regression gates. Use the manual targeted regression launcher for one relevant verification script; consult archived exact recipes as necessary.
+- Five automatic V164/core checks only while this release is active: actual runtime/film, editable Builder, matched performance, unified navigation and runtime audit. Architectural comparisons and standalone physical shell screenshot reviews are manual-only. Full production hardening is release/manual only; no scheduled suite. After V164, retire feature-specific gates when no longer relevant.
+- Keep per-workflow supersession concurrency, least-privilege permissions, isolated synthetic browser contexts and local assets. Batch related changes into one atomic commit; inspect existing runs rather than generating new commits just to poll. Never claim a skipped or canceled test passed. Avoid unnecessary testing; focus on genuine regressions and publishing. No private Builder drafts or secrets.
 
 ## Session startup
 
