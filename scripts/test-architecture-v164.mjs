@@ -122,3 +122,18 @@ test('exterior weather headers close only above the actual openings; paving is o
  assert.equal(exit.bottom,2.5);assert.equal(exit.top,8.5);
  assert.equal(q.headers.find(b=>b.id==='expansion_weather_header').bottom,8.5);
 });
+
+import {reviewPowerV164,weatherRegionsV164,validateWeatherV164,RETIRED_MARKERS_V164,independentTuningV164} from '../mall/architecture-lighting-v164.mjs';
+test('localized wear is bounded by measured rooms and review power reuses the exact V138 circuit ratios',()=>{
+ const w=weatherRegionsV164();assert.equal(w.length,13);assert.deepEqual(validateWeatherV164(w),[]);
+ assert.equal(RETIRED_MARKERS_V164.length,5);
+ assert.equal(reviewPowerV164('initial').A.light,.16/4.5);
+ assert.equal(reviewPowerV164('AB').C.light,.16/4.5);
+ assert.equal(reviewPowerV164('AB').B.lens,1);
+ assert.equal(reviewPowerV164('restored').C.light,1);
+ assert.throws(()=>reviewPowerV164('D'));
+ assert.equal(independentTuningV164('unidentified',0),null);
+ const G=constructPhysicalShell({level:'G',chapter:6}),s=architectureServiceV164(G);
+ assert.equal(s.lights.filter(l=>l.room==='security').length,1);
+ assert.deepEqual(validateServiceV164(s,G),[]);
+});

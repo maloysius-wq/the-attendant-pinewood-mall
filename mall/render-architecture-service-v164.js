@@ -73,7 +73,7 @@ export function mountArchitectureServiceV164(building){
   mesh.receiveShadow=true;root.add(mesh);
  }
  // Limited review-only output; actual production circuits are later work.
- for(const l of plan.lights){const o=new THREE.PointLight(0xdfd8bc,14,9,2);o.name='v164_service_attached_'+l.id;o.position.set(l.x,l.y,l.z);root.add(o);}
+ for(const l of plan.lights){const o=new THREE.PointLight(0xdfd8bc,14,9,2);o.name='v164_service_attached_'+l.id;if(l.room==='security')o.userData.chapter1CircuitV138='C';o.position.set(l.x,l.y,l.z);root.add(o);}
  building.group.add(root);
  function setEnabled(v){root.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;}
  setEnabled(true);

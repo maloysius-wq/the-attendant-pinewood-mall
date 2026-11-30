@@ -48,14 +48,14 @@ export function architectureServiceV164(shell,keepouts=[]){
     const vx=c.x2-.85,vz=c.z1+.85;
     if(add(c,'vent_'+i,'vent',vx,vz,.52,.055,.52))for(let j=0;j<5;j++)add(c,'vent_slot_'+i+'_'+j,'slot',vx,vz-.19+j*.095,.43,.015,.025,.055);
     // Regular ceiling fixtures only on sizeable accessible portions.
-    // The security source point is retained; no added security point here.
+    // One measured security fixture replaces the old floating C marker in Stage 10.
     if(w>=3&&d>=3){
      const nx=Math.max(1,Math.floor(w/6)),nz=Math.max(1,Math.floor(d/5));
      for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){
       const fx=c.x1+(a+.5)*w/nx,fz=c.z1+(b+.5)*d/nz;
       // Stay outside the existing locked subordinate rooms and shaft edge.
       if(cells.some(s=>fx>s.x1-.8&&fx<s.x2+.8&&fz>s.z1-.8&&fz<s.z2+.8))continue;
-      const on=id!=='security'&&lit<2&&((a+b+i)%3!==2);
+      const on=id==='security'?lit<1:lit<2&&((a+b+i)%3!==2);
       const name='lamp_'+i+'_'+a+'_'+b;
       if(add(c,name+'_case','housing',fx,fz,1.30,.10,.58)){
        if(add(c,name+'_lens',on?'lens':'deadLens',fx,fz,1.18,.025,.46,.10)&&on){lights.push({id:id+'_'+name+'_lens',room:id,x:fx,z:fz,y:3.15});lit++;}
