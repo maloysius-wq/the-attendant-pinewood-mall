@@ -1,21 +1,6 @@
 name: Pinewood V125 genuine 1997 Video Planet rental store
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/video-planet-plan-v125.mjs'
-      - 'mall/render-video-planet-v125.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-video-planet-v125.mjs'
-      - 'scripts/smoke-video-planet-v125.mjs'
-      - '.github/workflows/video-planet-v125.yml'
-      - 'mall/sunburst-arcade-plan-v126.mjs'
-      - 'mall/render-sunburst-arcade-v126.js'
-      - 'scripts/test-sunburst-arcade-v126.mjs'
-      - 'scripts/smoke-sunburst-arcade-v126.mjs'
   workflow_dispatch:
 permissions:
   contents: read

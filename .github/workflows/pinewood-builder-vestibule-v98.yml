@@ -1,16 +1,6 @@
 name: Pinewood Builder v98 source-licensed contractor props and wall/ceiling decor
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'assets/vendor/builder/vestibule-v98/**'
-      - 'builder/vestibule-catalog-v98.mjs'
-      - 'builder/decals-v97.js'
-      - 'builder/editor-scene.js'
-      - 'builder/main.js'
-      - 'scripts/test-builder-vestibule-v98.mjs'
-      - 'scripts/smoke-builder-vestibule-v98.mjs'
-      - '.github/workflows/pinewood-builder-vestibule-v98.yml'
   workflow_dispatch:
 permissions:
   contents: read

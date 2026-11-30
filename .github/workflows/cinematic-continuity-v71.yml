@@ -28,9 +28,17 @@ on:
       - '.github/workflows/cinematic-continuity-v71.yml'
 permissions:
   contents: read
+concurrency:
+  group: cinematic-continuity-v71-${{ (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
 jobs:
   desktop-cinematic:
-    runs-on: ubuntu-24.04
+    # Never assign fork code to the persistent owner runner.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: self-hosted
     timeout-minutes: 22
     steps:
       - uses: actions/checkout@v4

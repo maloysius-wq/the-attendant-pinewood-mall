@@ -1,21 +1,6 @@
 name: Pinewood v112 closed vestibule door and exact cinematic to Chapter 1 handoff
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/vestibule-handoff-v112.mjs'
-      - 'mall/vestibule-inner-door-v112.js'
-      - 'mall/vestibule-door-gameplay-v112.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/authored-scene-v111.js'
-      - 'builder/editor-scene.js'
-      - 'opening/camera-v65.js'
-      - 'opening/intro-v65.js'
-      - 'patches/unified-mall-v70.js.txt'
-      - 'game.js'
-      - 'scripts/*vestibule-handoff-v112.mjs'
-      - 'scripts/inspect-vestibule-door-asset-v113.mjs'
-      - '.github/workflows/vestibule-handoff-v112.yml'
   workflow_dispatch:
 permissions:
   contents: read

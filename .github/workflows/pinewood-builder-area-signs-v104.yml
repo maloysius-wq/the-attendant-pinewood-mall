@@ -1,17 +1,6 @@
 name: Pinewood Builder canonical area signage v104
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/area-sign-layout-v104.mjs'
-      - 'builder/area-signs-v104.js'
-      - 'builder/main.js'
-      - 'builder/index.html'
-      - 'mall/masterplan-v66.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'scripts/test-builder-area-signs-v104.mjs'
-      - 'scripts/smoke-builder-area-signs-v104.mjs'
-      - '.github/workflows/pinewood-builder-area-signs-v104.yml'
   workflow_dispatch:
 permissions:
   contents: read

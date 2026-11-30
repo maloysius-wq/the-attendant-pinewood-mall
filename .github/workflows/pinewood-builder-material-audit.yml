@@ -1,13 +1,6 @@
 name: Pinewood Builder GLB material audit
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/audit-builder-assets-v1.mjs'
-      - 'scripts/smoke-builder-material-v1.mjs'
-      - 'builder/**'
-      - 'assets/vendor/builder/material-index-v1.json'
-      - '.github/workflows/pinewood-builder-material-audit.yml'
   workflow_dispatch:
 permissions:
   contents: read

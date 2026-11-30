@@ -1,23 +1,6 @@
 name: Pinewood V121 two original department store real GLB previews
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches:
-      - main
-      - feature/gallery-amenities-v120
-    paths:
-      - 'mall/anchor-retail-source-v121.mjs'
-      - 'mall/anchor-layout-v121.mjs'
-      - 'mall/render-anchor-retail-v121.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'review/retail-assets-v121/**'
-      - 'scripts/test-anchor-retail-v121.mjs'
-      - 'scripts/test-anchor-layout-v121.mjs'
-      - 'scripts/smoke-anchor-layout-v121.mjs'
-      - 'scripts/smoke-anchor-retail-v121.mjs'
-      - '.github/workflows/anchor-retail-v121.yml'
   workflow_dispatch:
 permissions:
   contents: read

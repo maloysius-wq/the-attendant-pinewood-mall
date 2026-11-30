@@ -1,16 +1,6 @@
 name: Pinewood V131 real original east-rear source closure and protected fire stair
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/rear-service-closure-v131.mjs'
-      - 'mall/original-rear-survey-v130.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-rear-service-closure-v131.mjs'
-      - 'scripts/smoke-rear-service-v131.mjs'
-      - '.github/workflows/original-rear-closure-v131.yml'
   workflow_dispatch:
 permissions:
   contents: read

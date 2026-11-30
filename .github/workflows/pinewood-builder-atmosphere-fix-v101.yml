@@ -1,16 +1,7 @@
 name: Pinewood Builder readable grime and light-aware posters v101
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  push:
-    branches: [fix/builder-v101-paper-grime-empty-click]
-    paths: ['.github/workflows/pinewood-builder-atmosphere-fix-v101.yml']
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/decals-v97.js'
-      - 'builder/editor-scene.js'
-      - 'builder/decal-visibility-v101.mjs'
-      - 'scripts/smoke-builder-paper-grime-deselect-v101.mjs'
-      - '.github/workflows/pinewood-builder-atmosphere-fix-v101.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

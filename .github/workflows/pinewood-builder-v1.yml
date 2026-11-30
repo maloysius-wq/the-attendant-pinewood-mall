@@ -1,16 +1,6 @@
 name: Pinewood standalone Builder v1
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/**'
-      - 'assets/vendor/builder/**'
-      - 'tools/vendor-builder-cc0-v1.mjs'
-      - 'scripts/audit-builder-assets-v1.mjs'
-      - 'mall/editor-*'
-      - 'scripts/test-builder-*.mjs'
-      - 'scripts/smoke-builder-*.mjs'
-      - '.github/workflows/pinewood-builder-v1.yml'
   workflow_dispatch:
 permissions:
   contents: read

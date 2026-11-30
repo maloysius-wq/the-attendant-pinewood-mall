@@ -24,9 +24,17 @@ on:
       - '.github/workflows/entry-continuity-v77.yml'
 permissions:
   contents: read
+concurrency:
+  group: entry-continuity-v77-${{ (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
 jobs:
   entry-continuity-desktop:
-    runs-on: ubuntu-24.04
+    # Never assign fork code to the persistent owner runner.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: self-hosted
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

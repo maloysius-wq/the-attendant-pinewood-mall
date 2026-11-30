@@ -1,17 +1,6 @@
 name: Pinewood V120 original galleries, real CC0 public amenities
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/gallery-amenities-v120.mjs'
-      - 'mall/render-gallery-amenities-v120.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-gallery-amenities-v120.mjs'
-      - 'scripts/smoke-gallery-amenities-v120.mjs'
-      - '.github/workflows/gallery-amenities-v120.yml'
   workflow_dispatch:
 permissions:
   contents: read

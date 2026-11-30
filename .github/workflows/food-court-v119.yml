@@ -1,18 +1,6 @@
 name: Pinewood V119 genuine furnished food-court review
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'review/food-court-v119/**'
-      - 'mall/food-court-plan-v119.mjs'
-      - 'mall/render-food-court-v119.js'
-      - 'mall/furnishing-plan-v69.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/render-shell-v69.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'scripts/smoke-food-court-v119.mjs'
-      - 'scripts/test-food-court-v119.mjs'
-      - '.github/workflows/food-court-v119.yml'
   workflow_dispatch:
 permissions:
   contents: read

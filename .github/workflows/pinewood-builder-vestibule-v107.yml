@@ -1,20 +1,6 @@
 name: Pinewood Builder v108 physical fluorescent ceiling and rapid ballast failures
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/vestibule-patina-plan-v107.mjs'
-      - 'builder/vestibule-patina-v107.js'
-      - 'builder/vestibule-light-v107.js'
-      - 'builder/vestibule-fixture-v108.js'
-      - 'builder/decals-v97.js'
-      - 'builder/room-wall-layout-v90.mjs'
-      - 'builder/main.js'
-      - 'builder/index.html'
-      - 'scripts/test-builder-vestibule-v107.mjs'
-      - 'scripts/inspect-builder-vestibule-fixture-v108.mjs'
-      - 'scripts/smoke-builder-vestibule-v107.mjs'
-      - '.github/workflows/pinewood-builder-vestibule-v107.yml'
   workflow_dispatch:
 permissions:
   contents: read

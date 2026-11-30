@@ -1,18 +1,6 @@
 name: Pinewood V128 real Northstar Annex anchor and original footprint source
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/annex-anchor-plan-v128.mjs'
-      - 'mall/render-annex-anchor-v128.js'
-      - 'mall/residual-footprint-audit-v128.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-annex-anchor-v128.mjs'
-      - 'scripts/smoke-annex-anchor-v128.mjs'
-      - '.github/workflows/annex-anchor-v128.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,14 +1,6 @@
 name: Pinewood V132 original contractor entry seam and licensed hinge clearance audit
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/original-front-seam-survey-v132.mjs'
-      - 'mall/vestibule-handoff-v112.mjs'
-      - 'mall/vestibule-checkpoint-v117.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'scripts/test-original-front-seam-v132.mjs'
-      - '.github/workflows/original-front-seam-v132.yml'
   workflow_dispatch:
 permissions:
   contents: read

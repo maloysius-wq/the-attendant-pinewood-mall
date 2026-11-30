@@ -1,25 +1,7 @@
 name: The Call v63 imported CC0 landscaping and clear walking route
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/landscape-*.js'
-      - 'opening/landscape-*.mjs'
-      - 'opening/assets/v63/**'
-      - 'opening/scene.js'
-      - 'opening/intro-v63.js'
-      - 'scripts/*landscape-v63.mjs'
-      - '.github/workflows/the-call-v63-landscape.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'opening/landscape-*.js'
-      - 'opening/landscape-*.mjs'
-      - 'opening/assets/v63/**'
-      - 'opening/scene.js'
-      - 'opening/intro-v63.js'
-      - 'scripts/*landscape-v63.mjs'
-      - '.github/workflows/the-call-v63-landscape.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

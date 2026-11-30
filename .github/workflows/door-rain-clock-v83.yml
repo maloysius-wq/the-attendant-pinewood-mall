@@ -1,31 +1,7 @@
 name: Pinewood v83 car-door rain and dashboard clock
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/dashboard-clock-v71.js'
-      - 'opening/camera-v65.js'
-      - 'opening/cinematic-sfx-v82.js'
-      - 'opening/cinematic-sfx-cues-v82.mjs'
-      - 'opening/intro-v65.js'
-      - 'opening/scene.js'
-      - 'opening/sedan-v75.js'
-      - 'opening/assets/v75/**'
-      - 'scripts/*v83.mjs'
-      - '.github/workflows/door-rain-clock-v83.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'opening/dashboard-clock-v71.js'
-      - 'opening/camera-v65.js'
-      - 'opening/cinematic-sfx-v82.js'
-      - 'opening/cinematic-sfx-cues-v82.mjs'
-      - 'opening/intro-v65.js'
-      - 'opening/scene.js'
-      - 'opening/sedan-v75.js'
-      - 'opening/assets/v75/**'
-      - 'scripts/*v83.mjs'
-      - '.github/workflows/door-rain-clock-v83.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

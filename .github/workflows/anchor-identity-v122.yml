@@ -1,16 +1,6 @@
 name: Pinewood V122 original 1979 department store ceiling and identity
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/anchor-identity-plan-v122.mjs'
-      - 'mall/render-anchor-identity-v122.js'
-      - 'mall/render-shell-v67.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-anchor-identity-v122.mjs'
-      - 'scripts/smoke-anchor-identity-v122.mjs'
-      - '.github/workflows/anchor-identity-v122.yml'
   workflow_dispatch:
 permissions:
   contents: read

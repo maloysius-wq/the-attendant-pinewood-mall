@@ -1,16 +1,6 @@
 name: Pinewood Builder precision and room finishes v87
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/**'
-      - 'mall/editor-*.mjs'
-      - 'assets/vendor/builder/era-catalog-v87.json'
-      - 'assets/vendor/builder/models/era-v87/**'
-      - 'assets/vendor/builder/finishes/**'
-      - 'scripts/test-builder-v87.mjs'
-      - 'scripts/smoke-builder-v87.mjs'
-      - '.github/workflows/pinewood-builder-v87.yml'
   workflow_dispatch:
 permissions:
   contents: read

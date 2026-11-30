@@ -1,25 +1,6 @@
 name: Pinewood Builder v105 real decay and interior/common wall regression
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/decay-catalog-v105.mjs'
-      - 'builder/decals-v97.js'
-      - 'builder/editor-scene.js'
-      - 'builder/room-finishes-v87.js'
-      - 'builder/main.js'
-      - 'builder/index.html'
-      - 'builder/room-wall-layout-v90.mjs'
-      - 'mall/editor-schema-v1.mjs'
-      - 'assets/vendor/builder/decay-v105/**'
-      - 'assets/vendor/builder/mood-v101/calendars/facilities-year-planner.png'
-      - 'assets/vendor/builder/mood-v101/manifest-v101.json'
-      - 'assets/vendor/builder/wall-decay-v100/manifest-v100.json'
-      - 'builder/wall-decay-v100.mjs'
-      - 'scripts/test-builder-decay-walls-v105.mjs'
-      - 'scripts/test-v105-visible-photos.py'
-      - 'scripts/smoke-builder-decay-walls-v105.mjs'
-      - '.github/workflows/pinewood-builder-decay-walls-v105.yml'
   workflow_dispatch:
 permissions:
   contents: read

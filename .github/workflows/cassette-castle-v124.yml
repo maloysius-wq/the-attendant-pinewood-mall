@@ -1,17 +1,6 @@
 name: Pinewood V124 authentic 1979 Cassette Castle source-licensed music shop
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/cassette-castle-plan-v124.mjs'
-      - 'mall/render-cassette-castle-v124.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-cassette-castle-v124.mjs'
-      - 'scripts/smoke-cassette-castle-v124.mjs'
-      - '.github/workflows/cassette-castle-v124.yml'
   workflow_dispatch:
 permissions:
   contents: read

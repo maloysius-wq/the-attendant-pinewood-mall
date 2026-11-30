@@ -1,15 +1,6 @@
 name: Pinewood cinematic parking-lot v84
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/scene.js'
-      - 'opening/parking-*-v84.*'
-      - 'builder/exterior-scene.js'
-      - 'scripts/test-parking-v84.mjs'
-      - 'scripts/test-parking-tree-sightlines-v86.mjs'
-      - 'scripts/smoke-parking-v84.mjs'
-      - '.github/workflows/pinewood-parking-v84.yml'
   workflow_dispatch:
 permissions:
   contents: read

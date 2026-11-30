@@ -1,16 +1,6 @@
 name: Pinewood V135 real original west rear service enclosure
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/west-rear-service-closure-v135.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/original-west-rear-survey-v134.mjs'
-      - 'scripts/test-west-rear-source-v135.mjs'
-      - 'scripts/smoke-west-rear-v135.mjs'
-      - 'review/mall-construction-v67/**'
-      - '.github/workflows/west-rear-v135.yml'
   workflow_dispatch:
 permissions:
   contents: read

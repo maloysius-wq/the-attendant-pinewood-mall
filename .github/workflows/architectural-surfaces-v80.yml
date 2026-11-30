@@ -1,27 +1,7 @@
 name: Pinewood v80 aged ceilings and front walkway
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/render-shell-v68.js'
-      - 'opening/scene.js'
-      - 'opening/assets/v80/**'
-      - 'review/mall-construction-v67/main.js'
-      - 'scripts/*surface-finishes-v80.mjs'
-      - '.github/workflows/architectural-surfaces-v80.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/render-shell-v68.js'
-      - 'opening/scene.js'
-      - 'opening/assets/v80/**'
-      - 'review/mall-construction-v67/main.js'
-      - 'scripts/*surface-finishes-v80.mjs'
-      - '.github/workflows/architectural-surfaces-v80.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -1,15 +1,6 @@
 name: Pinewood Builder visible collision warning v95
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/index.html'
-      - 'builder/builder.css'
-      - 'builder/main.js'
-      - 'builder/blocked-feedback-v95.mjs'
-      - 'scripts/test-builder-blocked-feedback-v95.mjs'
-      - 'scripts/smoke-builder-blocked-feedback-v95.mjs'
-      - '.github/workflows/pinewood-builder-blocked-feedback-v95.yml'
   workflow_dispatch:
 permissions:
   contents: read

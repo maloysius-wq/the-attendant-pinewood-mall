@@ -1,23 +1,7 @@
 name: Pinewood v82 user-provided cinematic sound cues
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/cinematic-sfx-v82.js'
-      - 'opening/cinematic-sfx-cues-v82.mjs'
-      - 'opening/intro-v65.js'
-      - 'opening/assets/v82/**'
-      - 'scripts/*cinematic-sfx-v82.mjs'
-      - '.github/workflows/cinematic-sfx-v82.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'opening/cinematic-sfx-v82.js'
-      - 'opening/cinematic-sfx-cues-v82.mjs'
-      - 'opening/intro-v65.js'
-      - 'opening/assets/v82/**'
-      - 'scripts/*cinematic-sfx-v82.mjs'
-      - '.github/workflows/cinematic-sfx-v82.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

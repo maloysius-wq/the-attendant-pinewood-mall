@@ -1,12 +1,6 @@
 name: Pinewood Builder all-room wall finish audit v90
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/**'
-      - 'scripts/test-builder-room-walls-v90.mjs'
-      - 'scripts/smoke-builder-room-walls-v90.mjs'
-      - '.github/workflows/pinewood-builder-room-walls-v90.yml'
   workflow_dispatch:
 permissions:
   contents: read

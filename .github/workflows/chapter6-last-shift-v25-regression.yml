@@ -1,32 +1,7 @@
 name: Chapter 6 Last Shift v25 regression
 
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'game.js'
-      - 'patches/chapter6-last-shift-v25.js.txt'
-      - 'story/**'
-      - 'scripts/audit-chapter3-security-readability-v22d.mjs'
-      - 'scripts/audit-chapter5-accountability-v24.mjs'
-      - 'scripts/audit-chapter6-finale-source-v25.mjs'
-      - 'scripts/audit-chapter6-last-shift-v25.mjs'
-      - 'scripts/capture-last-shift-v25.mjs'
-      - 'scripts/simulate-chapter6-finale-v25.mjs'
-      - '.github/workflows/chapter6-last-shift-v25-regression.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'game.js'
-      - 'patches/chapter6-last-shift-v25.js.txt'
-      - 'story/**'
-      - 'scripts/audit-chapter3-security-readability-v22d.mjs'
-      - 'scripts/audit-chapter5-accountability-v24.mjs'
-      - 'scripts/audit-chapter6-finale-source-v25.mjs'
-      - 'scripts/audit-chapter6-last-shift-v25.mjs'
-      - 'scripts/capture-last-shift-v25.mjs'
-      - 'scripts/simulate-chapter6-finale-v25.mjs'
-      - '.github/workflows/chapter6-last-shift-v25-regression.yml'
   workflow_dispatch:
 
 permissions:

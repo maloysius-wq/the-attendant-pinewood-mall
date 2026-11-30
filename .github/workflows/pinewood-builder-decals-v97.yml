@@ -1,19 +1,6 @@
 name: Pinewood Builder CC0 surface grime and broad prop materials v97
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'assets/vendor/builder/decals-v97/**'
-      - 'builder/decals-v97.js'
-      - 'builder/editor-scene.js'
-      - 'builder/main.js'
-      - 'builder/index.html'
-      - 'builder/material-scale-v92.mjs'
-      - 'builder/prop-materials-v91.js'
-      - 'mall/editor-schema-v1.mjs'
-      - 'scripts/test-builder-decals-v97.mjs'
-      - 'scripts/smoke-builder-decals-v97.mjs'
-      - '.github/workflows/pinewood-builder-decals-v97.yml'
   workflow_dispatch:
 permissions:
   contents: read

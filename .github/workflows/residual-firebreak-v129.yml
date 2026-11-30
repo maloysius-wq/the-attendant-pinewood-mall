@@ -1,16 +1,6 @@
 name: Pinewood V129 original northwest source firebreak and 435 sqm remainder
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/residual-firebreak-plan-v129.mjs'
-      - 'mall/render-residual-firebreak-v129.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-residual-firebreak-v129.mjs'
-      - 'scripts/smoke-residual-firebreak-v129.mjs'
-      - '.github/workflows/residual-firebreak-v129.yml'
   workflow_dispatch:
 permissions:
   contents: read

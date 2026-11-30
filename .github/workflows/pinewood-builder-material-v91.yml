@@ -1,19 +1,6 @@
 name: Pinewood Builder texture realism and cardboard source v93
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/**'
-      - 'assets/vendor/builder/materials-v91/**'
-      - 'scripts/test-builder-material-v91.mjs'
-      - 'scripts/test-builder-material-v92.mjs'
-      - 'scripts/inspect-builder-asset-sources-v93.mjs'
-      - 'scripts/test-builder-cardboard-peripherals-v93.mjs'
-      - 'assets/vendor/builder/materials-v93/**'
-      - 'builder/material-scale-v92.mjs'
-      - 'scripts/smoke-builder-material-v91.mjs'
-      - 'scripts/audit-builder-materials-v91.mjs'
-      - '.github/workflows/pinewood-builder-material-v91.yml'
   workflow_dispatch:
 permissions:
   contents: read

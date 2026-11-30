@@ -1,16 +1,6 @@
 name: V133 original pinned GLB door swing and front source construction guard
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/audit-v113-door-sweep-v133.mjs'
-      - 'mall/front-service-closure-v133.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/original-front-seam-survey-v132.mjs'
-      - 'scripts/test-front-service-closure-v133.mjs'
-      - 'scripts/smoke-front-service-v133.mjs'
-      - 'review/mall-construction-v67/**'
-      - '.github/workflows/front-service-v133.yml'
   workflow_dispatch:
 permissions:
   contents: read

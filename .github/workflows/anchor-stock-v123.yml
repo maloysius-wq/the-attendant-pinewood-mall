@@ -1,21 +1,6 @@
 name: Pinewood V123 real historic department-stock source audition
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/anchor-stock-sources-v123.mjs'
-      - 'mall/anchor-stock-layout-v123.mjs'
-      - 'mall/render-anchor-stock-v123.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'review/retail-assets-v123/**'
-      - 'scripts/smoke-anchor-stock-v123.mjs'
-      - 'scripts/test-anchor-stock-sources-v123.mjs'
-      - 'scripts/test-anchor-stock-layout-v123.mjs'
-      - 'scripts/smoke-anchor-stock-layout-v123.mjs'
-      - '.github/workflows/anchor-stock-v123.yml'
   workflow_dispatch:
 permissions:
   contents: read

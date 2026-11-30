@@ -1,42 +1,7 @@
 name: Audio Direction v27 regression
 
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  push:
-    branches: [main, audio-direction-v27]
-    paths:
-      - 'game.js'
-      - 'patches/audio-direction-v27.js.txt'
-      - 'patches/production-readability-v26.js.txt'
-      - 'assets/audio/pa/**'
-      - 'assets/audio/characters/**'
-      - 'story/dialogue.js'
-      - 'story/pa-lines-v27.json'
-      - 'scripts/render-renee-neural-v27.mjs'
-      - 'scripts/audit-audio-direction-v27.mjs'
-      - 'scripts/audit-chapter3-security-readability-v22d.mjs'
-      - 'scripts/audit-chapter6-last-shift-v25.mjs'
-      - 'scripts/audit-production-readability-v26.mjs'
-      - 'scripts/smoke-audio-direction-v27.mjs'
-      - 'scripts/simulate-chapter6-finale-v25.mjs'
-      - '.github/workflows/audio-direction-v27-regression.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'game.js'
-      - 'patches/audio-direction-v27.js.txt'
-      - 'patches/production-readability-v26.js.txt'
-      - 'assets/audio/pa/**'
-      - 'assets/audio/characters/**'
-      - 'story/dialogue.js'
-      - 'story/pa-lines-v27.json'
-      - 'scripts/render-renee-neural-v27.mjs'
-      - 'scripts/audit-audio-direction-v27.mjs'
-      - 'scripts/audit-chapter3-security-readability-v22d.mjs'
-      - 'scripts/audit-chapter6-last-shift-v25.mjs'
-      - 'scripts/audit-production-readability-v26.mjs'
-      - 'scripts/smoke-audio-direction-v27.mjs'
-      - 'scripts/simulate-chapter6-finale-v25.mjs'
-      - '.github/workflows/audio-direction-v27-regression.yml'
   workflow_dispatch:
 
 permissions:

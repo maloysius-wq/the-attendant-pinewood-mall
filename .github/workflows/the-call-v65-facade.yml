@@ -1,29 +1,7 @@
 name: The Call v65 boarded abandoned mall facade
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/scene.js'
-      - 'opening/facade-v65.js'
-      - 'opening/intro-v65.js'
-      - 'opening/camera-v65.js'
-      - 'opening/assets/v65/**'
-      - 'scripts/*facade-v65.mjs'
-      - 'scripts/audit-opening-landscape-v63.mjs'
-      - 'scripts/audit-opening-landscape-v64.mjs'
-      - '.github/workflows/the-call-v65-facade.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'opening/scene.js'
-      - 'opening/facade-v65.js'
-      - 'opening/intro-v65.js'
-      - 'opening/camera-v65.js'
-      - 'opening/assets/v65/**'
-      - 'scripts/*facade-v65.mjs'
-      - 'scripts/audit-opening-landscape-v63.mjs'
-      - 'scripts/audit-opening-landscape-v64.mjs'
-      - '.github/workflows/the-call-v65-facade.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

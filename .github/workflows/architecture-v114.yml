@@ -1,18 +1,6 @@
 name: Pinewood v114 interior architecture and physical continuity
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/masterplan-v66.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/architecture-audit-v114.mjs'
-      - 'scripts/test-architecture-v114.mjs'
-      - 'scripts/smoke-physical-shell-v67.mjs'
-      - 'scripts/smoke-mall-architecture-v114.mjs'
-      - 'review/mall-architecture-v114/**'
-      - 'docs/INTERIOR_ARCHITECTURE_V114.md'
-      - '.github/workflows/architecture-v114.yml'
   workflow_dispatch:
 permissions:
   contents: read

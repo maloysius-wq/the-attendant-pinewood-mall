@@ -1,17 +1,6 @@
 name: Pinewood V126 original Sunburst Arcade 1997 licensed real 3D
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/sunburst-arcade-plan-v126.mjs'
-      - 'mall/render-sunburst-arcade-v126.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-sunburst-arcade-v126.mjs'
-      - 'scripts/smoke-sunburst-arcade-v126.mjs'
-      - '.github/workflows/sunburst-arcade-v126.yml'
   workflow_dispatch:
 permissions:
   contents: read

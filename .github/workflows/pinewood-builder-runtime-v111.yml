@@ -1,23 +1,6 @@
 name: Pinewood v111 Builder to cinematic and playable scene bridge
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'assets/world/published-layout-v111.json'
-      - 'mall/scene-layout-v111.mjs'
-      - 'mall/authored-scene-v111.js'
-      - 'mall/authored-colliders-v111.mjs'
-      - 'mall/story-runtime-v70.js'
-      - 'builder/scene-catalog-v111.js'
-      - 'builder/scene-templates-v111.js'
-      - 'builder/editor-scene.js'
-      - 'builder/main.js'
-      - 'builder/index.html'
-      - 'opening/intro-v65.js'
-      - 'game.js'
-      - 'scripts/test-authored-scene-v111.mjs'
-      - 'scripts/smoke-authored-film-game-v111.mjs'
-      - '.github/workflows/pinewood-builder-runtime-v111.yml'
   workflow_dispatch:
 permissions:
   contents: read

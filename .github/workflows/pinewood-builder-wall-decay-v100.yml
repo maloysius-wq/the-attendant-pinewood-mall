@@ -1,20 +1,7 @@
 name: Pinewood Builder v100 sourced boards and peeling poster regression
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  push:
-    branches: [feat/builder-v100-weathered-wall-decor]
-    paths: ['.github/workflows/pinewood-builder-wall-decay-v100.yml']
-  pull_request:
-    branches: [main]
-    paths:
-      - 'assets/vendor/builder/wall-decay-v100/**'
-      - 'builder/wall-decay-v100.mjs'
-      - 'builder/peeling-poster-v100.mjs'
-      - 'builder/decals-v97.js'
-      - 'builder/editor-scene.js'
-      - 'builder/main.js'
-      - 'scripts/test-builder-wall-decay-v100.mjs'
-      - 'scripts/smoke-builder-wall-decay-v100.mjs'
-      - '.github/workflows/pinewood-builder-wall-decay-v100.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

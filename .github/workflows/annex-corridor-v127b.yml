@@ -1,17 +1,6 @@
 name: Pinewood V127b real 1992 East Annex staff corridor and licensed soffits
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/annex-corridor-plan-v127b.mjs'
-      - 'mall/render-annex-corridor-v127b.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-annex-corridor-v127b.mjs'
-      - 'scripts/smoke-annex-corridor-v127b.mjs'
-      - '.github/workflows/annex-corridor-v127b.yml'
   workflow_dispatch:
 permissions:
   contents: read

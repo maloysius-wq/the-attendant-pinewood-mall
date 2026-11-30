@@ -1,13 +1,6 @@
 name: Pinewood CRT powered-off screen v96
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/crt-powered-off-v96.js'
-      - 'builder/editor-scene.js'
-      - 'scripts/test-builder-crt-powered-off-v96.mjs'
-      - 'scripts/smoke-builder-crt-off-v96.mjs'
-      - '.github/workflows/pinewood-builder-crt-off-v96.yml'
   workflow_dispatch:
 permissions:
   contents: read

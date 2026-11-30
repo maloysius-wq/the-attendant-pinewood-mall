@@ -1,18 +1,6 @@
 name: Pinewood v115 authentic shopfront architecture
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/storefront-plan-v115.mjs'
-      - 'mall/render-storefronts-v115.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'builder/room-wall-layout-v90.mjs'
-      - 'review/mall-construction-v67/main.js'
-      - 'scripts/test-storefronts-v115.mjs'
-      - 'scripts/smoke-storefronts-v115.mjs'
-      - '.github/workflows/storefront-v115.yml'
   workflow_dispatch:
 permissions:
   contents: read

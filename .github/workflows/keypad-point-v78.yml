@@ -1,25 +1,7 @@
 name: Pinewood v78 pointing index finger at contractor keypad
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/keypad-reach-v72.js'
-      - 'opening/keypad-spec-v72.mjs'
-      - 'opening/intro-v65.js'
-      - 'opening/assets/v78/**'
-      - 'opening/assets/v72/**'
-      - 'scripts/smoke-keypad-point-v78.mjs'
-      - '.github/workflows/keypad-point-v78.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'opening/keypad-reach-v72.js'
-      - 'opening/keypad-spec-v72.mjs'
-      - 'opening/intro-v65.js'
-      - 'opening/assets/v78/**'
-      - 'opening/assets/v72/**'
-      - 'scripts/smoke-keypad-point-v78.mjs'
-      - '.github/workflows/keypad-point-v78.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

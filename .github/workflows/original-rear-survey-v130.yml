@@ -1,14 +1,6 @@
 name: Pinewood V130 measured original rear footprint and fire stair survey
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/original-rear-survey-v130.mjs'
-      - 'mall/residual-footprint-audit-v128.mjs'
-      - 'mall/residual-firebreak-plan-v129.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'scripts/test-original-rear-survey-v130.mjs'
-      - '.github/workflows/original-rear-survey-v130.yml'
   workflow_dispatch:
 permissions:
   contents: read

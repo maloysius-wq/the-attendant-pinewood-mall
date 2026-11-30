@@ -1,27 +1,7 @@
 name: The Call v62 human camera, check-in, and instant outside rain
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  push:
-    branches: [fix/the-call-v62-human-pacing, main]
-    paths:
-      - 'opening/intro-v62.js'
-      - 'opening/camera-v62.js'
-      - 'opening/camera-v65.js'
-      - 'opening/intro-v65.js'
-      - 'opening/ambience-v62.js'
-      - 'opening/phone-v62.js'
-      - 'scripts/smoke-opening-pacing-v62.mjs'
-      - '.github/workflows/the-call-v62-pacing.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/intro-v62.js'
-      - 'opening/camera-v62.js'
-      - 'opening/camera-v65.js'
-      - 'opening/intro-v65.js'
-      - 'opening/ambience-v62.js'
-      - 'opening/phone-v62.js'
-      - 'scripts/smoke-opening-pacing-v62.mjs'
-      - '.github/workflows/the-call-v62-pacing.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

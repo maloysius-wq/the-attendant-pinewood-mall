@@ -1,16 +1,6 @@
 name: Pinewood V137 Chapter 1 source audit
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/inspect-chapter1-runtime-v137.mjs'
-      - 'scripts/test-chapter1-objectives-v137.mjs'
-      - 'mall/chapter1-workorder-v137.js'
-      - 'mall/story-placement-v70.mjs'
-      - 'mall/physical-shell-v67.mjs'
-      - 'game.js'
-      - 'scripts/smoke-chapter1-workorder-v137.mjs'
-      - '.github/workflows/chapter1-clarity-v137.yml'
   workflow_dispatch:
 permissions:
   contents: read

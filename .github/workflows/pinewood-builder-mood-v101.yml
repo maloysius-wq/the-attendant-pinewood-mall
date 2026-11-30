@@ -1,20 +1,6 @@
 name: Pinewood Builder v101 non-glowing posters realistic calendars plants and selection
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  push:
-    branches: [feat/builder-v101-mood-calendar-plants-selection]
-    paths:
-      - 'assets/vendor/builder/mood-v101/manifest-v101.json'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/decal-visibility-v101.mjs'
-      - 'builder/decals-v97.js'
-      - 'builder/editor-scene.js'
-      - 'builder/main.js'
-      - 'builder/mood-*.mjs'
-      - 'assets/vendor/builder/mood-v101/**'
-      - 'scripts/*builder*mood-v101.mjs'
-      - '.github/workflows/pinewood-builder-mood-v101.yml'
   workflow_dispatch:
 permissions:
   contents: read

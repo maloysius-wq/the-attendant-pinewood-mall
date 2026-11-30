@@ -1,25 +1,7 @@
 name: Pinewood v81 storm clouds, dying planters, natural keypad curl
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'opening/scene.js'
-      - 'opening/intro-v65.js'
-      - 'opening/landscape-v63.js'
-      - 'opening/keypad-reach-v72.js'
-      - 'opening/assets/v81/**'
-      - 'scripts/*storm-decay-v81.mjs'
-      - '.github/workflows/storm-and-decay-v81.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'opening/scene.js'
-      - 'opening/intro-v65.js'
-      - 'opening/landscape-v63.js'
-      - 'opening/keypad-reach-v72.js'
-      - 'opening/assets/v81/**'
-      - 'scripts/*storm-decay-v81.mjs'
-      - '.github/workflows/storm-and-decay-v81.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

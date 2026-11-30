@@ -1,17 +1,6 @@
 name: Pinewood V117 after-hours service checkpoint geometry
+# Historical focused regression; dispatch on demand after reviewing/migrating its runner.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/vestibule-checkpoint-v117.mjs'
-      - 'mall/render-vestibule-checkpoint-v117.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'review/mall-construction-v67/**'
-      - 'scripts/test-vestibule-checkpoint-v117.mjs'
-      - 'scripts/smoke-vestibule-checkpoint-v117.mjs'
-      - '.github/workflows/vestibule-checkpoint-v117.yml'
   workflow_dispatch:
 permissions:
   contents: read
