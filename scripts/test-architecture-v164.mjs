@@ -292,3 +292,16 @@ test('V164 storm longitude seam matches exactly and never changes central image 
  for(let y=0;y<h;y++)assert.deepEqual(rgba.slice(y*w*4,y*w*4+3),rgba.slice((y*w+w-1)*4,(y*w+w-1)*4+3));
  assert.throws(()=>featherStormSkyPixelsV164(rgba,1,1));
 });
+
+import {localBuilderArchitectureV164} from '../mall/architecture-candidate-v164.mjs';
+test('V164 editable architecture is opt-in local Builder only, not public or private gameplay',()=>{
+ const loc=(hostname,pathname,search)=>({hostname,pathname,search});
+ for(const host of ['localhost','127.0.0.1']){
+  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','?architectureV164=1')),true);
+  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/index.html','?architectureV164=1')),true);
+  for(const p of ['/','/review/architecture-v164/','/builder-extra/'])assert.equal(localBuilderArchitectureV164(loc(host,p,'?architectureV164=1')),false);
+  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','?architectureV164=1&builderPreview=1')),false);
+  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','')),false);
+ }
+ assert.equal(localBuilderArchitectureV164(loc('maloysius-wq.github.io','/the-attendant-pinewood-mall/builder/','?architectureV164=1')),false);
+});

@@ -1,0 +1,47 @@
+name: V164 editable Builder desktop lifecycle
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'builder/main.js'
+      - 'builder/editor-scene.js'
+      - 'builder/exterior-scene.js'
+      - 'mall/architecture-shared-v164.js'
+      - 'mall/architecture-candidate-v164.mjs'
+      - 'scripts/smoke-builder-architecture-v164.mjs'
+      - '.github/workflows/builder-architecture-v164.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v164-builder-lifecycle-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  builder:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check builder/main.js
+          node --check builder/editor-scene.js
+          node --check scripts/smoke-builder-architecture-v164.mjs
+          node --test scripts/test-architecture-v164.mjs scripts/test-builder-schema-v1.mjs scripts/test-builder-room-walls-v90.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/v164-builder.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/builder/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-builder-architecture-v164.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v164-builder-editable
+          path: artifacts/v164-builder-editable/
+          retention-days: 14

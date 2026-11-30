@@ -77,3 +77,5 @@ h2{font:normal 23px Georgia,serif;line-height:1.25;margin:10px 0}.muted{color:va
 .decal-opacity-caption{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #decal-opacity-value{font-variant-numeric:tabular-nums;color:var(--amber);font-size:11px}
 .decal-opacity-help{display:block;margin-top:4px;color:var(--muted);font-size:10px;line-height:1.4}
+
+#architecture-candidate-row[hidden]{display:none!important}

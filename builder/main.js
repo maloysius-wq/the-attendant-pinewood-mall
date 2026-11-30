@@ -69,7 +69,7 @@ const API={
  clearDraft:()=>clearDraft(),
  toggleFly:()=>navigation?.toggleFly(),
  getNavigationState:()=>navigation?.getState(),
- getArchitectureState:()=>({...status.architecture,roof:architecture?.getRoofState()??null,manifest:architecture?.manifest??null}),
+ getArchitectureState:()=>({...status.architecture,roof:architecture?.getRoofState()??null,manifest:architecture?.manifest??null,placement:architecture?{ceiling:architecture.getPlacementSurfaces('ceiling').length,wall:architecture.getPlacementSurfaces('wall').length}:null}),
  setArchitectureEnabled:value=>setBuilderArchitecture(value),
  getRoofState:()=>editor?({
   roofVisible:editor.building.roofs.visible,
