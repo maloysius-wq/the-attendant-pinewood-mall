@@ -6,6 +6,7 @@
  * campaign progression remain owned by the game.
  */
 import * as THREE from '../vendor/three/build/three.module.js';
+import {mountSharedArchitectureV164,localArchitectureCandidateV164} from './architecture-shared-v164.js';
 import {renderPinewoodV69} from './render-shell-v69.js';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
 import {MALL} from './masterplan-v66.mjs';
@@ -189,21 +190,25 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
  * No unapproved Builder edit can silently enter public cinematic/game play.
  */
 export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady=null,
- automaticLighting=true}={}){
+ automaticLighting=true,architectureCandidate=localArchitectureCandidateV164(),openingStageReady=null}={}){
  const [building,catalog,frontWall]=await Promise.all([
   renderPinewoodV69({scene,chapter}),loadSceneCatalogV111(),
   Promise.resolve(frontWallReady)
  ]);
+ let authored=null,architecture=null;
  try{
   const layout=await loadActiveSceneLayoutV111({catalog});
-  const authored=await attachAuthoredSceneV111(building,{
+  authored=await attachAuthoredSceneV111(building,{
    ...layout,frontWall,automaticLighting
   });
   if(typeof window!=='undefined')
    window.__PINEWOOD_AUTHORED_SCENE_V111__=authored.getState();
-  return {...building,authored,
-   dispose(){authored.dispose();building.dispose();}
-  };
- }catch(e){building.dispose();throw e;}
+  const composed={...building,authored};
+  if(architectureCandidate&&authored.source==='published'){
+   architecture=mountSharedArchitectureV164(composed,{stage:await Promise.resolve(openingStageReady)});
+  }
+  composed.dispose=()=>{architecture?.dispose();authored.dispose();building.dispose();};
+  return composed;
+ }catch(e){architecture?.dispose();authored?.dispose();building.dispose();throw e;}
 }
 

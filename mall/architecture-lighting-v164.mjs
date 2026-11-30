@@ -13,8 +13,12 @@ export const RETIRED_MARKERS_V164=Object.freeze([
 export const REVIEW_POWER_V164=Object.freeze({initial:[],A:['A'],AB:['A','B'],restored:['A','B','C']});
 export function reviewPowerV164(mode){
  if(!Object.hasOwn(REVIEW_POWER_V164,mode))throw Error('Unknown review circuit state');
- const active=REVIEW_POWER_V164[mode];
- return Object.fromEntries(REVIEW_CIRCUITS_V164.map(id=>[id,{active:active.includes(id),light:circuitLevelV138(active.includes(id))/circuitLevelV138(true),lens:active.includes(id)?1:.16}]));
+ return circuitFactorsV164(REVIEW_POWER_V164[mode]);
+}
+export function circuitFactorsV164(active){
+ const ids=new Set(active);
+ for(const id of ids)if(!REVIEW_CIRCUITS_V164.includes(id))throw Error('Unknown V164 circuit '+id);
+ return Object.fromEntries(REVIEW_CIRCUITS_V164.map(id=>[id,{active:ids.has(id),light:circuitLevelV138(ids.has(id))/circuitLevelV138(true),lens:ids.has(id)?1:.16}]));
 }
 const r=id=>{const room=MALL.rooms.find(q=>q.id===id);if(!room)throw Error('Missing source wear region '+id);return room;};
 const spot=(id,room,kind,fx,fz,rx,rz)=>{

@@ -4,8 +4,8 @@ import {getCinematicFrontWallV90} from '../builder/room-wall-layout-v90.mjs';
 export function mountArchitectureExteriorV164(building,stage){
  const G=building.shells.find(s=>s.level==='G'),p=architectureExteriorV164(G),errors=validateExteriorV164(p,G);
  if(errors.length)throw Error(errors.join('; '));
- const source=getCinematicFrontWallV90(stage),entry=stage.serviceEntry;
- if(source.segments.length!==5||entry.doorSpecs.width!==1.78||entry.doorSpecs.height!==2.27||entry.opening.wallZ!==-22.5)throw Error('Actual cinematic doorway changed');
+ const source=stage?getCinematicFrontWallV90(stage):null,entry=stage?.serviceEntry;
+ if(stage&&(source.segments.length!==5||entry.doorSpecs.width!==1.78||entry.doorSpecs.height!==2.27||entry.opening.wallZ!==-22.5))throw Error('Actual cinematic doorway changed');
  const front=new THREE.Group(),root=new THREE.Group();
  front.name='V164 actual opening elevation additions';root.name='V164 coordinated exterior and vestibule';
  const wall=building.group.getObjectByName('v118_west_inner_01_shaft')?.material?.map,plaster=building.ceilings.getObjectByName('ceiling_annex_threshold_ceiling_0')?.material?.map;
@@ -18,11 +18,12 @@ export function mountArchitectureExteriorV164(building,stage){
   for(let i=0;i<uv.count;i++){const f=Math.floor(i/4);uv.setXY(i,uv.getX(i)*(f<2?d:w)/2.4,uv.getY(i)*(f===2||f===3?d:h)/2.4);}uv.needsUpdate=true;geometries.push(g);
   const o=new THREE.Mesh(g,mats[b.mat]);o.name='v164_exterior_'+b.id;o.position.set((b.x1+b.x2)/2,(b.bottom+b.top)/2,(b.z1+b.z2)/2);o.receiveShadow=true;parent.add(o);
  }
- for(const b of p.front)add(front,b);
+ if(stage)for(const b of p.front)add(front,b);
  for(const b of p.envelope)add(root,b);
  for(const b of p.headers)add(root,b);
  // Reuse the actual local asphalt material, scaled to its original
  // world-metre UV density. Keep the original front lot geometry intact.
+ if(stage){
  const lot=stage.world.children.find(o=>o.isMesh&&Math.abs(o.geometry?.parameters?.width-115)<.001&&Math.abs(o.geometry?.parameters?.depth-88)<.001);
  if(!lot?.material?.map)throw Error('Missing actual local parking asphalt');
  const apronMat=lot.material.clone();materials.push(apronMat);apronMat.roughness=.72;
@@ -64,6 +65,7 @@ export function mountArchitectureExteriorV164(building,stage){
   `);
  };facadeMat.customProgramCacheKey=()=> 'v164_cinematic_front_masonry';
  for(const o of stage.world.children.filter(o=>o.isMesh&&o.material===entry.leftInfill.material&&Math.abs(o.position.z+22.5)<.001&&Math.abs(o.geometry?.parameters?.depth-.9)<.001))swaps.push({o,old:o.material,mat:facadeMat});
+ }
  // Actual exterior faces only. Keep source employee door/gate apertures.
  const extMats=new Map();
  for(const f of p.faces){
@@ -107,8 +109,8 @@ export function mountArchitectureExteriorV164(building,stage){
   `);
  };cm.customProgramCacheKey=()=> 'v164_vestibule_source_ceiling';
  swaps.push({o:ceiling,old:ceiling.material,mat:cm});
- building.group.add(root);stage.world.add(front);
+ building.group.add(root);if(stage)stage.world.add(front);
  function setEnabled(v){root.visible=front.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;for(const s of sized){s.o.position.x=v?s.nextX:s.x;s.o.scale.x=v?s.nextScale:s.scale;}}
  setEnabled(true);
- return {root,front,manifest:{frontParts:p.front.length,envelopeParts:p.envelope.length,weatherHeaders:p.headers.length,perimeterAprons:p.aprons.length,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:5,sourceMeshesResized:sized.length,doorWidth:entry.doorSpecs.width,doorHeight:entry.doorSpecs.height,doorZ:entry.opening.wallZ,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+ return {root,front,manifest:{frontParts:stage?p.front.length:0,envelopeParts:p.envelope.length,weatherHeaders:p.headers.length,perimeterAprons:stage?p.aprons.length:0,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:stage?5:0,sourceMeshesResized:sized.length,doorWidth:p.opening.width,doorHeight:p.opening.height,doorZ:-22.5,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }

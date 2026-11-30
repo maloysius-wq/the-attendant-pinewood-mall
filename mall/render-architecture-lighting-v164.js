@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three/build/three.module.js';
-import {RETIRED_MARKERS_V164,reviewPowerV164,weatherRegionsV164,validateWeatherV164,independentTuningV164} from './architecture-lighting-v164.mjs';
+import {RETIRED_MARKERS_V164,reviewPowerV164,circuitFactorsV164,weatherRegionsV164,validateWeatherV164,independentTuningV164} from './architecture-lighting-v164.mjs';
 const near=(a,b)=>Math.abs(a-b)<.002;
 const coord=(o,p)=>near(o.position.x,p.x)&&near(o.position.y,p.y)&&near(o.position.z,p.z);
 const gl=n=>Number(n).toFixed(4);
@@ -32,7 +32,7 @@ export function mountArchitectureLightingV164(building){
   if(t)tuned.push({o,intensity:o.intensity,distance:o.distance,...t});
  });
  const power={value:new THREE.Vector3(1,1,1)};
- let mode='restored',enabled=false;
+ let mode='restored',enabled=false,runtime=null;
  // Add world coordinates without undoing any earlier grid/inlay shader.
  // Instanced ceiling tiles use each actual instance's transform.
  function extend(source,kind,fragment,uniforms={}){
@@ -139,7 +139,7 @@ export function mountArchitectureLightingV164(building){
  });
  if(swaps.filter(s=>s.kind.startsWith('lens_')).length<5||swaps.filter(s=>s.kind==='floor').length<10||swaps.filter(s=>s.kind==='wall').length<30)throw Error('Missing source-bound weather or lamp surfaces');
  function apply(){
-  const p=reviewPowerV164(mode);power.value.set(p.A.lens,p.B.lens,p.C.lens);
+  const p=runtime??reviewPowerV164(mode);power.value.set(p.A.lens,p.B.lens,p.C.lens);
   for(const s of sources){s.o.intensity=enabled?s.intensity*.90*p[s.id].light:s.intensity;s.o.distance=s.distance;}
   for(const s of tuned){s.o.intensity=enabled?s.intensity*s.gain:s.intensity;s.o.distance=enabled?s.range:s.distance;}
   for(const s of retired){s.light.intensity=enabled?0:s.intensity;s.bulb.visible=enabled?false:s.visible;}
@@ -149,8 +149,15 @@ export function mountArchitectureLightingV164(building){
   for(const s of swaps){if(enabled)s.o.material=s.mat;else if(s.o.material===s.mat)s.o.material=s.old;}
   apply();
  }
- function setPower(v){reviewPowerV164(v);mode=v;apply();}
+ function setPower(v){reviewPowerV164(v);runtime=null;mode=v;apply();}
+ function setRuntimeCircuits(active,chapter1){runtime=circuitFactorsV164(chapter1?active:['A','B','C']);apply();}
+ function getRuntimeCircuits(){
+  if(!runtime)throw Error('V164 runtime circuit state not bound');
+  const labels=['A','B','C'];
+  return Object.fromEntries(labels.map((id,i)=>[id,[...sources.filter(s=>s.id===id).map(s=>({kind:'light',name:s.o.name,current:s.o.intensity,original:s.intensity*.90})),
+   {kind:'lens',current:power.value.getComponent(i),original:1}]]));
+ }
  function getPower(){const p=reviewPowerV164(mode);return {mode,counts,active:Object.keys(p).filter(id=>p[id].active),samples:sources.map(s=>({id:s.id,current:s.o.intensity,base:s.intensity})),lens:power.value.toArray(),retired:retired.map(s=>({id:s.id,current:s.light.intensity,markerVisible:s.bulb.visible}))};}
  setEnabled(true);
- return {setEnabled,setPower,getPower,manifest:{regions:regions.length,leaks:regions.filter(r=>r.kind==='leak').length,traffic:regions.filter(r=>r.kind==='traffic').length,sourceCircuitPoints:counts,retiredMarkers:retired.length,independentAdjusted:tuned.length,weatherSurfaces:swaps.filter(s=>!s.kind.startsWith('lens_')).length,lensSurfaces:swaps.filter(s=>s.kind.startsWith('lens_')).length,uniqueMaterials:cache.size,sourceDeadLightsUnchanged:true,existingBreakerLogicUnchanged:true},dispose(){setEnabled(false);for(const m of cache.values())m.dispose();}};
+ return {setEnabled,setPower,getPower,setRuntimeCircuits,getRuntimeCircuits,manifest:{regions:regions.length,leaks:regions.filter(r=>r.kind==='leak').length,traffic:regions.filter(r=>r.kind==='traffic').length,sourceCircuitPoints:counts,retiredMarkers:retired.length,independentAdjusted:tuned.length,weatherSurfaces:swaps.filter(s=>!s.kind.startsWith('lens_')).length,lensSurfaces:swaps.filter(s=>s.kind.startsWith('lens_')).length,uniqueMaterials:cache.size,sourceDeadLightsUnchanged:true,existingBreakerLogicUnchanged:true},dispose(){setEnabled(false);for(const m of cache.values())m.dispose();}};
 }
