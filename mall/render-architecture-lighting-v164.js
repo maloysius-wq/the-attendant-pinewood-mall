@@ -68,11 +68,18 @@ export function mountArchitectureLightingV164(building){
   if(o.userData.roomCeiling||/^v164_attached_ceiling_finish_/.test(o.name)||/^v164_(?:tile|tileStain)$/.test(o.name))return 'ceiling';
   if(/^v164_(?:face_|interior_face_|east_face_|service_face_|exterior_face_|section_upper_|section_edge_)/.test(o.name))return 'wall';
   if(/^v164_(?:beam|cream|stone|atrium_concrete)$/.test(o.name))return 'structure';
+  if(['partition','exterior','lintel'].includes(o.userData.boundary?.role)){
+   for(let n=o.parent;n&&n!==group;n=n.parent)if(n===building.geometryGroups.B1||n===building.geometryGroups.M1)return 'wall';
+  }
   return null;
  }
  const zoneCode=regions.map(a=>{
-  const b=a.bounds;
-  return `if(p.x>${gl(b.x1)}&&p.x<${gl(b.x2)}&&p.z>${gl(b.z1)}&&p.z<${gl(b.z2)}&&p.y>${gl(a.y-.25)}&&p.y<${gl(a.y+13.0)}){
+  const b=a.bounds,shell=building.shells.find(s=>s.level===a.level);
+  const plates=shell.ceilings.filter(c=>c.room===a.room);
+  // Actual source storey bounds prevent underground stains bleeding upstairs.
+  const top=plates.length?Math.max(...plates.map(c=>c.y+c.thickness/2))+.015:Math.max(...shell.roofs.map(r=>r.y))+.015;
+  if(!Number.isFinite(top)||top<=a.y)throw Error('Missing actual weather region height '+a.id);
+  return `if(p.x>${gl(b.x1)}&&p.x<${gl(b.x2)}&&p.z>${gl(b.z1)}&&p.z<${gl(b.z2)}&&p.y>${gl(a.y-.025)}&&p.y<${gl(top)}){
    vec2 q=(p.xz-vec2(${gl(a.x)},${gl(a.z)}))/vec2(${gl(a.rx)},${gl(a.rz)});
    float n=0.12*sin(p.x*8.1+sin(p.z*4.3))+0.11*sin(p.z*10.9+p.x*2.8);
    float edge=1.0-smoothstep(.28,1.0,length(q)+n);

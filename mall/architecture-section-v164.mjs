@@ -123,10 +123,20 @@ export function architectureSectionV164(shells){
   finishes.push({level:s.level,id:c.id,room:c.room,underside:c.y-c.thickness/2});
   if(c.x2-c.x1<3||c.z2-c.z1<3)continue;
   const x=(c.x1+c.x2)/2,z=(c.z1+c.z2)/2,y=c.y-c.thickness/2;
-  add('level_case_'+c.id,'housing',x-.66,x+.66,y-.13,y,z-.28,z+.28);
   const on=!(c.room==='eli_chase'||c.room==='flooded_walk');
-  add('level_lens_'+c.id,on?'lens':'deadLens',x-.59,x+.59,y-.155,y-.13,z-.22,z+.22);
-  if(on)lights.push({id:c.id,x,y:y-.21,z});
+  // Keep the original central lamp, supplement only the actual long
+  // B1 circulation plates; never activate a dead story-room fixture.
+  const offsets=[{id:'',x,z}];
+  if(s.level==='B1'&&c.room==='b1_spine'&&c.z2-c.z1>=36)
+   for(const [i,sign] of [-1,1].entries())offsets.push({id:'circulation_'+i+'_',x,z:z+sign*(c.z2-c.z1)/3});
+  if(s.level==='B1'&&c.room==='b1_cross'&&c.x2-c.x1>=36)
+   for(const [i,sign] of [-1,1].entries())offsets.push({id:'circulation_'+i+'_',x:x+sign*(c.x2-c.x1)/3,z});
+  for(const f of offsets){
+   const id=f.id+c.id;
+   add('level_case_'+id,'housing',f.x-.66,f.x+.66,y-.13,y,f.z-.28,f.z+.28);
+   add('level_lens_'+id,on?'lens':'deadLens',f.x-.59,f.x+.59,y-.155,y-.13,f.z-.22,f.z+.22);
+   if(on)lights.push({id,x:f.x,y:y-.21,z:f.z});
+  }
  }
  return {slabs,walls,pairs,parts,lights,finishes,stairs,shaft,edgeClosures,hallFixtures,shaftRoofY:shaftRoof.y,overlapArea:slabs.reduce((n,s)=>n+s.overlapArea,0),removedSlabVolume:slabs.reduce((n,s)=>n+s.removedVolume,0),removedWallVolume:walls.reduce((n,s)=>n+s.removedVolume,0)};
 }

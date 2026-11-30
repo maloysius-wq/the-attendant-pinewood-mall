@@ -125,7 +125,7 @@ test('exterior weather headers close only above the actual openings; paving is o
 
 import {reviewPowerV164,weatherRegionsV164,validateWeatherV164,RETIRED_MARKERS_V164,independentTuningV164} from '../mall/architecture-lighting-v164.mjs';
 test('localized wear is bounded by measured rooms and review power reuses the exact V138 circuit ratios',()=>{
- const w=weatherRegionsV164();assert.equal(w.length,13);assert.deepEqual(validateWeatherV164(w),[]);
+ const w=weatherRegionsV164();assert.equal(w.length,17);assert.deepEqual(validateWeatherV164(w),[]);
  assert.equal(RETIRED_MARKERS_V164.length,5);
  assert.equal(reviewPowerV164('initial').A.light,.16/4.5);
  assert.equal(reviewPowerV164('AB').C.light,.16/4.5);
@@ -136,4 +136,20 @@ test('localized wear is bounded by measured rooms and review power reuses the ex
  const G=constructPhysicalShell({level:'G',chapter:6}),s=architectureServiceV164(G);
  assert.equal(s.lights.filter(l=>l.room==='security').length,1);
  assert.deepEqual(validateServiceV164(s,G),[]);
+});
+
+test('long B1 source ceiling plates have four additional attached lights while dead story rooms stay dead',()=>{
+ const shells=['G','B1','M1'].map(level=>constructPhysicalShell({level,chapter:6}));
+ const p=architectureSectionV164(shells);
+ assert.deepEqual(validateSectionV164(p,shells),[]);
+ const extra=p.lights.filter(l=>l.id.startsWith('circulation_'));
+ assert.equal(extra.length,4);
+ for(const l of extra){
+  const c=shells.find(s=>s.level==='B1').ceilings.find(c=>l.id.endsWith(c.id));
+  assert.ok(c&&['b1_spine','b1_cross'].includes(c.room));
+  assert.ok(l.x-.66>=c.x1&&l.x+.66<=c.x2&&l.z-.28>=c.z1&&l.z+.28<=c.z2);
+  assert.ok(Math.abs(l.y-(c.y-c.thickness/2-.21))<1e-5);
+ }
+ assert.ok(p.lights.every(l=>!l.id.includes('flooded_walk')&&!l.id.includes('eli_chase')));
+ assert.equal(independentTuningV164('v126_real_mounted_dim_fluorescent_emission_original',4).gain,1.65);
 });

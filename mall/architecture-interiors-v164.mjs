@@ -11,7 +11,7 @@ export const INTERIOR_PROFILES_V164=Object.freeze({
  east_original_anchor:{name:'Quiet stone clearance department',tile:[1.2,.6],ceiling:0xc8c9b9,wall:0xb3b4a4,trim:0x73796a,beam:0xa3a694,bay:5.5,axis:'z',band:.92},
  cassette_castle:{name:'Ribbed music-store acoustic ceiling',tile:[.6,1.2],ceiling:0xada391,wall:0x8c8170,trim:0x635842,beam:0x71624f,bay:3.9,axis:'x',band:1.05},
  video_planet:{name:'Blue-gray modular rental store',tile:[.6,1.2],ceiling:0xc1c8c5,wall:0x92a5a7,trim:0x536d79,beam:0x84959a,bay:4.0,axis:'z',band:1.0},
- sunburst_arcade:{name:'Dark acoustic arcade with geometric accents',tile:[.6,.6],ceiling:0x78717d,wall:0x706879,trim:0xa17856,beam:0x51485f,bay:4.2,axis:'x',band:1.12},
+ sunburst_arcade:{name:'Dark acoustic arcade with geometric accents',tile:[.6,.6],ceiling:0x8c8490,wall:0x817989,trim:0xa17856,beam:0x5e5369,bay:4.2,axis:'x',band:1.12},
  food_court:{name:'Warm tiled dining hall and concession soffit',tile:[1.2,1.2],ceiling:0xd6c3a6,wall:0xc5a687,trim:0x9a7053,beam:0xa78a68,bay:4.0,axis:'z',band:1.05},
  annex_anchor:{name:'1992 high-bay teal and aluminum home store',tile:[1.2,2.4],ceiling:0xd1dbd3,wall:0xaabeb5,trim:0x66877e,beam:0x829a91,bay:5.0,axis:'x',band:1.05}
 });

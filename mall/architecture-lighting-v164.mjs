@@ -38,7 +38,11 @@ export function weatherRegionsV164(){
   spot('spine_south','east_wing_spine','traffic',.5,.85,2.0,4.8),
   spot('receiving_masonry','receiving_r12','leak',.88,.63,2.1,2.7),
   spot('kitchen_wash','break_room','leak',.88,.73,2.4,2.4),
-  spot('vestibule_footfall','service_vestibule','traffic',.48,.72,1.6,4.4)
+  spot('vestibule_footfall','service_vestibule','traffic',.48,.72,1.6,4.4),
+  spot('basement_spine_runoff','b1_spine','leak',.13,.16,2.4,4.0),
+  spot('basement_cross_traffic','b1_cross','traffic',.50,.50,5.0,2.5),
+  spot('sump_minerals','sump_pit','leak',.83,.72,3.1,3.3),
+  spot('payroll_perimeter','payroll_office','leak',.85,.90,2.3,2.8)
  ];
 }
 export function validateWeatherV164(regions){
@@ -49,7 +53,7 @@ export function validateWeatherV164(regions){
 // Independent original, source-pinned fixtures retain their on/off identities.
 export function independentTuningV164(name,y){
  if(/^v127b_light_issued_by_original_fluorescent_/.test(name))return {gain:1.55,range:12.0};
- if(/^v126_real_mounted_dim_fluorescent_emission_/.test(name))return {gain:1.28,range:12};
+ if(/^v126_real_mounted_dim_fluorescent_emission_/.test(name))return {gain:1.65,range:15};
  if(/^v164_service_attached_/.test(name))return {gain:1.35,range:11};
  if(/^v164_section_attached_/.test(name))return y<0?{gain:1.35,range:12}:{gain:1.12,range:12};
  return null;
