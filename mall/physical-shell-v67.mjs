@@ -331,14 +331,9 @@ function structuralClosuresV164(shell){
    throw Error('V164 closure duplicates source masonry '+id);
   out.push(wall(id,axis,at,start,end,y,height,'concrete',role));
  }
- if(level==='G'){
-  const spine=lookup('east_wing_spine'),connector=lookup('annex_threshold');
-  if(!spine||!connector||spine.x1!==connector.x2||connector.z2!==-97)throw Error('V164 spine boundary changed');
-  // The west receiving and connector faces are already built; close only
-  // the remainder against unassigned, non-walkable annex space.
-  close('v164_spine_west','x',spine.x1,connector.z2,spine.z2,3.55);
-  close('v164_spine_north','z',spine.z1,spine.x1,spine.x2,3.55);
- }
+ // G's west/north employee edges are already enclosed by the V116
+ // shuttered tenants and boiler plant. Never duplicate those source
+ // assemblies or cover their shutter, header or sign meshes.
  if(level==='B1'){
   const cross=lookup('b1_cross'),spine=lookup('b1_spine');
   if(!cross||!spine||spine.z1>=cross.z1||spine.x1<=cross.x1)throw Error('V164 basement junction changed');

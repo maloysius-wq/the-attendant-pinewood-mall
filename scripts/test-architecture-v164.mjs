@@ -175,10 +175,10 @@ test('Stage 11B M1 landing physically meets the real final tread and shares its 
  }
 });
 
-test('Stage 11B missing west staff enclosure and B1 cross edges are real shell and collision, not review geometry',()=>{
+test('Stage 11B preserves actual V116 staff enclosure and builds only missing B1 cross edges',()=>{
  const G=constructPhysicalShell({level:'G',chapter:4}),B=constructPhysicalShell({level:'B1',chapter:2});
  assert.deepEqual(validatePhysicalShell(G),[]);assert.deepEqual(validatePhysicalShell(B),[]);
- for(const [shell,chapter,id,axis,at,start,end] of [[G,4,'v164_spine_west','x',56,-97,-34],[G,4,'v164_spine_north','z',-105,56,65],[B,2,'v164_b1_cross_north','z',-108,-37,6],[B,2,'v164_b1_cross_west','x',-37,-108,-102]]){
+ for(const [shell,chapter,id,axis,at,start,end] of [[B,2,'v164_b1_cross_north','z',-108,-37,6],[B,2,'v164_b1_cross_west','x',-37,-108,-102]]){
   const w=shell.walls.find(w=>w.id===id),nav=buildGameplayLayoutV70({chapter});
   assert.ok(w);assert.deepEqual([w.axis,w.at,w.start,w.end],[axis,at,start,end]);
   assert.ok(nav.colliders.some(c=>c.id===id));
@@ -186,6 +186,13 @@ test('Stage 11B missing west staff enclosure and B1 cross edges are real shell a
   assert.ok(isSegmentBlocked(shell,a,b));assert.ok(nav.blocked(axis==='x'?at:m,axis==='x'?m:at));
  }
  const nav=buildGameplayLayoutV70({chapter:4});
+ assert.equal(G.walls.filter(w=>w.id.startsWith('v164_spine_')).length,0);
+ for(let z=-96.75;z<-34;z+=.5){
+  assert.ok(G.walls.some(w=>w.axis==='x'&&w.at===56&&w.bottom<=0&&w.top>=2.5&&w.start<=z&&w.end>=z),'real V116 west enclosure '+z);
+  assert.ok(nav.blocked(56,z),'existing shutter or wall collision '+z);
+ }
+ for(let x=56.25;x<65;x+=.5)
+  assert.ok(G.walls.some(w=>w.axis==='z'&&w.at===-105&&w.bottom<=0&&w.top>=2.5&&w.start<=x&&w.end>=x),'real boiler plant enclosure '+x);
  for(const z of [-103,-99,-91,-83,-75,-67,-59,-51,-43,-37])assert.ok(nav.canStand(60.5,z));
 });
 test('Stage 11B measured M1 north projection is roofed and enclosed with no additional walkable room',()=>{

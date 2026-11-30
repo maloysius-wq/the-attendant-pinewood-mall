@@ -69,7 +69,7 @@ export function architectureEastWingV164(shell,lamps=defaults()){
   // Existing solid masonry only: every face is clipped to an actual room
   // boundary segment, and repeated coplanar pieces are subtracted. Never
   // invent a partition across the open west side or cover real glazing.
-  const roles=new Set(['partition','exterior','lintel','staff-partition','staff-header','food-court-return','v164-shell-partition']);
+  const roles=new Set(['partition','exterior','lintel','staff-partition','staff-header','food-court-return']);
   for(const w of shell.walls){
    if(!roles.has(w.role))continue;
    const axis=w.axis,lo=axis==='x'?r.x1:r.z1,hi=axis==='x'?r.x2:r.z2;
