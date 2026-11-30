@@ -21,7 +21,7 @@ test('raised roof carries glazing on five existing paired column rows, all servi
  assert.equal(ATRIUM_V164.fountain.outer,5.57);assert.ok(ATRIUM_V164.fountain.copingTop<=.83);
 });
 
-import {constructPhysicalShell,mezzStairFloorOpeningV164,validatePhysicalShell} from '../mall/physical-shell-v67.mjs';
+import {constructPhysicalShell,mezzStairFloorOpeningV164,northAnnexRoofProjectionV164,validatePhysicalShell,isSegmentBlocked} from '../mall/physical-shell-v67.mjs';
 import {architectureGalleriesV164,validateArchitectureGalleriesV164} from '../mall/architecture-galleries-v164.mjs';
 test('both full-length galleries are measured against actual ceiling and column geometry',()=>{
  const shell=constructPhysicalShell({level:'G',chapter:1}),p=architectureGalleriesV164(shell);
@@ -109,7 +109,7 @@ test('exterior source reconciliation preserves the original entry, parking, hand
  const G=constructPhysicalShell({level:'G',chapter:6}),p=architectureExteriorV164(G);
  assert.deepEqual(validateExteriorV164(p,G),[]);
  assert.equal(p.paint.stalls,196);assert.equal(p.opening.width,1.78);
- assert.equal(p.handoff.z,-32.75);assert.equal(p.envelope.length,12);
+ assert.equal(p.handoff.z,-32.75);assert.equal(p.envelope.length,20);
  assert.equal(p.front.filter(b=>b.id.startsWith('front_pier_')).length,30);
  assert.ok(p.faces.every(f=>G.walls.some(w=>w.id===f.id)));
 });
@@ -173,4 +173,33 @@ test('Stage 11B M1 landing physically meets the real final tread and shares its 
   assert.ok(!nav.canStand(last.x,-105),'unreleased shaft remains blocked');
   assert.ok(nav.canStand(last.x,-103),'canonical arrival remains usable');
  }
+});
+
+test('Stage 11B missing west staff enclosure and B1 cross edges are real shell and collision, not review geometry',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:4}),B=constructPhysicalShell({level:'B1',chapter:2});
+ assert.deepEqual(validatePhysicalShell(G),[]);assert.deepEqual(validatePhysicalShell(B),[]);
+ for(const [shell,chapter,id,axis,at,start,end] of [[G,4,'v164_spine_west','x',56,-97,-34],[G,4,'v164_spine_north','z',-105,56,65],[B,2,'v164_b1_cross_north','z',-108,-37,6],[B,2,'v164_b1_cross_west','x',-37,-108,-102]]){
+  const w=shell.walls.find(w=>w.id===id),nav=buildGameplayLayoutV70({chapter});
+  assert.ok(w);assert.deepEqual([w.axis,w.at,w.start,w.end],[axis,at,start,end]);
+  assert.ok(nav.colliders.some(c=>c.id===id));
+  const m=(start+end)/2,a=axis==='x'?{x:at-.5,z:m}:{x:m,z:at-.5},b=axis==='x'?{x:at+.5,z:m}:{x:m,z:at+.5};
+  assert.ok(isSegmentBlocked(shell,a,b));assert.ok(nav.blocked(axis==='x'?at:m,axis==='x'?m:at));
+ }
+ const nav=buildGameplayLayoutV70({chapter:4});
+ for(const z of [-103,-99,-91,-83,-75,-67,-59,-51,-43,-37])assert.ok(nav.canStand(60.5,z));
+});
+test('Stage 11B measured M1 north projection is roofed and enclosed with no additional walkable room',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:6}),M=constructPhysicalShell({level:'M1',chapter:6});
+ const r=northAnnexRoofProjectionV164();
+ assert.deepEqual([r.x1,r.x2,r.z1,r.z2,r.y],[56,80,-116,-115,8.5]);
+ assert.ok(G.roofs.some(q=>q.type===r.type&&q.x1===r.x1&&q.z1===r.z1));
+ assert.ok(G.roofs.filter(q=>q.type!==r.type).every(q=>Math.min(q.x2,r.x2)-Math.max(q.x1,r.x1)<=0||Math.min(q.z2,r.z2)-Math.max(q.z1,r.z1)<=0));
+ const wall=M.walls.find(w=>w.id==='v164_m1_north_exterior');
+ assert.deepEqual([wall.at,wall.start,wall.end,wall.bottom,wall.top],[-116,56,80,5.4,8.5]);
+ assert.ok(buildGameplayLayoutV70({chapter:6}).colliders.some(c=>c.id===wall.id));
+ const e=architectureExteriorV164(G);
+ assert.deepEqual(validateExteriorV164(e,G),[]);
+ assert.ok(e.envelope.some(p=>p.id==='annex_projection_north'&&p.x1===56&&p.x2===80&&p.z1<-116&&p.z2>-116));
+ assert.ok(!e.envelope.some(p=>p.id==='annex_rear_roof'));
+ assert.deepEqual(validatePhysicalShell(M),[]);
 });

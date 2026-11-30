@@ -319,13 +319,53 @@ function ceilingPlates(level){
   });
 }
 
+/** Source-bound missing enclosure, shared by the renderer, gameplay
+ * collision and physical LOS. Never create a new room or close a portal. */
+function structuralClosuresV164(shell){
+ const {level}=shell,y=shell.y,lookup=id=>MALL.rooms.find(r=>r.id===id&&r.level===level);
+ const out=[];
+ function close(id,axis,at,start,end,height,role='v164-shell-partition'){
+  const overlaps=w=>w.axis===axis&&near(w.at,at)&&Math.min(w.end,end)-Math.max(w.start,start)>EPS;
+  if(shell.portals.some(p=>p.type==='doorway'&&overlaps(p)))throw Error('V164 closure crosses portal '+id);
+  if(shell.walls.some(w=>overlaps(w)&&Math.min(w.top,y+height)-Math.max(w.bottom,y)>EPS))
+   throw Error('V164 closure duplicates source masonry '+id);
+  out.push(wall(id,axis,at,start,end,y,height,'concrete',role));
+ }
+ if(level==='G'){
+  const spine=lookup('east_wing_spine'),connector=lookup('annex_threshold');
+  if(!spine||!connector||spine.x1!==connector.x2||connector.z2!==-97)throw Error('V164 spine boundary changed');
+  // The west receiving and connector faces are already built; close only
+  // the remainder against unassigned, non-walkable annex space.
+  close('v164_spine_west','x',spine.x1,connector.z2,spine.z2,3.55);
+  close('v164_spine_north','z',spine.z1,spine.x1,spine.x2,3.55);
+ }
+ if(level==='B1'){
+  const cross=lookup('b1_cross'),spine=lookup('b1_spine');
+  if(!cross||!spine||spine.z1>=cross.z1||spine.x1<=cross.x1)throw Error('V164 basement junction changed');
+  close('v164_b1_cross_north','z',cross.z1,cross.x1,spine.x1,3.45);
+  close('v164_b1_cross_west','x',cross.x1,cross.z1,cross.z2,3.45);
+ }
+ if(level==='M1'){
+  const chase=lookup('eli_chase'),control=lookup('pa_control');
+  if(!chase||!control||chase.z1!==control.z1||chase.x2!==control.x1)throw Error('V164 north projection changed');
+  // The north face was skipped by the M1 footprint-boundary rule.
+  // Close the actual two rooms, from existing slab to weather roof.
+  close('v164_m1_north_exterior','z',chase.z1,chase.x1,control.x2,8.5-y,'exterior');
+ }
+ return out;
+}
+export function northAnnexRoofProjectionV164(){
+ const a=MALL.footprints.annex,chase=room('eli_chase'),control=room('pa_control');
+ if(chase.z1!==control.z1||chase.x2!==control.x1||chase.z1>=a.z1)throw Error('V164 M1 roof projection changed');
+ return {...rect(chase.x1,control.x2,chase.z1,a.z1),type:'v164-north-annex-roof',y:8.5,material:'concrete'};
+}
 function roofPlates(level){
  if(level!=='G')return []; // Upper offices now have physical underside ceilings.
  const skylight=rect(-8,8,-106,-45);
  return [
  ...pieces(MALL.footprints.original,[skylight]).map(b=>({...b,type:'original-atrium-roof',y:12.8,material:'concrete'})),
  {...skylight,type:'atrium-skylight',y:12.8,material:'glass'},
- {...MALL.footprints.annex,type:'annex-roof',y:8.5,material:'concrete'}];
+ {...MALL.footprints.annex,type:'annex-roof',y:8.5,material:'concrete'},northAnnexRoofProjectionV164()];
 }
 function exposedDoors(level,chapter){
  if(level!=='G')return [];
@@ -409,6 +449,7 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
  const v135Walls=level==='G'?westRearSourceWallsV135([...existingWalls,...v129Walls,...v131Walls,...v133Walls]):[];
  const v136Walls=level==='G'?[realWestFacadeReturnV136([...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls])]:[];
  shell.walls=[...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls,...v136Walls];
+ shell.walls.push(...structuralClosuresV164(shell));
  shell.gates=insertGates(shell);
  return shell;
 }

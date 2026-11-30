@@ -48,7 +48,13 @@ export function architectureExteriorV164(shell){
  parapet('rear_roof','z',a.z1,a.x1,a.x2,12.8);
  parapet('east_original_roof','x',a.x2,a.z1,a.z2,12.8);
  parapet('annex_east_roof','x',n.x2,n.z1,n.z2,8.5);
- parapet('annex_rear_roof','z',n.z1,n.x1,n.x2,8.5);
+ const projection=shell.roofs.find(r=>r.type==='v164-north-annex-roof');
+ if(!projection||projection.z2!==n.z1||projection.y!==8.5)throw Error('Missing actual north annex roof extension');
+ parapet('annex_rear_west','z',n.z1,n.x1,projection.x1,8.5);
+ parapet('annex_rear_east','z',n.z1,projection.x2,n.x2,8.5);
+ parapet('annex_projection_north','z',projection.z1,projection.x1,projection.x2,8.5);
+ parapet('annex_projection_west','x',projection.x1,projection.z1,projection.z2,8.5);
+ parapet('annex_projection_east','x',projection.x2,projection.z1,projection.z2,8.5);
  parapet('annex_front_roof','z',n.z2,n.x1,n.x2,8.5);
  // The exterior source generator removes the full height at both openings.
  // Restore only the missing weather envelope above the true door or roof.
