@@ -1,0 +1,56 @@
+name: V164 matched V163 release performance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/benchmark-v164-matched.mjs'
+      - '.github/workflows/v164-matched-performance.yml'
+      - 'mall/render-architecture-light-budget-v164.js'
+      - 'mall/render-architecture-lighting-v164.js'
+      - 'mall/architecture-shared-v164.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v164-matched-performance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  matched:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+      - uses: actions/checkout@v4
+        with:
+          ref: 8bc93f980f9fd1bb48f939674c496a93eb27f877
+          path: baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: candidate
+        run: |
+          node --check scripts/benchmark-v164-matched.mjs
+          node scripts/audit-local-assets-v15.mjs
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          test "$(git -C baseline rev-parse HEAD)" = 8bc93f980f9fd1bb48f939674c496a93eb27f877
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory candidate >/tmp/v164-candidate.log 2>&1 &
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory baseline >/tmp/v163-baseline.log 2>&1 &
+          for i in {1..40}; do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null && curl -fsS http://127.0.0.1:4174/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - working-directory: candidate
+        run: |
+          PINEWOOD_CANDIDATE_SHA="$(git rev-parse HEAD)" node scripts/benchmark-v164-matched.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v164-matched-performance
+          path: candidate/artifacts/v164-matched-performance/
+          retention-days: 14
