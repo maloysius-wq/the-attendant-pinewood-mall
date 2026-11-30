@@ -21,7 +21,7 @@ test('raised roof carries glazing on five existing paired column rows, all servi
  assert.equal(ATRIUM_V164.fountain.outer,5.57);assert.ok(ATRIUM_V164.fountain.copingTop<=.83);
 });
 
-import {constructPhysicalShell} from '../mall/physical-shell-v67.mjs';
+import {constructPhysicalShell,mezzStairFloorOpeningV164,validatePhysicalShell} from '../mall/physical-shell-v67.mjs';
 import {architectureGalleriesV164,validateArchitectureGalleriesV164} from '../mall/architecture-galleries-v164.mjs';
 test('both full-length galleries are measured against actual ceiling and column geometry',()=>{
  const shell=constructPhysicalShell({level:'G',chapter:1}),p=architectureGalleriesV164(shell);
@@ -152,4 +152,25 @@ test('long B1 source ceiling plates have four additional attached lights while d
  }
  assert.ok(p.lights.every(l=>!l.id.includes('flooded_walk')&&!l.id.includes('eli_chase')));
  assert.equal(independentTuningV164('v126_real_mounted_dim_fluorescent_emission_original',4).gain,1.65);
+});
+
+test('Stage 11B M1 landing physically meets the real final tread and shares its opening with navigation',()=>{
+ const M=constructPhysicalShell({level:'M1',chapter:6}),G=constructPhysicalShell({level:'G',chapter:6});
+ const stair=G.stairs.find(s=>s.id==='receiving_r12__m1_stair'),last=stair.steps.at(-1);
+ const hole=mezzStairFloorOpeningV164(),edge=last.z+last.depth/2;
+ assert.ok(Math.abs(hole.z2-edge)<1e-6);
+ assert.equal(hole.z2,-104.7);assert.equal(last.y,M.y);
+ assert.deepEqual(validatePhysicalShell(M),[]);
+ const landing=M.floorPlates.find(f=>f.x1<=last.x-last.w/2&&f.x2>=last.x+last.w/2&&Math.abs(f.z1-edge)<1e-6);
+ assert.ok(landing,'physical floor joins tread with no gap');
+ assert.equal(landing.y,last.y);assert.ok(landing.z2>=-104);
+ for(const f of M.floorPlates)assert.ok(Math.min(f.x2,hole.x2)-Math.max(f.x1,hole.x1)<=1e-6||Math.min(f.z2,hole.z2)-Math.max(f.z1,hole.z1)<=1e-6,'shaft not capped');
+ for(const chapter of [5,6]){
+  const nav=buildGameplayLayoutV70({chapter});
+  const collision=nav.colliders.find(c=>c.id==='mezz-stair-void');
+  assert.deepEqual([collision.minX,collision.maxX,collision.minZ,collision.maxZ],[hole.x1,hole.x2,hole.z1,hole.z2]);
+  assert.ok(nav.canStand(last.x,-104.3),'walkable landing with player clearance');
+  assert.ok(!nav.canStand(last.x,-105),'unreleased shaft remains blocked');
+  assert.ok(nav.canStand(last.x,-103),'canonical arrival remains usable');
+ }
 });

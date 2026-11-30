@@ -219,6 +219,15 @@ function makeStairs(link){
  return {id:link.from+'__'+link.to,from:link.from,to:link.to,type:'stairs',at:link.at,
   bottomLevel,topLevel,bottomY,topY,rise:topY-bottomY,steps,run,width};
 }
+/** Stage 11B: floor opening ends exactly at the last physical tread.
+ * Keep the lower ceiling aperture unchanged for stair headroom.
+ * Both the M1 structural slab and navigation consume this same boundary. */
+export function mezzStairFloorOpeningV164(){
+ const link=MALL.links.find(l=>l.type==='stairs'&&l.from==='receiving_r12'&&l.to==='m1_stair');
+ if(!link)throw Error('Missing canonical receiving stair');
+ const stair=makeStairs(link),last=stair.steps.at(-1);
+ return rect(last.x-1.3,last.x+1.3,-114.5,Math.round((last.z+last.depth/2)*10000)/10000);
+}
 function verticalTransitions(level){
  return MALL.links.filter(l=>l.type!=='passage'&&[room(l.from)?.level,room(l.to)?.level].includes(level))
   .map(l=>({id:l.from+'__'+l.to,from:l.from,to:l.to,type:l.type,at:l.at,
@@ -268,7 +277,7 @@ function floorPlates(level){
  }
  if(level==='B1')return [{...MALL.footprints.B1,id:'basement',y,material:'tile'}];
  return MALL.rooms.filter(r=>r.level==='M1').flatMap(r=>
-  pieces(rect(r.x1,r.x2,r.z1,r.z2),r.id==='m1_stair'?[rect(49.7,52.3,-114.5,-104.0)]:[])
+  pieces(rect(r.x1,r.x2,r.z1,r.z2),r.id==='m1_stair'?[mezzStairFloorOpeningV164()]:[])
    .map((b,i)=>({...b,id:r.id+'_'+i,y,material:'carpet'})));
 }
 
