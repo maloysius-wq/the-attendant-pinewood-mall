@@ -58,3 +58,16 @@ test('coincident retail undersides receive one thin finish, not another slab',()
  assert.ok(Math.abs(f.underside-f.y-.012)<1e-6);
  assert.ok(Math.abs(f.y-5.198)<1e-6);
 });
+
+import {architectureEastWingV164,validateEastWingV164} from '../mall/architecture-east-wing-v164.mjs';
+test('actual East Wing seam and spine retain source apertures, fixtures and full staff lane',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:4}),p=architectureEastWingV164(G);
+ assert.deepEqual(validateEastWingV164(p,G),[]);
+ assert.equal(p.area,747);assert.deepEqual(p.rooms.map(r=>r.area),[108,639]);
+ assert.equal(p.sourceFixtures,8);assert.equal(p.workingFixtures,5);assert.equal(p.deadFixtures,3);
+ assert.equal(p.sourceCabinets,3);assert.equal(p.sourceSigns,5);assert.equal(p.connectors.length,2);
+ assert.ok(p.parts.length>25);assert.ok(p.faces.length>3);
+ assert.ok(p.parts.every(q=>q.y-q.h/2>=3.08));
+ assert.equal(p.rooms[0].portalCount,4);assert.equal(p.rooms[1].portalCount,7);
+ const nav=buildGameplayLayoutV70({chapter:4});for(const z of [-103,-99,-91,-83,-75,-67,-59,-51,-43,-37])assert.ok(nav.canStand(60.5,z),'original lane '+z);
+});

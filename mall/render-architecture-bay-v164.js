@@ -89,6 +89,20 @@ export function mountArchitectureBayV164(building){
      else if(r>=6.14 && r<6.44)diffuseColor.rgb*=vec3(1.26,1.13,.92);
      else if(r>=6.44 && r<6.60)diffuseColor.rgb*=vec3(.55,.43,.33);
     }
+    // Stage 6 movement joint and corridor edge inlays on the SAME original slabs.
+    if(vBayWorld.y>-.012&&vBayWorld.y<.03&&p.x>29.0&&p.x<56.0&&p.y>-101.0&&p.y<-97.0){
+     vec3 tint=p.x<47.0?vec3(1.04,.96,.83):vec3(.85,1.05,1.01);
+     if(abs(p.x-47.0)<.065)tint=vec3(.34,.40,.38);
+     else if(abs(p.x-47.0)<.115)tint=vec3(.79,.83,.77);
+     else if(min(p.y+101.0,-97.0-p.y)<.26)tint*=.70;
+     diffuseColor.rgb*=tint;
+    }
+    if(vBayWorld.y>-.012&&vBayWorld.y<.03&&p.x>56.0&&p.x<65.0&&p.y>-105.0&&p.y<-34.0){
+     float edge=min(p.x-56.0,65.0-p.x);
+     if(edge<.33)diffuseColor.rgb*=vec3(.60,.78,.72);
+     else if(edge<.43)diffuseColor.rgb*=vec3(.88,.98,.93);
+     else diffuseColor.rgb*=vec3(.96,1.03,1.00);
+    }
     ${shell.storefronts.map(f=>{const mid=(f.doorStart+f.doorEnd)/2;return `if(vBayWorld.y>-.012&&vBayWorld.y<.03&&abs(p.y-(${mid.toFixed(4)}))<${(f.entryWidth/2).toFixed(4)}&&((p.x-(${f.at.toFixed(4)}))*${(-f.facing).toFixed(1)})>0.0&&((p.x-(${f.at.toFixed(4)}))*${(-f.facing).toFixed(1)})<1.18){float t=(p.x-(${f.at.toFixed(4)}))*${(-f.facing).toFixed(1)};diffuseColor.rgb*=t<.075||t>1.10?vec3(.66,.59,.46):vec3(1.08,1.03,.92);}`;}).join('\n')}
     `);
   };
