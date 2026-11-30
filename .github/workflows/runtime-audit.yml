@@ -55,9 +55,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: runtime-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
 jobs:
   audit-runtime:
-    runs-on: ubuntu-latest
+    # Never assign fork pull-request code to the owner's persistent runner.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: self-hosted
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4

@@ -13,9 +13,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: production-hardening-v26-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
 jobs:
   hardening:
-    runs-on: ubuntu-24.04
+    # Never assign fork pull-request code to the owner's persistent runner.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: self-hosted
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +69,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save playwright@1.55.0
-          npx playwright install --with-deps chromium
+          npx playwright install chromium # OS dependencies must already be provisioned on the owner runner
 
       - name: Start local Pinewood server
         run: |

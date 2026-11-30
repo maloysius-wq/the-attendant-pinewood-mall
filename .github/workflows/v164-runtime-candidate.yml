@@ -15,9 +15,17 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: v164-runtime-candidate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
 jobs:
   runtime:
-    runs-on: ubuntu-24.04
+    # Never assign fork pull-request code to the owner's persistent runner.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: self-hosted
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -54,7 +62,9 @@ jobs:
           retention-days: 14
 
   film:
-    runs-on: ubuntu-24.04
+    # Never assign fork pull-request code to the owner's persistent runner.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: self-hosted
     timeout-minutes: 30
     env:
       PINEWOOD_V164_CANDIDATE: '1'
