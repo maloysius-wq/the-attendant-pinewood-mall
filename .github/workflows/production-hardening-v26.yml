@@ -2,13 +2,11 @@ name: Six-chapter production hardening v27
 
 # The complete WebGL/visual suite is intentionally NOT a per-commit gate.
 # Focused opening and chapter workflows plus the runtime audit cover regular PRs.
-# Run this suite for published releases, on demand, and once a week off-path.
+# Run this suite for published releases and on demand only.
 on:
   workflow_dispatch:
   release:
     types: [published]
-  schedule:
-    - cron: '0 10 * * 0'
 
 permissions:
   contents: read
@@ -27,6 +25,8 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

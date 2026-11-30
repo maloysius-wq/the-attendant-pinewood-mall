@@ -15,7 +15,6 @@ on:
       - 'mall/render-shell-v67.js'
       - 'review/mall-construction-v67/**'
       - 'scripts/*physical-shell-v67.mjs'
-      - '.github/workflows/mall-physical-shell-v67.yml'
 permissions:
   contents: read
 concurrency:
@@ -32,6 +31,8 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

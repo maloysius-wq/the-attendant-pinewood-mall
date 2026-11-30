@@ -26,10 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           path: candidate
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: 8bc93f980f9fd1bb48f939674c496a93eb27f877
           path: baseline
       - uses: actions/setup-node@v4

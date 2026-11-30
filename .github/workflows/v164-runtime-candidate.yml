@@ -35,6 +35,8 @@ jobs:
       PINEWOOD_V164_CANDIDATE: ${{ matrix.candidate }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -70,6 +72,8 @@ jobs:
       PINEWOOD_V164_CANDIDATE: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
