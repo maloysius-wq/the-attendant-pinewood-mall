@@ -324,12 +324,12 @@ function ceilingPlates(level){
 function structuralClosuresV164(shell){
  const {level}=shell,y=shell.y,lookup=id=>MALL.rooms.find(r=>r.id===id&&r.level===level);
  const out=[];
- function close(id,axis,at,start,end,height,role='v164-shell-partition'){
+ function close(id,axis,at,start,end,height,role='v164-shell-partition',bottom=y){
   const overlaps=w=>w.axis===axis&&near(w.at,at)&&Math.min(w.end,end)-Math.max(w.start,start)>EPS;
   if(shell.portals.some(p=>p.type==='doorway'&&overlaps(p)))throw Error('V164 closure crosses portal '+id);
-  if(shell.walls.some(w=>overlaps(w)&&Math.min(w.top,y+height)-Math.max(w.bottom,y)>EPS))
+  if(shell.walls.some(w=>overlaps(w)&&Math.min(w.top,bottom+height)-Math.max(w.bottom,bottom)>EPS))
    throw Error('V164 closure duplicates source masonry '+id);
-  out.push(wall(id,axis,at,start,end,y,height,'concrete',role));
+  out.push(wall(id,axis,at,start,end,bottom,height,'concrete',role));
  }
  // G's west/north employee edges are already enclosed by the V116
  // shuttered tenants and boiler plant. Never duplicate those source
@@ -346,6 +346,20 @@ function structuralClosuresV164(shell){
   // The north face was skipped by the M1 footprint-boundary rule.
   // Close the actual two rooms, from existing slab to weather roof.
   close('v164_m1_north_exterior','z',chase.z1,chase.x1,control.x2,8.5-y,'exterior');
+  // Stage 8 accepted these seven exact edge closures. Move the same
+  // volumes to canonical shell ownership; all full-height edges collide,
+  // the infill above the existing atrium guard is overhead-only.
+  for(const id of ['payroll_office','roster_records','kessler_office','contractor_ledger']){
+   const r=lookup(id);
+   if(!r||r.z2!==MALL.footprints.M1.z2||shell.portals.some(p=>p.axis==='z'&&near(p.at,r.z2)&&(p.from===id||p.to===id)))
+    throw Error('V164 office outer edge changed '+id);
+   close('v164_m1_edge_'+id,'z',r.z2+.12,r.x1,r.x2,3);
+  }
+  const hall=lookup('mezz_hall');
+  if(!hall||hall.z1!==-102||hall.z2!==-94||hall.x1!==-11||hall.x2!==80)throw Error('V164 hall edge changed');
+  close('v164_m1_edge_hall_north','z',hall.z1-.12,11.15,47,8.34-y);
+  close('v164_m1_edge_hall_south_above_guard','z',hall.z2+.12,11.15,29,8.34-6.65,'lintel',6.65);
+  close('v164_m1_edge_hall_south_gap','z',hall.z2+.12,29,30,8.34-y);
  }
  return out;
 }

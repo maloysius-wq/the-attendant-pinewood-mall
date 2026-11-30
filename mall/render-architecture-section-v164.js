@@ -21,6 +21,11 @@ export function mountArchitectureSectionV164(building){
   replacements.push({old,created,visible:old.visible});
  }
  for(const b of p.parts)mesh(b,mats[b.mat],'v164_section_'+b.id);
+ for(const b of p.edgeClosures){
+  const o=building.geometryGroups.M1.getObjectByName(b.sourceWallId);
+  if(!o?.isMesh)throw Error('Missing canonical edge '+b.sourceWallId);
+  swaps.push({o,old:o.material,mat:mats.adminWall});
+ }
  // Source stair tread geometry is unchanged. Box face groups preserve
  // original top tile, use concrete risers/sides, never checkerboard mass.
  const riser=make(0x969b8f,{map:stone}),side=make(0x777e73,{map:stone});

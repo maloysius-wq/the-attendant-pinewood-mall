@@ -76,29 +76,13 @@ export function architectureSectionV164(shells){
    hallFixtures.push({id,x,z,on});if(on)lights.push({id,x,y:8.015,z,power:18,range:12});
   }
  }
- // The four office south walls were omitted by roomWalls' M1 footprint
- // boundary rule. These are actual source floor edges, not new rooms.
- // Add outward-facing enclosure volume only beyond the occupied slab,
- // and preserve all existing walls and doorways. Same for the hall's
- // measured exposed north edge. No new walkable surface or floor cap.
- const edge=(id,x1,x2,z1,z2,bottom=5.4,top=8.4)=>{
-  const q=bound('edge_'+id,'adminWall',x1,x2,bottom,top,z1,z2);
-  if(M.floorPlates.some(f=>Math.min(q.x2,f.x2)-Math.max(q.x1,f.x1)>E&&Math.min(q.z2,f.z2)-Math.max(q.z1,f.z1)>E))throw Error('M1 edge closure intrudes floor '+id);
-  // Source wall intersections are intentional end joints only.
-  edgeClosures.push(q);parts.push(q);
- };
- for(const id of ['payroll_office','roster_records','kessler_office','contractor_ledger']){
-  const r=MALL.rooms.find(r=>r.id===id&&r.level==='M1');
-  if(!r||r.z2!==M.footprints.M1.z2||M.portals.some(p=>p.axis==='z'&&Math.abs(p.at-r.z2)<E&&(p.from===id||p.to===id)))throw Error('M1 outer edge changed '+id);
-  const existing=M.walls.some(w=>w.axis==='z'&&Math.abs(w.at-r.z2)<E&&Math.min(w.end,r.x2)-Math.max(w.start,r.x1)>E);
-  if(existing)throw Error('M1 wall already exists '+id);
-  edge(id,r.x1,r.x2,r.z2,r.z2+.24);
+ // Stage 11B: the accepted seven edge volumes now live in the actual
+ // physical shell. Review changes their finish only; never double them.
+ for(const w of M.walls.filter(w=>w.id.startsWith('v164_m1_edge_'))){
+  const b=wallBox(w),q={...bound('edge_'+w.id.slice('v164_m1_edge_'.length),'adminWall',b.x1,b.x2,b.bottom,b.top,b.z1,b.z2),sourceWallId:w.id};
+  if(M.floorPlates.some(f=>Math.min(q.x2,f.x2)-Math.max(q.x1,f.x1)>E&&Math.min(q.z2,f.z2)-Math.max(q.z1,f.z1)>E))throw Error('M1 edge closure intrudes floor '+q.id);
+  edgeClosures.push(q);
  }
- edge('hall_north',11.15,47,-102.24,-102,5.4,8.34);
- // Source south parapet remains: close only the open area above it,
- // with one short edge closure for the remaining metre before payroll.
- edge('hall_south_above_guard',11.15,29,-94,-93.76,6.65,8.34);
- edge('hall_south_gap',29,30,-94,-93.76,5.4,8.34);
  // Shaft lining is wholly inside the existing G void. Two open approach
  // faces retained (west/south); no floor or lid or B1 walkable wall.
  const shaft=G.verticals.find(v=>v.type==='elevator')?.shaft;

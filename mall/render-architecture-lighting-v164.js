@@ -68,7 +68,7 @@ export function mountArchitectureLightingV164(building){
   if(o.userData.roomCeiling||/^v164_attached_ceiling_finish_/.test(o.name)||/^v164_(?:tile|tileStain)$/.test(o.name))return 'ceiling';
   if(/^v164_(?:face_|interior_face_|east_face_|service_face_|exterior_face_|section_upper_|section_edge_)/.test(o.name))return 'wall';
   if(/^v164_(?:beam|cream|stone|atrium_concrete)$/.test(o.name))return 'structure';
-  if(['partition','exterior','lintel'].includes(o.userData.boundary?.role)){
+  if(['partition','exterior','lintel','v164-shell-partition'].includes(o.userData.boundary?.role)){
    for(let n=o.parent;n&&n!==group;n=n.parent)if(n===building.geometryGroups.B1||n===building.geometryGroups.M1)return 'wall';
   }
   return null;

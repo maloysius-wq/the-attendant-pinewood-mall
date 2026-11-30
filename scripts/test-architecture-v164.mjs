@@ -210,3 +210,25 @@ test('Stage 11B measured M1 north projection is roofed and enclosed with no addi
  assert.ok(!e.envelope.some(p=>p.id==='annex_rear_roof'));
  assert.deepEqual(validatePhysicalShell(M),[]);
 });
+
+test('Stage 11B all seven accepted M1 edge closures have one canonical physical mesh source and correct collision role',()=>{
+ const shells=['G','B1','M1'].map(level=>constructPhysicalShell({level,chapter:6}));
+ const M=shells.find(s=>s.level==='M1'),nav=buildGameplayLayoutV70({chapter:6}),q=architectureSectionV164(shells);
+ assert.deepEqual(validatePhysicalShell(M),[]);assert.deepEqual(validateSectionV164(q,shells),[]);
+ assert.equal(q.edgeClosures.length,7);
+ for(const b of q.edgeClosures){
+  const w=M.walls.find(w=>w.id===b.sourceWallId);
+  assert.ok(w);assert.equal(M.walls.filter(o=>o.id===w.id).length,1);
+  assert.ok(!q.parts.some(p=>p.id===b.id),'no duplicate review mesh');
+  const x=(b.x1+b.x2)/2,z=(b.z1+b.z2)/2;
+  if(b.bottom===M.y){
+   assert.ok(nav.colliders.some(c=>c.id===w.id),'walk-height wall must collide');
+   assert.ok(nav.blocked(x,z));
+   assert.ok(isSegmentBlocked(M,{x,z:z-.5},{x,z:z+.5}));
+  }else{
+   assert.equal(w.role,'lintel');
+   assert.ok(!nav.colliders.some(c=>c.id===w.id),'overhead infill must not be a new walk blocker');
+  }
+ }
+ assert.ok(nav.canStand(51,-103));assert.ok(nav.canStand(20,-98));
+});
