@@ -13,7 +13,7 @@ export function mountArchitectureLightingV164(building){
   const light=group.children.find(o=>o.isPointLight&&coord(o,p));
   const bulb=group.children.find(o=>o.isMesh&&o.geometry?.type==='SphereGeometry'&&coord(o,p));
   if(!light||!bulb||p.circuit&&light.userData.chapter1CircuitV138!==p.circuit)throw Error('Missing measured legacy light '+p.id);
-  retired.push({light,bulb,intensity:light.intensity,visible:bulb.visible,id:p.id});
+  retired.push({light,bulb,intensity:light.intensity,visible:bulb.visible,lightVisible:light.visible,id:p.id});
  }
  // Source-defined A/B/C identities are carried forward only by attached
  // review points. Original tagged objects remain in scene for future
@@ -142,7 +142,7 @@ export function mountArchitectureLightingV164(building){
   const p=runtime??reviewPowerV164(mode);power.value.set(p.A.lens,p.B.lens,p.C.lens);
   for(const s of sources){s.o.intensity=enabled?s.intensity*.90*p[s.id].light:s.intensity;s.o.distance=s.distance;}
   for(const s of tuned){s.o.intensity=enabled?s.intensity*s.gain:s.intensity;s.o.distance=enabled?s.range:s.distance;}
-  for(const s of retired){s.light.intensity=enabled?0:s.intensity;s.bulb.visible=enabled?false:s.visible;}
+  for(const s of retired){s.light.intensity=enabled?0:s.intensity;s.light.visible=enabled?false:s.lightVisible;s.bulb.visible=enabled?false:s.visible;}
  }
  function setEnabled(v){
   enabled=!!v;
@@ -157,7 +157,7 @@ export function mountArchitectureLightingV164(building){
   return Object.fromEntries(labels.map((id,i)=>[id,[...sources.filter(s=>s.id===id).map(s=>({kind:'light',name:s.o.name,current:s.o.intensity,original:s.intensity*.90})),
    {kind:'lens',current:power.value.getComponent(i),original:1}]]));
  }
- function getPower(){const p=reviewPowerV164(mode);return {mode,counts,active:Object.keys(p).filter(id=>p[id].active),samples:sources.map(s=>({id:s.id,current:s.o.intensity,base:s.intensity})),lens:power.value.toArray(),retired:retired.map(s=>({id:s.id,current:s.light.intensity,markerVisible:s.bulb.visible}))};}
+ function getPower(){const p=reviewPowerV164(mode);return {mode,counts,active:Object.keys(p).filter(id=>p[id].active),samples:sources.map(s=>({id:s.id,current:s.o.intensity,base:s.intensity})),lens:power.value.toArray(),retired:retired.map(s=>({id:s.id,current:s.light.intensity,markerVisible:s.bulb.visible,lightVisible:s.light.visible}))};}
  setEnabled(true);
  return {setEnabled,setPower,getPower,setRuntimeCircuits,getRuntimeCircuits,manifest:{regions:regions.length,leaks:regions.filter(r=>r.kind==='leak').length,traffic:regions.filter(r=>r.kind==='traffic').length,sourceCircuitPoints:counts,retiredMarkers:retired.length,independentAdjusted:tuned.length,weatherSurfaces:swaps.filter(s=>!s.kind.startsWith('lens_')).length,lensSurfaces:swaps.filter(s=>s.kind.startsWith('lens_')).length,uniqueMaterials:cache.size,sourceDeadLightsUnchanged:true,existingBreakerLogicUnchanged:true},dispose(){setEnabled(false);for(const m of cache.values())m.dispose();}};
 }

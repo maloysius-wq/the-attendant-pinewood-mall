@@ -71,6 +71,7 @@ try{
  const baseline=await page.evaluate(()=>window.__PINEWOOD_V164_RUNTIME_QA__);
  assert.equal(baseline.version,candidate?164:163);
  if(candidate){assert.equal(baseline.manifest.lighting.sourceCircuitPoints.A,5);assert.equal(baseline.manifest.lighting.sourceCircuitPoints.B,6);assert.equal(baseline.manifest.lighting.sourceCircuitPoints.C,10);}
+ if(candidate){const budget=baseline.renderLightBudget;assert.ok(budget&&budget.total>=97&&budget.frames>0&&budget.kept<budget.total,'conservative render budget is active');}
  const bootMs=performance.now()-startup;
  // Persist real startup and circuit measurements before any GPU screenshot.
  await writeFile(folder+'/runtime-startup.json',JSON.stringify({candidate,bootMs,scene:baseline,before},null,2));
@@ -109,7 +110,7 @@ try{
   function tick(now){if(last!==null)samples.push(now-last);last=now;if(samples.length>=12)resolve(samples);else requestAnimationFrame(tick);}
   requestAnimationFrame(tick);
  }));
- await writeFile(folder+'/runtime-metrics.json',JSON.stringify({candidate,bootMs,scene:baseline,framesMs:frames},null,2));
+ await writeFile(folder+'/runtime-metrics.json',JSON.stringify({candidate,bootMs,scene:baseline,framesMs:frames,renderLightBudget:await page.evaluate(()=>window.__PINEWOOD_V164_RUNTIME_QA__.renderLightBudget)},null,2));
  // Chromium may cancel a LOCAL ambient loop on play/pause or audio-rerouting.
  // Only the explicit, pinned runtime OGG request aborted by the browser is
  // benign. Preserve strict page errors, remote URL and every other asset failure.

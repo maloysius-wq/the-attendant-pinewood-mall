@@ -256,3 +256,25 @@ test('Stage 11B actual exit apron supports all released walk cells and weather h
  assert.ok(!isSegmentBlocked(G,{x:46.5,z:-99},{x:47.5,z:-99}));
  assert.deepEqual(validatePhysicalShell(G),[]);
 });
+
+import * as THREE from '../vendor/three/build/three.module.js';
+import {mountArchitectureLightBudgetV164} from '../mall/render-architecture-light-budget-v164.js';
+test('V164 light budget culls only zero or finite off-frustum point lights and restores exact visibility',()=>{
+ const scene=new THREE.Scene(),other=new THREE.Scene(),group=new THREE.Group();scene.add(group);
+ const camera=new THREE.PerspectiveCamera(60,1,.1,100);camera.updateMatrixWorld(true);
+ let before=0,after=0;const b=()=>before++,a=()=>after++;scene.onBeforeRender=b;scene.onAfterRender=a;
+ function lamp(x,z,distance,intensity=1){const o=new THREE.PointLight(0xffffff,intensity,distance);o.position.set(x,0,z);group.add(o);return o;}
+ const near=lamp(0,-10,3),edge=lamp(7,-10,3),off=lamp(100,-10,3),infinite=lamp(100,-10,0),shadow=lamp(100,-10,3),zero=lamp(0,-10,3,0),retired=lamp(0,-10,3);
+ shadow.castShadow=true;retired.visible=false;
+ const budget=mountArchitectureLightBudgetV164({group},{stage:{scene:other}});
+ scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera,null);
+ assert.equal(before,1);assert.ok(near.visible&&edge.visible&&infinite.visible&&shadow.visible);
+ assert.equal(off.visible,false);assert.equal(zero.visible,false);assert.equal(retired.visible,false);
+ assert.deepEqual(budget.getState(),{total:7,frames:1,eligible:6,kept:4,culled:1,zero:1});
+ scene.onAfterRender(null,scene,camera,null);assert.equal(after,1);assert.ok(off.visible&&zero.visible);assert.equal(retired.visible,false);
+ assert.equal(off.intensity,1);assert.equal(off.distance,3);assert.equal(zero.intensity,0);
+ other.add(group);other.updateMatrixWorld(true);other.onBeforeRender(null,other,camera,null);assert.equal(off.visible,false);
+ other.onAfterRender(null,other,camera,null);assert.equal(off.visible,true);
+ budget.setEnabled(false);other.onBeforeRender(null,other,camera,null);assert.equal(off.visible,true);other.onAfterRender(null,other,camera,null);
+ budget.dispose();assert.equal(scene.onBeforeRender,b);assert.equal(scene.onAfterRender,a);assert.ok(off.visible&&zero.visible);assert.equal(retired.visible,false);
+});

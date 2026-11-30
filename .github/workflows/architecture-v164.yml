@@ -13,6 +13,7 @@ on:
       - 'mall/render-architecture-section-v164.js'
       - 'mall/render-architecture-exterior-v164.js'
       - 'mall/render-architecture-lighting-v164.js'
+      - 'mall/render-architecture-light-budget-v164.js'
       - 'mall/architecture-shared-v164.js'
       - 'review/architecture-v164/**'
       - 'scripts/*architecture-v164.mjs'

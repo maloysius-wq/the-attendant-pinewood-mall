@@ -22,7 +22,7 @@ try{
  for(const mode of ['initial','A','AB','restored']){
   await page.evaluate(mode=>{window.__PINEWOOD_ARCHITECTURE_V164__.setComparison({view:'galleryJunction',fill:false,enabled:true,power:mode});},mode);
   const a=await page.evaluate(()=>window.__PINEWOOD_ARCHITECTURE_V164__.getPower());
-  assert.equal(a.mode,mode);assert.ok(a.retired.every(x=>x.current===0&&!x.markerVisible));
+  assert.equal(a.mode,mode);assert.ok(a.retired.every(x=>x.current===0&&!x.markerVisible&&!x.lightVisible));
   for(const x of a.samples){const expected=x.base*.90*(a.active.includes(x.id)?1:.16/4.5);assert.ok(Math.abs(x.current-expected)<1e-5);}
   for(const [i,id] of ['A','B','C'].entries())assert.ok(Math.abs(a.lens[i]-(a.active.includes(id)?1:.16))<1e-5);
   states.push(a);

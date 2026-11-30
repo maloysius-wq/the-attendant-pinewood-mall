@@ -348,7 +348,7 @@ try{
     window.__PINEWOOD_V70_BRIDGE__.activeAuthored=building.authored;
     if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA')){
      let meshes=0,lights=0,instances=0;building.group.traverse(o=>{if(o.isMesh){meshes++;if(o.isInstancedMesh)instances+=o.count;}if(o.isPointLight)lights++;});
-     window.__PINEWOOD_V164_RUNTIME_QA__={version:building.architectureV164?.version??163,loadMs:performance.now()-started,mountMs:building.architectureV164?.mountMs??0,meshes,lights,instances,manifest:building.architectureV164?.manifest??null};
+     window.__PINEWOOD_V164_RUNTIME_QA__={version:building.architectureV164?.version??163,loadMs:performance.now()-started,mountMs:building.architectureV164?.mountMs??0,meshes,lights,instances,manifest:building.architectureV164?.manifest??null,get renderLightBudget(){return building.architectureV164?.getRenderLightBudget()??null;}};
     }
     return building;
    },
