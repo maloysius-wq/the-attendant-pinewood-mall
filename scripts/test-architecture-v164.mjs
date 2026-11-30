@@ -71,3 +71,15 @@ test('actual East Wing seam and spine retain source apertures, fixtures and full
  assert.equal(p.rooms[0].portalCount,4);assert.equal(p.rooms[1].portalCount,7);
  const nav=buildGameplayLayoutV70({chapter:4});for(const z of [-103,-99,-91,-83,-75,-67,-59,-51,-43,-37])assert.ok(nav.canStand(60.5,z),'original lane '+z);
 });
+
+import {architectureServiceV164,validateServiceV164} from '../mall/architecture-service-v164.mjs';
+test('eight service rooms preserve all three real shaft apertures and five source service cells',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:6}),p=architectureServiceV164(G);
+ assert.deepEqual(validateServiceV164(p,G),[]);
+ assert.equal(p.area,1594);assert.equal(p.rooms.length,8);assert.ok(Math.abs(p.ceilingArea-1524.5)<.001);
+ assert.equal(p.sourceCells,5);assert.equal(p.sourceCabinets,5);
+ assert.ok(p.parts.length>50);assert.ok(p.faces.length>15);
+ const forced=[{x1:65,x2:85,z1:-108,z2:-97,y1:3.1,y2:3.4}];
+ const blocked=architectureServiceV164(G,forced);assert.deepEqual(validateServiceV164(blocked,G,forced),[]);
+ assert.equal(blocked.parts.filter(q=>q.room==='training_t04').length,0);
+});

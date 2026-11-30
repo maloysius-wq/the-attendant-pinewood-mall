@@ -9,6 +9,7 @@ on:
       - 'mall/render-architecture-storefronts-v164.js'
       - 'mall/render-architecture-interiors-v164.js'
       - 'mall/render-architecture-east-wing-v164.js'
+      - 'mall/render-architecture-service-v164.js'
       - 'review/architecture-v164/**'
       - 'scripts/*architecture-v164.mjs'
       - '.github/workflows/architecture-v164.yml'
@@ -27,6 +28,7 @@ jobs:
       - run: |
           node --check mall/render-architecture-bay-v164.js
           node --check mall/render-architecture-east-wing-v164.js
+          node --check mall/render-architecture-service-v164.js
           node --check review/architecture-v164/main.js
           node --test scripts/test-architecture-v164.mjs
           node scripts/audit-local-assets-v15.mjs

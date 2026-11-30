@@ -89,6 +89,10 @@ export function mountArchitectureBayV164(building){
      else if(r>=6.14 && r<6.44)diffuseColor.rgb*=vec3(1.26,1.13,.92);
      else if(r>=6.44 && r<6.60)diffuseColor.rgb*=vec3(.55,.43,.33);
     }
+    // Stage 7 modest edge finish, never a replacement floor slab.
+    if(vBayWorld.y>-.012&&vBayWorld.y<.03){
+     ${[[-11,11,-118,-112],[11,29,-118,-110],[29,46,-115,-101],[47,56,-115,-101],[65,85,-108,-97],[65,85,-97,-87],[65,85,-87,-75],[65,86,-48,-34]].map(([x1,x2,z1,z2],i)=>`if(p.x>${x1.toFixed(1)}&&p.x<${x2.toFixed(1)}&&p.y>${z1.toFixed(1)}&&p.y<${z2.toFixed(1)}){float edge=min(min(p.x-${x1.toFixed(1)},${x2.toFixed(1)}-p.x),min(p.y-(${z1.toFixed(1)}),${z2.toFixed(1)}-p.y));if(edge<.24)diffuseColor.rgb*=vec3(.68,.73,.65);else if(edge<.31)diffuseColor.rgb*=.85;else diffuseColor.rgb*=${i<3?'vec3(1.02,.97,.89)':'vec3(.94,1.03,.99)'};}`).join('\n')}
+    }
     // Stage 6 movement joint and corridor edge inlays on the SAME original slabs.
     if(vBayWorld.y>-.012&&vBayWorld.y<.03&&p.x>29.0&&p.x<56.0&&p.y>-101.0&&p.y<-97.0){
      vec3 tint=p.x<47.0?vec3(1.04,.96,.83):vec3(.85,1.05,1.01);
