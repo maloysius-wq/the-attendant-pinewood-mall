@@ -17,7 +17,7 @@ export function mountArchitectureSectionV164(building){
  for(const [kind,items] of [['ceiling',p.slabs],['wall',p.walls]])for(const s of items){
   const old=kind==='ceiling'?building.ceilings.getObjectByName('ceiling_'+s.id):building.geometryGroups[s.level].getObjectByName(s.id);
   if(!old?.isMesh)throw Error('Missing original '+kind+' '+s.id);
-  const created=s.pieces.map((b,i)=>{const o=mesh(b,old.material,'v164_section_'+s.id+'_'+i);if(kind==='ceiling')o.userData.architectureOverheadV164=true;return o;});
+  const created=s.pieces.map((b,i)=>{const o=mesh(b,old.material,'v164_section_'+s.id+'_'+i);if(kind==='ceiling'){o.userData.architectureOverheadV164=true;o.userData.roomCeiling=s.room;}o.userData.architecturePlacementV164=kind;return o;});
   replacements.push({old,created,visible:old.visible});
  }
  for(const b of p.parts){const o=mesh(b,mats[b.mat],'v164_section_'+b.id);if(/^(hall_|hanger_|level_case_|level_lens_)/.test(b.id))o.userData.architectureOverheadV164=true;}

@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {architectureExteriorV164,validateExteriorV164} from './architecture-exterior-v164.mjs';
 import {getCinematicFrontWallV90} from '../builder/room-wall-layout-v90.mjs';
-export function mountArchitectureExteriorV164(building,stage){
+export function mountArchitectureExteriorV164(building,stage,{editorObjects=null}={}){
  const G=building.shells.find(s=>s.level==='G'),p=architectureExteriorV164(G),errors=validateExteriorV164(p,G);
  if(errors.length)throw Error(errors.join('; '));
  const source=stage?getCinematicFrontWallV90(stage):null,entry=stage?.serviceEntry;
@@ -96,8 +96,8 @@ export function mountArchitectureExteriorV164(building,stage){
  }
  // Preserve the original approved vestibule lamp, published wall finish
  // and V117 signs; reject any shallow trim overlapping measured objects.
- building.group.updateMatrixWorld(true);const keepouts=[];
- building.group.traverse(o=>{if(!o.visible||!/(fixture|lamp|v117_|published_builder_)/i.test(o.name)||o.isLight)return;const b=new THREE.Box3().setFromObject(o);if(!b.isEmpty()&&b.max.y>3.23&&b.min.y<3.40&&b.max.x>9&&b.min.x<16&&b.max.z>-43&&b.min.z<-22.5)keepouts.push(b);});
+ building.group.updateMatrixWorld(true);const keepouts=[],editable=new Set(editorObjects?[...editorObjects.values()]:[]);
+ building.group.traverse(o=>{if(!o.visible||(!editable.has(o)&&!/(fixture|lamp|v117_|published_builder_)/i.test(o.name))||o.isLight)return;const b=new THREE.Box3().setFromObject(o);if(!b.isEmpty()&&b.max.y>3.23&&b.min.y<3.40&&b.max.x>9&&b.min.x<16&&b.max.z>-43&&b.min.z<-22.5)keepouts.push(b);});
  let trims=0;
  for(const b of p.vestibule){
   const bounds=new THREE.Box3(new THREE.Vector3(b.x1,b.bottom,b.z1),new THREE.Vector3(b.x2,b.top,b.z2));

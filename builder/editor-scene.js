@@ -290,7 +290,7 @@ export async function createBuilderScene({scene,camera,domElement,onSelect=()=>{
   if(!ghost||!placing)return null;
   const decal=EDITOR_CATALOG_BY_ID.get(placing);
   if(decal?.mountSurface==='wall'){
-   const hits=raycaster.intersectObjects(walls.filter(x=>x.visible),true);
+   const hits=raycaster.intersectObjects([...walls,...(building.architectureV164?.getPlacementSurfaces('wall')||[])].filter(x=>x.visible),true);
    const normalMatrix=new THREE.Matrix3(),normal=new THREE.Vector3();
    const candidate=hits.find(hit=>{
     if(!hit.face)return false;
@@ -321,8 +321,8 @@ export async function createBuilderScene({scene,camera,domElement,onSelect=()=>{
     setGhostAppearance(false,'Show roof / ceilings to attach cobwebs to a room ceiling');
     return null;
    }
-   const targets=decal.surface==='wall'?walls:
-    decal.surface==='ceiling'?building.ceilings.children:floors;
+   const targets=decal.surface==='wall'?[...walls,...(building.architectureV164?.getPlacementSurfaces('wall')||[])]:
+    decal.surface==='ceiling'?[...building.ceilings.children,...(building.architectureV164?.getPlacementSurfaces('ceiling')||[])]:floors;
    const hits=raycaster.intersectObjects(targets.filter(x=>x.visible),true);
    const nMatrix=new THREE.Matrix3(),n=new THREE.Vector3();
    const candidate=hits.find(hit=>{

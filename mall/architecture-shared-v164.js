@@ -12,20 +12,23 @@ import {mountArchitectureSectionV164} from './render-architecture-section-v164.j
 import {mountArchitectureExteriorV164} from './render-architecture-exterior-v164.js';
 import {mountArchitectureLightingV164} from './render-architecture-lighting-v164.js';
 import {mountArchitectureLightBudgetV164} from './render-architecture-light-budget-v164.js';
-import {localArchitectureCandidateV164} from './architecture-candidate-v164.mjs';
+import {localArchitectureCandidateV164,localBuilderArchitectureV164} from './architecture-candidate-v164.mjs';
 export {localArchitectureCandidateV164};
-export function mountSharedArchitectureV164(building,{stage=null}={}){
+export function mountSharedArchitectureV164(building,{stage=null,editorObjects=null,customCeilingRooms=[]}={}){
  if(building.architectureV164)throw Error('V164 already mounted on this scene');
- if(building.authored?.source!=='published')throw Error('V164 release candidate requires published authored scene');
+ const editing=editorObjects!==null;
+ if(editing){
+  if(!localBuilderArchitectureV164()||building.authored||!(editorObjects instanceof Map))throw Error('V164 editable candidate is local Builder only');
+ }else if(building.authored?.source!=='published')throw Error('V164 release candidate requires published authored scene');
  const layers=[],parts={};let lightBudget=null;
  const start=performance.now();
  function add(id,fn){const layer=fn(building);parts[id]=layer;layers.push(layer);}
  try{
   add('bay',mountArchitectureBayV164);add('atrium',mountArchitectureAtriumV164);
-  add('storefronts',mountArchitectureStorefrontsV164);add('interiors',mountArchitectureInteriorsV164);
-  add('eastWing',mountArchitectureEastWingV164);add('service',mountArchitectureServiceV164);
-  add('section',mountArchitectureSectionV164);add('exterior',b=>mountArchitectureExteriorV164(b,stage));
-  add('lighting',mountArchitectureLightingV164);
+  add('storefronts',mountArchitectureStorefrontsV164);add('interiors',b=>mountArchitectureInteriorsV164(b,{customCeilingRooms}));
+  add('eastWing',mountArchitectureEastWingV164);add('service',b=>mountArchitectureServiceV164(b,{editorObjects}));
+  add('section',mountArchitectureSectionV164);add('exterior',b=>mountArchitectureExteriorV164(b,stage,{editorObjects}));
+  add('lighting',b=>mountArchitectureLightingV164(b,{editorObjects}));
   lightBudget=mountArchitectureLightBudgetV164(building,{stage});
  }catch(e){lightBudget?.dispose();for(const l of layers.reverse())l.dispose();throw e;}
  const manifest={...parts.bay.manifest,...Object.fromEntries(Object.entries(parts).filter(([id])=>id!=='bay').map(([id,l])=>[id,l.manifest]))};
@@ -41,7 +44,7 @@ export function mountSharedArchitectureV164(building,{stage=null}={}){
   roofVisible=!!v;originalSetRoofVisible.call(building,roofVisible);syncOverhead();
  }
  building.setRoofVisible=setRoofVisible;syncOverhead();
- const api={version:164,manifest,mountMs:performance.now()-start,stageAttached:!!stage,
+ const api={version:164,mode:editing?'local-editor':'published',manifest,mountMs:performance.now()-start,stageAttached:!!stage,
   setEnabled(value){
    if(disposed)throw Error('V164 assembly disposed');
    if(enabled===!!value)return;
@@ -51,6 +54,16 @@ export function mountSharedArchitectureV164(building,{stage=null}={}){
    syncOverhead();
   },
   setRoofVisible,
+  getPlacementSurfaces(kind){
+   const result=[];
+   if(!enabled||disposed)return result;
+   building.group.traverse(o=>{
+    if(!o.isMesh||o.userData.architecturePlacementV164!==kind)return;
+    for(let n=o;n;n=n.parent)if(!n.visible)return;
+    result.push(o);
+   });
+   return result;
+  },
   getRoofState(){return {roofVisible:building.roofs.visible,ceilingsVisible:building.ceilings.visible,overheadNodes:overhead.length,overheadVisible:enabled?overhead.filter(s=>s.o.visible).length:0};},
   setPower(mode){parts.lighting.setPower(mode);},
   getPower(){return parts.lighting.getPower();},

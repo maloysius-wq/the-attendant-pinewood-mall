@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {architectureInteriorsV164,validateArchitectureInteriorsV164,INTERIOR_PROFILES_V164,retailCeilingFinishesV164} from './architecture-interiors-v164.mjs';
-export function mountArchitectureInteriorsV164(building){
+export function mountArchitectureInteriorsV164(building,{customCeilingRooms=[]}={}){
  const shell=building.shells.find(s=>s.level==='G');
  const tagged=(room,items)=>items.map(l=>({...l,room}));
  const measured=[...building.anchorIdentityV122.panels,
@@ -50,7 +50,7 @@ export function mountArchitectureInteriorsV164(building){
    if(!o)throw Error('Missing source ceiling plate '+c.id);
    swaps.push({o,old:o.material,mat:ceilingMat});
    const f=finishPlans.find(f=>f.id===c.id);
-   if(f){
+   if(f&&!customCeilingRooms.includes(r.id)){
     // Twelve-millimetre finish face below both coincident original
     // undersides; one continuous surface across the actual slab.
     const w=f.x2-f.x1,d=f.z2-f.z1,g=new THREE.PlaneGeometry(w,d);

@@ -23,6 +23,8 @@ import {isDecalV97} from './decals-v97.js';
 
 
 import {createOrderedDraftSaves} from './ordered-draft-saves-v102.mjs';
+import {mountSharedArchitectureV164} from '../mall/architecture-shared-v164.js';
+import {localBuilderArchitectureV164} from '../mall/architecture-candidate-v164.mjs';
 
 const $=id=>document.getElementById(id);
 const status={ready:false,errors:[],selected:null,roomCount:MALL.rooms.length,
@@ -32,6 +34,10 @@ const status={ready:false,errors:[],selected:null,roomCount:MALL.rooms.length,
 let scene,camera,renderer,orbit,editor,navigation,workLighting,areaSigns,exterior,roomFinishes,vestibulePatina,vestibuleFixture,
  frames=0,undoStack=[],redoStack=[],idCounter=0;
 let blockedWarning=null;
+const architectureAllowed=localBuilderArchitectureV164();
+let architectureRequested=architectureAllowed,architecture=null;
+// This is strictly local view state, never persisted/exported in a draft.
+status.architecture={allowed:architectureAllowed,enabled:false,error:null};
 // Room surface meshes are independent of prop/door edits. Rebuilding every
 // wall panel on each placed object causes excessive Three.js allocations and
 // headless WebGL stalls. Only rebuild when the actual finish state changes.
@@ -63,6 +69,8 @@ const API={
  clearDraft:()=>clearDraft(),
  toggleFly:()=>navigation?.toggleFly(),
  getNavigationState:()=>navigation?.getState(),
+ getArchitectureState:()=>({...status.architecture,roof:architecture?.getRoofState()??null,manifest:architecture?.manifest??null}),
+ setArchitectureEnabled:value=>setBuilderArchitecture(value),
  getRoofState:()=>editor?({
   roofVisible:editor.building.roofs.visible,
   ceilingsVisible:editor.building.ceilings.visible,
@@ -277,7 +285,35 @@ async function loadDraft(){
  const data=await dbAction('readonly',store=>store.get('pinewood-v69'));
  return data?importDraft(JSON.stringify(data),catalog):createEmptyDraft();
 }
+function unmountBuilderArchitecture(){architecture?.dispose();architecture=null;status.architecture.enabled=false;}
+function refreshBuilderArchitecture(draft){
+ unmountBuilderArchitecture();
+ status.architecture.error=null;
+ if(!architectureRequested)return false;
+ try{
+  const customCeilingRooms=Object.keys(draft.surfaces||{}).filter(id=>draft.surfaces[id]?.ceiling&&draft.surfaces[id].ceiling!=='original');
+  architecture=mountSharedArchitectureV164(editor.building,{stage:exterior.stage,editorObjects:editor.objects,customCeilingRooms});
+  architecture.setRoofVisible($('roof').checked);
+  status.architecture.enabled=true;
+  return true;
+ }catch(e){
+  // A locally edited arrangement may intentionally conflict with a source
+  // attachment. Preserve the editor and the draft, not a forced preview.
+  unmountBuilderArchitecture();architectureRequested=false;
+  status.architecture.error=String(e.message||e);
+  indicate('Architecture preview unavailable · '+status.architecture.error);
+  return false;
+ }finally{if($('architecture-candidate'))$('architecture-candidate').checked=status.architecture.enabled;}
+}
+function setBuilderArchitecture(value){
+ if(!architectureAllowed||!editor||!exterior)return false;
+ architectureRequested=!!value;
+ const enabled=refreshBuilderArchitecture(status.draft);
+ if($('architecture-candidate'))$('architecture-candidate').checked=enabled;
+ return enabled;
+}
 async function applyRenderedDraft(draft){
+ unmountBuilderArchitecture();
  await editor.applyDraft(draft);
  if(roomFinishes){
   const signature=JSON.stringify([draft.surfaces||{},draft.mallWallFinish||'original']);
@@ -287,6 +323,7 @@ async function applyRenderedDraft(draft){
   }
  }
  if(navigation)navigation.resetDoorOverrides(draft.doors);
+ if(architectureRequested)refreshBuilderArchitecture(draft);
  syncFinishInputs();
 }
 async function commit(action){
@@ -529,6 +566,9 @@ function wireUI(){
   if(window.confirm('Discard all locally saved Pinewood Builder changes?'))clearDraft().catch(report);
  });
  $('roof').addEventListener('change',e=>{editor.building.setRoofVisible(e.target.checked);vestibulePatina?.setCeilingVisible(e.target.checked);});
+ $('architecture-candidate-row').hidden=!architectureAllowed;
+ $('architecture-candidate').checked=status.architecture.enabled;
+ $('architecture-candidate').addEventListener('change',e=>setBuilderArchitecture(e.target.checked));
  $('work-lights').addEventListener('change',e=>setWorkLights(e.target.checked));
  $('vestibule-patina').addEventListener('change',e=>setVestibulePatina(e.target.checked));
  $('vestibule-flicker').addEventListener('change',e=>setVestibuleFlicker(e.target.checked));
@@ -722,7 +762,7 @@ async function begin(){
    renderer.render(scene,camera);requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
   window.addEventListener('resize',resize);
-  window.addEventListener('pagehide',()=>{navigation.dispose();vestibulePatina.dispose();vestibuleFixture.dispose();roomFinishes.dispose();areaSigns.dispose();editor.dispose();exterior.dispose();workLighting.dispose();orbit.dispose();renderer.dispose()},{once:true});
+  window.addEventListener('pagehide',()=>{unmountBuilderArchitecture();navigation.dispose();vestibulePatina.dispose();vestibuleFixture.dispose();roomFinishes.dispose();areaSigns.dispose();editor.dispose();exterior.dispose();workLighting.dispose();orbit.dispose();renderer.dispose()},{once:true});
  }catch(err){
   report(err);$('load-error').textContent=String(err?.stack||err).slice(0,1500);
   $('loading').querySelector('strong').textContent='Builder cannot load';

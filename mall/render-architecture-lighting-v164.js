@@ -3,11 +3,12 @@ import {RETIRED_MARKERS_V164,reviewPowerV164,circuitFactorsV164,weatherRegionsV1
 const near=(a,b)=>Math.abs(a-b)<.002;
 const coord=(o,p)=>near(o.position.x,p.x)&&near(o.position.y,p.y)&&near(o.position.z,p.z);
 const gl=n=>Number(n).toFixed(4);
-export function mountArchitectureLightingV164(building){
+export function mountArchitectureLightingV164(building,{editorObjects=null}={}){
  const group=building.group,regions=weatherRegionsV164(),errors=validateWeatherV164(regions);
  if(errors.length)throw Error(errors.join('; '));
  const retired=[],sources=[],tuned=[],swaps=[],lensMaterials=[];
  const root=group.children.filter(o=>o.name.startsWith('V164'));
+ const editable=new Set(editorObjects?[...editorObjects.values()]:[]);
  const insideReview=o=>{for(let n=o;n&&n!==group;n=n.parent)if(root.includes(n))return true;return false;};
  for(const p of RETIRED_MARKERS_V164){
   const light=group.children.find(o=>o.isPointLight&&coord(o,p));
@@ -93,7 +94,7 @@ export function mountArchitectureLightingV164(building){
   const kind=lens?'lens_'+lens:wearKind(o);
   if(!kind)return;
   // Never edit an authored prop, sign, glazing, evidence or animated door.
-  for(let n=o;n&&n!==group;n=n.parent)if(n===building.authored.root)return;
+  for(let n=o;n&&n!==group;n=n.parent)if(n===building.authored?.root||editable.has(n))return;
   const old=o.material,key=old.uuid+'_'+kind;let mat=cache.get(key);
   if(!mat){
    if(lens){

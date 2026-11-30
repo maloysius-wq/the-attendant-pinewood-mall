@@ -1,11 +1,11 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {architectureServiceV164,validateServiceV164,SERVICE_PROFILES_V164} from './architecture-service-v164.mjs';
-export function mountArchitectureServiceV164(building){
+export function mountArchitectureServiceV164(building,{editorObjects=null}={}){
  const shell=building.shells.find(s=>s.level==='G'),keepouts=[];
  building.group.updateMatrixWorld(true);
  // Actual published fitted object bounds, including author overrides.
  // Keep source high fixtures and wall signs clear; no private draft data.
- const sources=new Set([...building.authored.baseline.values(),...[...building.authored.objects.values()].map(v=>v.object)]);
+ const sources=new Set(editorObjects?[...editorObjects.values()]:[...building.authored.baseline.values(),...[...building.authored.objects.values()].map(v=>v.object)]);
  building.group.traverse(o=>{if(/^(cc0_|furnished_|v127_staff_sign_|v127_band_)/.test(o.name))sources.add(o);});
  for(const o of sources){if(!o.visible)continue;const b=new THREE.Box3().setFromObject(o);if(!b.isEmpty()&&b.max.y>3.0&&b.min.y<3.40)keepouts.push({x1:b.min.x-.12,x2:b.max.x+.12,z1:b.min.z-.12,z2:b.max.z+.12,y1:b.min.y,y2:b.max.y});}
  const plan=architectureServiceV164(shell,keepouts),errors=validateServiceV164(plan,shell,keepouts);
