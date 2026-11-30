@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {surveyArchitectureV164} from '../mall/architecture-survey-v164.mjs';
+import {architectureBayV164,validateArchitectureBayV164} from '../mall/architecture-bay-v164.mjs';
+import {buildGameplayLayoutV70} from '../mall/gameplay-layout-v70.mjs';
+test('actual source survey retains all rooms and identifies vertical intersections',()=>{
+ const s=surveyArchitectureV164();assert.equal(s.roomCount,41);assert.equal(s.evidenceIds.length,9);
+ assert.equal(s.levels.length,3);assert.ok(s.verticalConflicts.length>0);assert.ok(s.groundCeilingSections.some(c=>c.room==='west_gallery'&&Math.abs(c.underside-5.19)<.001));
+});
+test('prototype overhead stays clear and column cladding stays inside existing bases',()=>{
+ const p=architectureBayV164();assert.deepEqual(validateArchitectureBayV164(p),[]);assert.ok(p.length>150);
+ assert.equal(p.filter(x=>x.mat==='lens').length,3);const nav=buildGameplayLayoutV70({chapter:1});
+ for(const [x,z] of [[-20,-53],[-20,-59],[-20,-66],[-25,-60]])assert.ok(nav.canStand(x,z));
+});

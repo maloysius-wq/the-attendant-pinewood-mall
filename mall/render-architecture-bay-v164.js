@@ -1,0 +1,64 @@
+import * as THREE from '../vendor/three/build/three.module.js';
+import {architectureBayV164,validateArchitectureBayV164} from './architecture-bay-v164.mjs';
+// Prototype uses the actual shared scene. No external resources, independent
+// fake room, private Builder layout, collision edits or production opt-in.
+export function mountArchitectureBayV164(building){
+ const parts=architectureBayV164(),errors=validateArchitectureBayV164(parts);
+ if(errors.length)throw Error(errors.join('; '));
+ const root=new THREE.Group();root.name='V164 review-only architectural bay';
+ const ceiling=building.ceilings.children.find(o=>o.userData.roomCeiling==='west_gallery');
+ if(!ceiling?.material?.map)throw Error('Missing source gallery ceiling material');
+ const col=building.group.getObjectByName('v118_west_inner_01_shaft');
+ if(!col?.material)throw Error('Missing source column surface');
+ const make=(color,options={})=>new THREE.MeshStandardMaterial({color,roughness:.88,...options});
+ const mats={
+  beam:make(0xb8a78d,{map:ceiling.material.map}),cream:make(0xd1bda0,{map:ceiling.material.map}),
+  stone:make(0x8f7567,{map:col.material.map}),bronze:make(0x776244,{metalness:.55,roughness:.69}),
+  tile:make(0xd4cbbc,{map:ceiling.material.map}),tileStain:make(0x9f9076,{map:ceiling.material.map}),
+  grid:make(0x7d7869,{metalness:.25}),lens:make(0xd9d3ba,{emissive:0xe9dcb5,emissiveIntensity:.75}),
+  darkLens:make(0x777970)
+ };
+ const geo=new THREE.BoxGeometry(1,1,1),matrix=new THREE.Matrix4(),groups=new Map();
+ for(const p of parts){if(!groups.has(p.mat))groups.set(p.mat,[]);groups.get(p.mat).push(p);}
+ for(const [key,items] of groups){
+  const mesh=new THREE.InstancedMesh(geo,mats[key],items.length);mesh.name='v164_'+key;
+  for(const [i,p] of items.entries())mesh.setMatrixAt(i,matrix.makeScale(p.w,p.h,p.d).setPosition(p.x,p.y,p.z));
+  mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.receiveShadow=true;root.add(mesh);
+ }
+ for(const p of parts.filter(p=>p.mat==='lens')){
+  const l=new THREE.PointLight(0xe8d8ae,23,13,2);l.position.set(p.x,p.y-.13,p.z);root.add(l);
+ }
+ // Apply an original metre-based terrazzo inlay to actual floor material,
+ // not a coplanar overlay. Existing texture, wear and slab geometry survive.
+ const floorSwaps=[];
+ const G=building.geometryGroups.G;
+ G.traverse(o=>{
+  if(!o.isMesh||!o.userData.walkableFloor||!o.name.startsWith('floor_original_'))return;
+  const original=o.material,mat=original.clone();
+  mat.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 vBayWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBayWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
+   shader.fragmentShader='varying vec3 vBayWorld;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 p=vBayWorld.xz;
+    if(vBayWorld.y>-.012 && vBayWorld.y<.03 && p.x>-29.0 && p.x<-11.0 && p.y>-66.0 && p.y<-53.0){
+     float border=min(min(p.x+29.0,-11.0-p.x),min(p.y+66.0,-53.0-p.y));
+     vec3 tint=vec3(1.12,1.05,.92);
+     if(border<.38)tint=vec3(.54,.43,.34);
+     else if(border<.48)tint=vec3(.82,.71,.47);
+     else if(abs(p.x+26.0)<.16||abs(p.x+15.0)<.16)tint=vec3(.48,.70,.63);
+     else if(abs(p.x+26.38)<.09||abs(p.x+14.62)<.09)tint=vec3(.76,.53,.45);
+     vec2 seam=abs(fract(p/.90)-.5);
+     if(max(seam.x,seam.y)>.492)tint*=.75;
+     diffuseColor.rgb*=tint;
+    }`);
+  };
+  mat.customProgramCacheKey=()=> 'pinewood-v164-world-terrazzo';
+  floorSwaps.push({o,original,mat});
+ });
+ if(!floorSwaps.length)throw Error('No original structural floor surfaces found');
+ building.group.add(root);
+ let enabled=false;
+ function setEnabled(value){enabled=!!value;root.visible=enabled;for(const s of floorSwaps)s.o.material=enabled?s.mat:s.original;}
+ setEnabled(true);
+ return {root,parts,manifest:{parts:parts.length,batches:groups.size,lights:parts.filter(p=>p.mat==='lens').length,sourceFloorMeshes:floorSwaps.length,minimumOverhead:Math.min(...parts.filter(p=>p.kind==='overhead').map(p=>p.y-p.h/2))},
+  setEnabled,get enabled(){return enabled},dispose(){setEnabled(false);root.removeFromParent();geo.dispose();Object.values(mats).forEach(m=>m.dispose());floorSwaps.forEach(s=>s.mat.dispose());}};
+}

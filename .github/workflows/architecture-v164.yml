@@ -1,0 +1,41 @@
+name: Pinewood V164 architectural survey and actual comparison bay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/architecture-*-v164.mjs'
+      - 'mall/render-architecture-bay-v164.js'
+      - 'review/architecture-v164/**'
+      - 'scripts/*architecture-v164.mjs'
+      - '.github/workflows/architecture-v164.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  architecture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check mall/render-architecture-bay-v164.js
+          node --check review/architecture-v164/main.js
+          node --test scripts/test-architecture-v164.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v164-http.log 2>&1 &
+          for i in {1..35}; do curl -fsS http://127.0.0.1:4173/review/architecture-v164/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-architecture-v164.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v164-architecture-comparison
+          path: artifacts/v164-architecture/
+          retention-days: 14

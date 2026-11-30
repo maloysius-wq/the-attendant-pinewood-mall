@@ -1,0 +1,30 @@
+import * as THREE from '../../vendor/three/build/three.module.js';
+import {renderAuthoredPinewoodV111} from '../../mall/authored-scene-v111.js';
+import {mountArchitectureBayV164} from '../../mall/render-architecture-bay-v164.js';
+const views={walk:[[-20,1.72,-50],[-20,2.9,-65]],front:[[-21,1.72,-59.5],[-29,3.35,-59.5]],atrium:[[0,1.72,-56],[-13.5,4.6,-60]],ceiling:[[-19,1.72,-58],[-13.4,5.1,-62]],reverse:[[-20,1.72,-70],[-20,2.8,-55]]};
+const state={ready:false,errors:[],view:'walk',enabled:true,fill:true};
+const api={getState:()=>({...state}),setView,setEnabled,setFill};window.__PINEWOOD_ARCHITECTURE_V164__=api;
+const host=document.querySelector('#view'),status=document.querySelector('#status'),scene=new THREE.Scene();
+scene.background=new THREE.Color(0x111b1b);scene.fog=new THREE.FogExp2(0x111b1b,.005);
+const camera=new THREE.PerspectiveCamera(69,1,.06,650),fill=new THREE.PointLight(0xe5e8d6,95,35,2);
+camera.add(fill);scene.add(camera);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.prepend(renderer.domElement);
+let bay=null;
+function draw(){renderer.render(scene,camera)}
+function resize(){camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);draw()}
+function setView(id){if(!views[id])throw Error('Unknown architecture view');state.view=id;camera.position.set(...views[id][0]);camera.lookAt(...views[id][1]);document.querySelector('#shot').value=id;draw()}
+function setEnabled(v){state.enabled=!!v;bay?.setEnabled(v);const b=document.querySelector('#toggle');b.textContent='Reconstruction '+(v?'ON':'OFF');b.setAttribute('aria-pressed',String(!!v));draw()}
+function setFill(v){state.fill=!!v;fill.intensity=v?95:0;const b=document.querySelector('#light');b.textContent='Inspection fill '+(v?'ON':'OFF');b.setAttribute('aria-pressed',String(!!v));draw()}
+document.querySelector('#shot').onchange=e=>setView(e.target.value);
+document.querySelector('#toggle').onclick=()=>setEnabled(!state.enabled);
+document.querySelector('#light').onclick=()=>setFill(!state.fill);
+window.addEventListener('resize',resize);resize();setView('walk');
+try{
+ if(new URLSearchParams(location.search).has('builderPreview'))throw Error('Private Builder preview prohibited');
+ const building=await renderAuthoredPinewoodV111({scene,chapter:1,automaticLighting:false});
+ state.source=building.authored.getState().source;
+ if(state.source!=='published')throw Error('Architecture review requires published baseline');
+ bay=mountArchitectureBayV164(building);state.manifest=bay.manifest;
+ state.ready=true;status.textContent='';setEnabled(state.enabled);setFill(state.fill);setView(state.view);
+}catch(e){state.errors.push(String(e.stack||e));status.textContent=String(e.message||e);console.error(e);}
