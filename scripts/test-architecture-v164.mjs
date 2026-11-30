@@ -20,3 +20,13 @@ test('raised roof carries glazing on five existing paired column rows, all servi
  assert.deepEqual(p.section.opening,[-8,8,-106,-45]);
  assert.equal(ATRIUM_V164.fountain.outer,5.57);assert.ok(ATRIUM_V164.fountain.copingTop<=.83);
 });
+
+import {constructPhysicalShell} from '../mall/physical-shell-v67.mjs';
+import {architectureGalleriesV164,validateArchitectureGalleriesV164} from '../mall/architecture-galleries-v164.mjs';
+test('both full-length galleries are measured against actual ceiling and column geometry',()=>{
+ const shell=constructPhysicalShell({level:'G',chapter:1}),p=architectureGalleriesV164(shell);
+ assert.deepEqual(validateArchitectureGalleriesV164(p,shell),[]);
+ assert.equal(p.area,2430);assert.equal(p.sections.length,12);assert.equal(p.parts.filter(q=>q.kind==='column').length,54);
+ assert.ok(p.parts.length>1800);assert.ok(p.faces.length>0);assert.equal(p.lights.length,p.parts.filter(q=>q.mat==='lens').length);assert.ok(p.lights.length<=12);
+ const nav=buildGameplayLayoutV70({chapter:1});for(const x of [-20,20])for(const z of [-53,-66,-79,-92,-105])assert.ok(nav.canStand(x,z));
+});
