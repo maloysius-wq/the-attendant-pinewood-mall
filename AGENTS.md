@@ -83,7 +83,7 @@ Cassette Castle fixture/merchandise placement rules:
 
 - For an isolated opening, animation, sound, visual, or accessibility change, run/inspect the relevant focused GitHub Actions workflow and any directly affected audit. Do not gate that work on unrelated chapter-wide screenshots or tests.
 - Keep local-runtime-asset validation mandatory whenever shipped browser/runtime asset references change; the reduced CI scope never weakens the permanent local-asset rule.
-- The comprehensive `.github/workflows/production-hardening-v26.yml` is reserved for manual dispatch, published releases, and its weekly scheduled regression run. For coordinated cross-chapter or release-level changes, request or arrange a full run explicitly.
+- The comprehensive `.github/workflows/production-hardening-v26.yml` is reserved for manual dispatch, published releases, and explicitly approved scheduled regression runs. For coordinated cross-chapter or release-level changes, request or arrange a full run explicitly.
 - For runtime changes, verify the GitHub Pages deployment and relevant targeted checks. Report unrelated asynchronous/background CI separately; do not stall the development handoff waiting for every workflow in the repository.
 - Do not expand focused-workflow path filters into all of `scripts/**` unless there is a concrete dependency that justifies it.
 
@@ -92,8 +92,8 @@ Cassette Castle fixture/merchandise placement rules:
 - Use the owner's existing `self-hosted` GitHub Actions runner for Pinewood verification and release hardening moving forward. Do not fall back to GitHub-hosted runners without explicit owner approval.
 - Use the existing documented label `self-hosted`; do not invent platform/custom labels. Existing CI requires Bash, Python 3, Node 22, curl, Chromium and Playwright system dependencies. Verify actual runner assignment and errors before claiming execution.
 - Never execute fork pull-request code on the persistent owner runner. Only owner-controlled same-repository branches and trusted push/dispatch/release/schedule events may use it. Use least-privilege permissions and isolated synthetic browser contexts; never access owner Builder drafts or machine-local secrets. Do not install system packages or modify machine configuration without explicit approval.
-- Migrate focused legacy workflows when they are next used; do not mass-trigger the historical suite. Prefer scoped CI and cancel superseded same-workflow runs via concurrency; do not interpret old hosted queue entries as self-hosted verification.
-- Initial migration covers V164 architecture, editable Builder, actual runtime/film, matched performance, unified navigation, physical shell, runtime audit and release hardening. Other historical workflows still require migration before future use. No runtime changes are implied by runner selection.
+- Historical workflow definitions are preserved byte-for-byte under `.github/workflow-archive/`, not auto-discovered. Use `.github/workflows/manual-targeted-regression.yml` for one explicitly selected existing test/audit/smoke/capture/simulate script. Review archived recipes for full historical suites; never mass restore auto triggers. Prefer scoped CI and cancel superseded runs via concurrency; old hosted queue entries do not count as self-hosted verification.
+- Active CI is deliberately limited to unified navigation, physical shell, runtime audit, production release/manual hardening, V164 architecture/Builder/runtime/film/matched benchmark while relevant, and one manual targeted regression launcher. Do not add new automatic historical triggers. After V164, retire its feature-specific workflows when no longer needed. No scheduled full suite without owner approval.
 
 ## Session startup
 

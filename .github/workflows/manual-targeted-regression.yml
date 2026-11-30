@@ -1,0 +1,73 @@
+name: Pinewood manual targeted regression
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'One existing verification script, e.g. scripts/test-builder-v87.mjs'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: pinewood-manual-regression-${{ github.ref }}-${{ inputs.script }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  selected:
+    runs-on: self-hosted
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate repository verification script
+        env:
+          REQUESTED_SCRIPT: ${{ inputs.script }}
+        run: |
+          set -euo pipefail
+          [[ "$REQUESTED_SCRIPT" =~ ^scripts/(test|audit|smoke|capture|simulate)-[a-zA-Z0-9_-]+\.mjs$ ]]
+          test -f "$REQUESTED_SCRIPT"
+          test ! -L "$REQUESTED_SCRIPT"
+          git ls-files --error-unmatch -- "$REQUESTED_SCRIPT" >/dev/null
+          echo "PINEWOOD_SELECTED_SCRIPT=$REQUESTED_SCRIPT" >> "$GITHUB_ENV"
+      - name: Install browser if needed
+        run: |
+          case "$PINEWOOD_SELECTED_SCRIPT" in
+            scripts/smoke-*|scripts/capture-*|scripts/simulate-*)
+              npm install --no-save playwright@1.55.0
+              npx playwright install chromium
+              ;;
+          esac
+      - name: Run selected check
+        run: |
+          set -euo pipefail
+          case "$PINEWOOD_SELECTED_SCRIPT" in
+            scripts/test-*) node --test "$PINEWOOD_SELECTED_SCRIPT" ;;
+            scripts/audit-*) node "$PINEWOOD_SELECTED_SCRIPT" ;;
+            *)
+              python3 -m http.server 4173 --bind 127.0.0.1 > "${RUNNER_TEMP}/pinewood-regression-http.log" 2>&1 &
+              server=$!
+              trap 'kill "$server" 2>/dev/null || true' EXIT
+              for i in {1..40}; do
+                kill -0 "$server"
+                if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+                sleep 1
+              done
+              curl -fsS http://127.0.0.1:4173/ >/dev/null
+              node "$PINEWOOD_SELECTED_SCRIPT"
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pinewood-manual-regression
+          path: |
+            artifacts/
+            *-artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
