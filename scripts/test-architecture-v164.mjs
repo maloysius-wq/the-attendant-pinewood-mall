@@ -113,3 +113,12 @@ test('exterior source reconciliation preserves the original entry, parking, hand
  assert.equal(p.front.filter(b=>b.id.startsWith('front_pier_')).length,30);
  assert.ok(p.faces.every(f=>G.walls.some(w=>w.id===f.id)));
 });
+
+test('exterior weather headers close only above the actual openings; paving is outside the original and annex footprint',()=>{
+ const G=constructPhysicalShell({level:'G',chapter:6}),q=architectureExteriorV164(G);
+ assert.deepEqual(validateExteriorV164(q,G),[]);
+ assert.equal(q.headers.length,2);assert.equal(q.aprons.length,5);
+ const exit=q.headers.find(b=>b.id==='employee_exit_header');
+ assert.equal(exit.bottom,2.5);assert.equal(exit.top,8.5);
+ assert.equal(q.headers.find(b=>b.id==='expansion_weather_header').bottom,8.5);
+});

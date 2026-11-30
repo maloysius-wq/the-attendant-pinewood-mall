@@ -12,7 +12,7 @@ export function mountArchitectureExteriorV164(building,stage){
  if(!wall||!plaster)throw Error('Original local finishes missing');
  const materials=[],geometries=[],swaps=[],sized=[];
  const make=(color,opts={})=>{const m=new THREE.MeshStandardMaterial({color,roughness:.88,...opts});materials.push(m);return m;};
- const mats={original:make(0xa5a38f,{map:wall}),base:make(0x64665b,{map:wall}),coping:make(0x6c7771,{metalness:.38}),interior:make(0x838a7b,{map:plaster})};
+ const mats={original:make(0xa5a38f,{map:wall}),base:make(0x64665b,{map:wall}),coping:make(0x6c7771,{metalness:.38}),interior:make(0x838a7b,{map:plaster}),annex:make(0x8caaa0,{map:wall})};
  function add(parent,b){
   const w=b.x2-b.x1,h=b.top-b.bottom,d=b.z2-b.z1,g=new THREE.BoxGeometry(w,h,d),uv=g.getAttribute('uv');
   for(let i=0;i<uv.count;i++){const f=Math.floor(i/4);uv.setXY(i,uv.getX(i)*(f<2?d:w)/2.4,uv.getY(i)*(f===2||f===3?d:h)/2.4);}uv.needsUpdate=true;geometries.push(g);
@@ -20,6 +20,18 @@ export function mountArchitectureExteriorV164(building,stage){
  }
  for(const b of p.front)add(front,b);
  for(const b of p.envelope)add(root,b);
+ for(const b of p.headers)add(root,b);
+ // Reuse the actual local asphalt material, scaled to its original
+ // world-metre UV density. Keep the original front lot geometry intact.
+ const lot=stage.world.children.find(o=>o.isMesh&&Math.abs(o.geometry?.parameters?.width-115)<.001&&Math.abs(o.geometry?.parameters?.depth-88)<.001);
+ if(!lot?.material?.map)throw Error('Missing actual local parking asphalt');
+ const apronMat=lot.material.clone();materials.push(apronMat);apronMat.roughness=.72;
+ for(const a of p.aprons){
+  const g=new THREE.PlaneGeometry(a.x2-a.x1,a.z2-a.z1),uv=g.getAttribute('uv');
+  for(let i=0;i<uv.count;i++)uv.setXY(i,(a.x1+uv.getX(i)*(a.x2-a.x1))/115,(-a.z2+uv.getY(i)*(a.z2-a.z1))/88);
+  uv.needsUpdate=true;geometries.push(g);const m=new THREE.Mesh(g,apronMat);
+  m.name='v164_perimeter_'+a.id;m.rotation.x=-Math.PI/2;m.position.set((a.x1+a.x2)/2,a.y,(a.z1+a.z2)/2);m.receiveShadow=true;root.add(m);
+ }
  // Exact cinematic named geometry and five original source wall meshes.
  // Resize only two non-entry outer blocks and existing wing/coping pieces.
  const actual=stage.world.children.filter(o=>o.isMesh&&o.material===entry.leftInfill.material&&Math.abs(o.position.z+22.5)<.001&&Math.abs(o.geometry?.parameters?.depth-.9)<.001&&o.geometry.parameters.height>7);
@@ -98,5 +110,5 @@ export function mountArchitectureExteriorV164(building,stage){
  building.group.add(root);stage.world.add(front);
  function setEnabled(v){root.visible=front.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;for(const s of sized){s.o.position.x=v?s.nextX:s.x;s.o.scale.x=v?s.nextScale:s.scale;}}
  setEnabled(true);
- return {root,front,manifest:{frontParts:p.front.length,envelopeParts:p.envelope.length,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:5,sourceMeshesResized:sized.length,doorWidth:entry.doorSpecs.width,doorHeight:entry.doorSpecs.height,doorZ:entry.opening.wallZ,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+ return {root,front,manifest:{frontParts:p.front.length,envelopeParts:p.envelope.length,weatherHeaders:p.headers.length,perimeterAprons:p.aprons.length,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:5,sourceMeshesResized:sized.length,doorWidth:entry.doorSpecs.width,doorHeight:entry.doorSpecs.height,doorZ:entry.opening.wallZ,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }
