@@ -49,6 +49,13 @@ export function mountArchitectureBayV164(building){
      vec2 seam=abs(fract(p/.90)-.5);
      if(max(seam.x,seam.y)>.492)tint*=.75;
      diffuseColor.rgb*=tint;
+    }
+    if(vBayWorld.y>-.012 && vBayWorld.y<.03 && abs(p.x)<10.7 && p.y>-83.0 && p.y<-59.0){
+     float r=length(p-vec2(0.0,-71.0));
+     if(r>5.57 && r<6.03)diffuseColor.rgb*=vec3(.54,.72,.63);
+     else if(r>=6.03 && r<6.14)diffuseColor.rgb*=vec3(.74,.51,.40);
+     else if(r>=6.14 && r<6.44)diffuseColor.rgb*=vec3(1.26,1.13,.92);
+     else if(r>=6.44 && r<6.60)diffuseColor.rgb*=vec3(.55,.43,.33);
     }`);
   };
   mat.customProgramCacheKey=()=> 'pinewood-v164-world-terrazzo';

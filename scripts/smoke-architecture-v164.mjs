@@ -13,8 +13,8 @@ try{
  page.on('requestfailed',r=>failed.push(r.url()+' '+r.failure()?.errorText));
  await page.goto(origin+'/review/architecture-v164/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const s=window.__PINEWOOD_ARCHITECTURE_V164__?.getState();return s&&(s.ready||s.errors.length)},null,{timeout:540000});
- const s=await page.evaluate(()=>window.__PINEWOOD_ARCHITECTURE_V164__.getState());assert.ok(s.ready,JSON.stringify(s.errors));assert.equal(s.source,'published');assert.ok(s.manifest.parts>150);
- for(const view of ['walk','front','atrium','ceiling','reverse'])for(const fill of [true,false])for(const enabled of [false,true]){
+ const s=await page.evaluate(()=>window.__PINEWOOD_ARCHITECTURE_V164__.getState());assert.ok(s.ready,JSON.stringify(s.errors));assert.equal(s.source,'published');assert.ok(s.manifest.parts>150);assert.equal(s.manifest.atrium.trusses,5);assert.equal(s.manifest.atrium.workingLights,5);assert.ok(s.manifest.atrium.centerpiecePreserved);
+ for(const view of ['walk','front','atrium','ceiling','reverse','roof','fountain','north','roofExterior'])for(const fill of [true,false])for(const enabled of [false,true]){
   await page.evaluate(({view,fill,enabled})=>{const a=window.__PINEWOOD_ARCHITECTURE_V164__;a.setView(view);a.setFill(fill);a.setEnabled(enabled)},{view,fill,enabled});
   await page.screenshot({path:dir+'/'+view+'-'+(fill?'inspection':'ambient')+'-'+(enabled?'rebuild':'baseline')+'.png',timeout:120000});
  }

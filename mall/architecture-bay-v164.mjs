@@ -12,11 +12,9 @@ export function architectureBayV164(){
  for(const z of [-66,-53]){
   add('cross_'+z,'overhead','beam',-20,4.88,z,18,.62,.52);
   add('cross_trim_'+z,'overhead','bronze',-20,4.56,z,18,.035,.47);
-  add('atrium_cap_'+z,'overhead','beam',-9,12.48,z,2,.64,.68);
  }
  add('inner_girder','overhead','beam',-13.4,4.88,-59.5,.72,.62,13);
  add('inner_reveal','overhead','bronze',-13.4,4.55,-59.5,.64,.04,13);
- add('atrium_longitudinal','overhead','beam',-9,12.46,-59.5,.86,.68,13);
  // Perimeter bulkheads; underside remains above the wordmark's 4.89m top
  // at the shop wall. A lower fascia at the atrium edge forms a spatial seam.
  add('shop_head','overhead','cream',-28.55,5.08,-59.5,.9,.22,12.45);

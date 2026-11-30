@@ -12,3 +12,11 @@ test('prototype overhead stays clear and column cladding stays inside existing b
  assert.equal(p.filter(x=>x.mat==='lens').length,3);const nav=buildGameplayLayoutV70({chapter:1});
  for(const [x,z] of [[-20,-53],[-20,-59],[-20,-66],[-25,-60]])assert.ok(nav.canStand(x,z));
 });
+
+import {architectureAtriumV164,validateArchitectureAtriumV164,ATRIUM_V164} from '../mall/architecture-atrium-v164.mjs';
+test('raised roof carries glazing on five existing paired column rows, all services remain overhead',()=>{
+ const p=architectureAtriumV164();assert.deepEqual(validateArchitectureAtriumV164(p),[]);
+ assert.equal(p.section.trusses,5);assert.ok(p.panels.length>=192);assert.equal(p.lights.length,5);
+ assert.deepEqual(p.section.opening,[-8,8,-106,-45]);
+ assert.equal(ATRIUM_V164.fountain.outer,5.57);assert.ok(ATRIUM_V164.fountain.copingTop<=.83);
+});
