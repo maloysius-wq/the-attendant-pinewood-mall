@@ -2,7 +2,8 @@ import * as THREE from '../../vendor/three/build/three.module.js';
 import {renderAuthoredPinewoodV111} from '../../mall/authored-scene-v111.js';
 import {mountArchitectureBayV164} from '../../mall/render-architecture-bay-v164.js';
 import {mountArchitectureAtriumV164} from '../../mall/render-architecture-atrium-v164.js';
-const views={walk:[[-20,1.72,-50],[-20,2.9,-65]],front:[[-21,1.72,-59.5],[-29,3.35,-59.5]],atrium:[[0,1.72,-56],[-13.5,4.6,-60]],ceiling:[[-19,1.72,-58],[-13.4,5.1,-62]],reverse:[[-20,1.72,-70],[-20,2.8,-55]],roof:[[0,1.72,-55],[0,13.9,-78]],fountain:[[0,1.72,-62],[0,2.9,-71]],north:[[0,1.72,-106],[0,5.0,-75]],roofExterior:[[30,25,-39],[0,12.8,-79]],westNorth:[[-20,1.72,-101],[-20,3.3,-76]],westSouth:[[-20,1.72,-47],[-20,3.2,-76]],eastSouth:[[20,1.72,-46],[20,3.2,-72]],eastNorth:[[20,1.72,-104],[20,3.2,-76]],eastFront:[[20,1.72,-70.5],[29,3.4,-70.5]],galleryJunction:[[3,1.72,-87],[20,4.7,-88]]};
+import {mountArchitectureStorefrontsV164} from '../../mall/render-architecture-storefronts-v164.js';
+const views={walk:[[-20,1.72,-50],[-20,2.9,-65]],front:[[-21,1.72,-59.5],[-29,3.35,-59.5]],atrium:[[0,1.72,-56],[-13.5,4.6,-60]],ceiling:[[-19,1.72,-58],[-13.4,5.1,-62]],reverse:[[-20,1.72,-70],[-20,2.8,-55]],roof:[[0,1.72,-55],[0,13.9,-78]],fountain:[[0,1.72,-62],[0,2.9,-71]],north:[[0,1.72,-106],[0,5.0,-75]],roofExterior:[[30,25,-39],[0,12.8,-79]],westNorth:[[-20,1.72,-101],[-20,3.3,-76]],westSouth:[[-20,1.72,-47],[-20,3.2,-76]],eastSouth:[[20,1.72,-46],[20,3.2,-72]],eastNorth:[[20,1.72,-104],[20,3.2,-76]],eastFront:[[20,1.72,-70.5],[29,3.4,-70.5]],galleryJunction:[[3,1.72,-87],[20,4.7,-88]],cassetteFront:[[-19,1.72,-81.5],[-29,2.8,-81.5]],arcadeFront:[[-19,1.72,-98.5],[-29,2.8,-98.5]],eastDepartmentFront:[[19,1.72,-52],[29,2.8,-52]],foodCourtFront:[[19,1.72,-88.5],[29,2.8,-88.5]],northstarFront:[[57.3,1.72,-61.5],[65,2.35,-61.5]],northstarSign:[[59,1.72,-54.8],[65,2.85,-54.8]],fallowOblique:[[-20,1.72,-53],[-29,2.8,-61]]};
 const state={ready:false,errors:[],view:'walk',enabled:true,fill:true};
 const api={getState:()=>({...state}),setView,setEnabled,setFill,setComparison};window.__PINEWOOD_ARCHITECTURE_V164__=api;
 const host=document.querySelector('#view'),status=document.querySelector('#status'),scene=new THREE.Scene();
@@ -12,12 +13,12 @@ camera.add(fill);scene.add(camera);
 const surveyAmbient=new THREE.AmbientLight(0xdce4df,.38);scene.add(surveyAmbient);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;host.prepend(renderer.domElement);
-let bay=null,atrium=null;
+let bay=null,atrium=null,storefronts=null;
 function draw(){renderer.render(scene,camera)}
 function resize(){camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);draw()}
 function setView(id){if(!views[id])throw Error('Unknown architecture view');state.view=id;camera.position.set(...views[id][0]);camera.lookAt(...views[id][1]);document.querySelector('#shot').value=id;draw()}
-function setEnabled(v){state.enabled=!!v;bay?.setEnabled(v);atrium?.setEnabled(v);const b=document.querySelector('#toggle');b.textContent='Reconstruction '+(v?'ON':'OFF');b.setAttribute('aria-pressed',String(!!v));draw()}
-function setComparison({view,fill,enabled}){state.view=view;state.fill=fill;state.enabled=enabled;bay?.setEnabled(enabled);atrium?.setEnabled(enabled);const coords=views[view];if(!coords)throw Error('Unknown view');camera.position.set(...coords[0]);camera.lookAt(...coords[1]);fillLight(fill);document.querySelector('#shot').value=view;const t=document.querySelector('#toggle');t.textContent='Reconstruction '+(enabled?'ON':'OFF');t.setAttribute('aria-pressed',String(enabled));draw();}
+function setEnabled(v){state.enabled=!!v;bay?.setEnabled(v);atrium?.setEnabled(v);storefronts?.setEnabled(v);const b=document.querySelector('#toggle');b.textContent='Reconstruction '+(v?'ON':'OFF');b.setAttribute('aria-pressed',String(!!v));draw()}
+function setComparison({view,fill,enabled}){state.view=view;state.fill=fill;state.enabled=enabled;bay?.setEnabled(enabled);atrium?.setEnabled(enabled);storefronts?.setEnabled(enabled);const coords=views[view];if(!coords)throw Error('Unknown view');camera.position.set(...coords[0]);camera.lookAt(...coords[1]);fillLight(fill);document.querySelector('#shot').value=view;const t=document.querySelector('#toggle');t.textContent='Reconstruction '+(enabled?'ON':'OFF');t.setAttribute('aria-pressed',String(enabled));draw();}
 function fillLight(v){fill.intensity=v?95:0;surveyAmbient.intensity=v?.38:0;const b=document.querySelector('#light');b.textContent='Inspection fill '+(v?'ON':'OFF');b.setAttribute('aria-pressed',String(!!v));}
 function setFill(v){state.fill=!!v;fill.intensity=v?95:0;surveyAmbient.intensity=v?.38:0;const b=document.querySelector('#light');b.textContent='Inspection fill '+(v?'ON':'OFF');b.setAttribute('aria-pressed',String(!!v));draw()}
 document.querySelector('#shot').onchange=e=>setView(e.target.value);
@@ -29,6 +30,6 @@ try{
  const building=await renderAuthoredPinewoodV111({scene,chapter:1,automaticLighting:false});
  state.source=building.authored.getState().source;
  if(state.source!=='published')throw Error('Architecture review requires published baseline');
- bay=mountArchitectureBayV164(building);atrium=mountArchitectureAtriumV164(building);state.manifest={...bay.manifest,atrium:atrium.manifest};
+ bay=mountArchitectureBayV164(building);atrium=mountArchitectureAtriumV164(building);storefronts=mountArchitectureStorefrontsV164(building);state.manifest={...bay.manifest,atrium:atrium.manifest,storefronts:storefronts.manifest};
  state.ready=true;status.textContent='';setEnabled(state.enabled);setFill(state.fill);setView(state.view);
 }catch(e){state.errors.push(String(e.stack||e));status.textContent=String(e.message||e);console.error(e);}

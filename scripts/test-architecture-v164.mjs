@@ -30,3 +30,12 @@ test('both full-length galleries are measured against actual ceiling and column 
  assert.ok(p.parts.length>1800);assert.ok(p.faces.length>0);assert.equal(p.lights.length,p.parts.filter(q=>q.mat==='lens').length);assert.ok(p.lights.length<=12);
  const nav=buildGameplayLayoutV70({chapter:1});for(const x of [-20,20])for(const z of [-53,-66,-79,-92,-105])assert.ok(nav.canStand(x,z));
 });
+
+import {architectureStorefrontsV164,validateArchitectureStorefrontsV164} from '../mall/architecture-storefronts-v164.mjs';
+test('seven individual storefronts retain full apertures, glazing and sign aspect',()=>{
+ const shell=constructPhysicalShell({level:'G',chapter:1}),p=architectureStorefrontsV164(shell);
+ assert.deepEqual(validateArchitectureStorefrontsV164(p,shell),[]);
+ assert.equal(p.fronts.length,7);assert.ok(p.parts.length>250);assert.equal(p.signs.length,1);
+ for(const f of p.fronts){assert.ok(Math.abs(f.entryWidth-4.2)<.0001);assert.equal(f.entryHeight,3.6);assert.ok(f.signRetained&&f.glazingRetained);}
+ assert.ok(p.fronts.find(f=>f.room==='annex_anchor').visibleHeadroom===3.36);
+});
