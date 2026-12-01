@@ -359,7 +359,7 @@ try{
       // Full architecture remains mounted; only rendering cost is reduced.
       // Keep a larger light/visibility envelope for the detailed property.
       architecture?.setRenderLightBudgetEnabled(false);
-      const budget=mountGameplayBudgetV167(building,args.scene,architecture?{slots:16,fixtureDistance:60}:{});
+      const budget=mountGameplayBudgetV167(building,args.scene,architecture?{slots:16,fixtureDistance:60,vestibuleVisibility:true}:{});
       const dispose=building.dispose.bind(building);
       building.gameplayBudgetV167=budget;
       building.setGameplayBudgetV169=v=>{budget.setEnabled(v);architecture?.setRenderLightBudgetEnabled(!v);};
@@ -412,6 +412,15 @@ try{
         if(![x,z].every(Number.isFinite)||Math.abs(x)>100||Math.abs(z)>150)
          throw Error('Invalid local-only door QA position');
         game.controls.yaw.position.x=x;game.controls.yaw.position.z=z;
+       }
+      }:{}),
+      ...(['127.0.0.1','localhost'].includes(location.hostname)?{
+       getElevatorPiecesForTest(){
+        const cab=game.exitObject?.userData?.cab;
+        return (cab?.children||[]).filter(o=>o.userData?.elevatorPieceV170==='elevatorFloor').map(o=>({
+         center:o.position.toArray(),scale:o.scale.toArray(),planar:o.userData.planarSourceV170,
+         meshes:(()=>{let n=0;o.traverse(v=>{if(v.isMesh)n++;});return n;})()
+        }));
        }
       }:{}),
       getState:()=>{

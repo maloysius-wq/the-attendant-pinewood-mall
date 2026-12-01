@@ -1,14 +1,6 @@
 name: V169 architecture-preserving performance
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/architecture-candidate-v164.mjs'
-      - 'mall/architecture-shared-v164.js'
-      - 'game.js'
-      - 'opening/intro-v65.js'
-      - 'scripts/smoke-full-*-v169.mjs'
-      - '.github/workflows/performance-v169.yml'
+  # Historical V169 verification is retained as manual-only.
   workflow_dispatch:
 permissions:
   contents: read
