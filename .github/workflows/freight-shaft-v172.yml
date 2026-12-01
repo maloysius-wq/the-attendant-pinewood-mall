@@ -1,0 +1,50 @@
+name: V172 recessed freight lift
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/freight-shaft-v172.mjs'
+      - 'mall/fit-freight-landing-v172.js'
+      - 'mall/physical-shell-v67.mjs'
+      - 'mall/render-shell-v67.js'
+      - 'mall/story-runtime-v70.js'
+      - 'mall/gameplay-layout-v70.mjs'
+      - 'scripts/test-freight-shaft-v172.mjs'
+      - 'scripts/smoke-freight-shaft-v172.mjs'
+      - '.github/workflows/freight-shaft-v172.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: freight-shaft-v172-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  freight:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check game.js
+          node --test scripts/test-freight-shaft-v172.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v172.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-freight-shaft-v172.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v172-freight
+          path: artifacts/v172-freight/
+          retention-days: 14

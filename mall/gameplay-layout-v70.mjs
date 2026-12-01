@@ -1,3 +1,4 @@
+import {freightShaftOpeningV172} from './freight-shaft-v172.mjs';
 import {publicAmenitiesV163,publicAmenityBoundsV163} from './gallery-amenities-v120.mjs';
 import {MALL} from './masterplan-v66.mjs';
 import {constructPhysicalShell,mezzStairFloorOpeningV164,employeeExitApronV164} from './physical-shell-v67.mjs';
@@ -120,7 +121,7 @@ export function buildGameplayLayoutV70({chapter,level}={}){
  // Floor openings are real holes in the v67 mesh; never let the legacy
  // 2D walk grid place a suspended player over an elevator or stair void.
  const openings=activeLevel==='G'?
-  [{id:'freight-shaft',x1:18.5,x2:22.5,z1:-115.8,z2:-110.5},
+  [{id:'freight-shaft',...freightShaftOpeningV172()},
    {id:'north-stair-void',x1:30.5,x2:33.5,z1:-115.5,z2:-108}]:
   activeLevel==='M1'?
   [{id:'mezz-stair-void',...mezzStairFloorOpeningV164()}]:[];

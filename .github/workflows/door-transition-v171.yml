@@ -1,16 +1,6 @@
 name: V171 first concourse reveal
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/door-texture-warmup-v171.js'
-      - 'scripts/test-door-transition-v171.mjs'
-      - 'mall/gameplay-budget-v167.js'
-      - 'mall/vestibule-visibility-v170.js'
-      - 'scripts/test-vestibule-visibility-v170.mjs'
-      - 'game.js'
-      - 'scripts/smoke-door-transition-v171.mjs'
-      - '.github/workflows/door-transition-v171.yml'
+  # Completed V171 verification; manual historical rerun only.
   workflow_dispatch:
 permissions:
   contents: read
