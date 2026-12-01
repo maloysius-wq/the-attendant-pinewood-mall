@@ -1,0 +1,58 @@
+name: V173 retail abandonment and keypad contact
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/retail-decay-v173.js'
+      - 'mall/architecture-shared-v164.js'
+      - 'opening/keypad-spec-v72.mjs'
+      - 'opening/keypad-reach-v72.js'
+      - 'opening/scene.js'
+      - 'opening/parking-layout-v84.mjs'
+      - 'scripts/test-retail-decay-v173.mjs'
+      - 'scripts/smoke-retail-decay-v173.mjs'
+      - 'scripts/smoke-keypad-contact-v173.mjs'
+      - '.github/workflows/retail-decay-v173.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: retail-decay-v173-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [retail, keypad]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test scripts/test-retail-decay-v173.mjs
+          node --check mall/retail-decay-v173.js
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v173.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - if: matrix.target == 'retail'
+        run: node scripts/smoke-retail-decay-v173.mjs
+      - if: matrix.target == 'keypad'
+        run: node scripts/smoke-keypad-contact-v173.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v173-${{ matrix.target }}
+          path: artifacts/v173-*/
+          retention-days: 14
