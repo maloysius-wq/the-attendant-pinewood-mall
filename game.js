@@ -1,5 +1,6 @@
 import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
 import {mountGameplayBudgetV167} from './mall/gameplay-budget-v167.js';
+import {assembleGameplayMallV168} from './mall/assemble-gameplay-mall-v168.js';
 import {renderAuthoredPinewoodV111} from './mall/authored-scene-v111.js';
 import {applyAuthoredCollidersV111} from './mall/authored-colliders-v111.mjs';
 import {buildGameplayLayoutV70,eyeHeightOnMezzStairV70} from './mall/gameplay-layout-v70.mjs';
@@ -346,15 +347,17 @@ try{
   window.__PINEWOOD_V70_BRIDGE__={
    renderPinewoodV69:async args=>{
     const started=performance.now();
-    const building=await renderAuthoredPinewoodV111(args);
-    // The lighter public profile receives render-only culling. Preserve the
-    // full-detail and private Builder preview paths until visually verified.
-    if(performanceModeV166()&&building.authored.source==='published'){
-     const budget=mountGameplayBudgetV167(building,args.scene);
-     const dispose=building.dispose.bind(building);
-     building.gameplayBudgetV167=budget;
-     building.dispose=()=>{budget.dispose();dispose();};
-    }
+    const recovery=performanceModeV166();
+    const localQA=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA');
+    const compareAttached=localQA&&new URLSearchParams(location.search).has('assemblyAttached');
+    const building=await assembleGameplayMallV168(args,{enabled:recovery&&!compareAttached,build:renderAuthoredPinewoodV111,prepare:building=>{
+     if(recovery&&building.authored.source==='published'){
+      const budget=mountGameplayBudgetV167(building,args.scene);
+      const dispose=building.dispose.bind(building);
+      building.gameplayBudgetV167=budget;
+      building.dispose=()=>{budget.dispose();dispose();};
+     }
+    }});
     window.__PINEWOOD_V70_BRIDGE__.activeAuthored=building.authored;
     if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA')){
      let meshes=0,lights=0,instances=0;building.group.traverse(o=>{if(o.isMesh){meshes++;if(o.isInstancedMesh)instances+=o.count;}if(o.isPointLight)lights++;});
