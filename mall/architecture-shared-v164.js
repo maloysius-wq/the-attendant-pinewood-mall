@@ -1,6 +1,5 @@
-/** Single assembly for design review and the locally tested release candidate.
- * Never request private Builder data. Mount only after the authored scene is ready.
- * The local opt-in is temporary, pending final physical integration and release.
+/** Single V164 assembly for published gameplay, film, design review and editable Builder.
+ * Never request private Builder data outside the existing editor. Mount only after scene readiness.
  */
 import {mountArchitectureBayV164} from './render-architecture-bay-v164.js';
 import {mountArchitectureAtriumV164} from './render-architecture-atrium-v164.js';
@@ -18,7 +17,7 @@ export function mountSharedArchitectureV164(building,{stage=null,editorObjects=n
  if(building.architectureV164)throw Error('V164 already mounted on this scene');
  const editing=editorObjects!==null;
  if(editing){
-  if(!localBuilderArchitectureV164()||building.authored||!(editorObjects instanceof Map))throw Error('V164 editable candidate is local Builder only');
+  if(!localBuilderArchitectureV164()||building.authored||!(editorObjects instanceof Map))throw Error('V164 editable assembly requires the Builder scene');
  }else if(building.authored?.source!=='published')throw Error('V164 release candidate requires published authored scene');
  const layers=[],parts={};let lightBudget=null;
  const start=performance.now();

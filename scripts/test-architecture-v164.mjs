@@ -293,15 +293,24 @@ test('V164 storm longitude seam matches exactly and never changes central image 
  assert.throws(()=>featherStormSkyPixelsV164(rgba,1,1));
 });
 
-import {localBuilderArchitectureV164} from '../mall/architecture-candidate-v164.mjs';
-test('V164 editable architecture is opt-in local Builder only, not public or private gameplay',()=>{
- const loc=(hostname,pathname,search)=>({hostname,pathname,search});
- for(const host of ['localhost','127.0.0.1']){
-  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','?architectureV164=1')),true);
-  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/index.html','?architectureV164=1')),true);
-  for(const p of ['/','/review/architecture-v164/','/builder-extra/'])assert.equal(localBuilderArchitectureV164(loc(host,p,'?architectureV164=1')),false);
-  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','?architectureV164=1&builderPreview=1')),false);
-  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','')),false);
+import {localArchitectureCandidateV164,localBuilderArchitectureV164} from '../mall/architecture-candidate-v164.mjs';
+test('V164 defaults to published gameplay and editable Builder, preserving local comparison and private preview isolation',()=>{
+ const loc=(hostname,pathname,search='',protocol='https:')=>({hostname,pathname,search,protocol});
+ for(const host of ['localhost','127.0.0.1','maloysius-wq.github.io']){
+  assert.equal(localArchitectureCandidateV164(loc(host,'/')),true);
+  assert.equal(localArchitectureCandidateV164(loc(host,'/review/the-call-v34/')),true);
+  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/')),true);
+  assert.equal(localBuilderArchitectureV164(loc(host,'/the-attendant-pinewood-mall/builder/index.html')),true);
+  for(const p of ['/','/review/architecture-v164/','/builder-extra/'])assert.equal(localBuilderArchitectureV164(loc(host,p)),false);
+  for(const q of ['?builderPreview=1','?builderPreview=0','?architectureV164=1&builderPreview=1']){
+   assert.equal(localArchitectureCandidateV164(loc(host,'/',q)),false);
+   assert.equal(localBuilderArchitectureV164(loc(host,'/builder/',q)),false);
+  }
+  const local=host==='localhost'||host==='127.0.0.1';
+  assert.equal(localArchitectureCandidateV164(loc(host,'/','?architectureV164=0')),!local);
+  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','?architectureV164=0')),!local);
  }
- assert.equal(localBuilderArchitectureV164(loc('maloysius-wq.github.io','/the-attendant-pinewood-mall/builder/','?architectureV164=1')),false);
+ assert.equal(localArchitectureCandidateV164(null),false);
+ assert.equal(localBuilderArchitectureV164(null),false);
+ assert.equal(localArchitectureCandidateV164(loc('','/','','file:')),false);
 });

@@ -28,8 +28,9 @@ try{
   if(roof)assert.ok(s.placement.ceiling>0);else assert.equal(s.placement.ceiling,0);
   result.steps.push({name,roof:s.roof,placement:s.placement,attachedCeilingFinishes:ceiling});
  }
- await page.goto(origin+'/builder/?architectureV164=1',{waitUntil:'domcontentloaded'});await ready();
- await check('fresh editable reconstruction');
+ await page.goto(origin+'/builder/',{waitUntil:'domcontentloaded'});await ready();
+ await check('fresh default editable reconstruction');
+ assert.equal(await page.locator('#architecture-candidate-row').isVisible(),true);
  const original=await draft();assert.equal(JSON.parse(original).added.length,0);
  await page.evaluate(()=>window.__PINEWOOD_BUILDER__.jumpRoom('food_court'));
  await page.screenshot({path:dir+'/editable-original.png',timeout:240000});
@@ -58,7 +59,7 @@ try{
  await page.evaluate(()=>window.__PINEWOOD_BUILDER__.redo());await check('redo finishes',{ceiling:0});
  const saved=await draft();await page.evaluate(()=>window.__PINEWOOD_BUILDER__.save());
  await page.reload({waitUntil:'domcontentloaded'});await ready();await check('reload synthetic local draft',{ceiling:0});assert.equal(await draft(),saved);
- await page.goto(origin+'/builder/',{waitUntil:'domcontentloaded'});await ready();
+ await page.goto(origin+'/builder/?architectureV164=0',{waitUntil:'domcontentloaded'});await ready();
  const normal=await state();assert.equal(normal.allowed,false);assert.equal(normal.enabled,false);
  assert.equal(await draft(),saved);assert.equal(await page.locator('#architecture-candidate-row').isVisible(),false);
  assert.deepEqual(result.errors,[]);assert.deepEqual(result.remote,[]);assert.deepEqual(result.failed,[]);

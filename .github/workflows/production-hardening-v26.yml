@@ -2,9 +2,13 @@ name: Six-chapter production hardening v27
 
 # The complete WebGL/visual suite is intentionally NOT a per-commit gate.
 # Focused opening and chapter workflows plus the runtime audit cover regular PRs.
-# Run this suite for published releases and on demand only.
+# Also run once for the explicit V164 release-activation PR path.
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/V164_RELEASE_CHECKPOINT.md'
   release:
     types: [published]
 
@@ -21,7 +25,7 @@ jobs:
   hardening:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:

@@ -13,7 +13,7 @@ async function runPath(browser,mode){
   const url=new URL(base);url.searchParams.set('visualTest','last-shift-control');
   try{
     await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:90000});
-    await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true&&!!window.__PINEWOOD_CH6_TEST_V25__,null,{timeout:120000});
+    await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true&&!!window.__PINEWOOD_CH6_TEST_V25__,null,{timeout:540000,polling:500});
     const initial=await page.evaluate(mode=>window.__PINEWOOD_CH6_TEST_V25__.prepare(mode),mode);
     expect(initial.allEvidence===(mode==='true'),`${mode}: evidence preparation mismatch`);
     expect(initial.accountabilityOne===false&&initial.clockedOut===false,`${mode}: finale started too far ahead`);

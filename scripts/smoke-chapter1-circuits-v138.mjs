@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
-const candidate=process.env.PINEWOOD_V164_CANDIDATE==='1';
+const candidate=process.env.PINEWOOD_V164_CANDIDATE!=='0';
 const origin='http://127.0.0.1:4173',folder=candidate?'artifacts/v164-runtime-candidate':'artifacts/v138-original-power';
 await mkdir(folder,{recursive:true});
 const browser=await chromium.launch({headless:true,args:[
@@ -21,7 +21,7 @@ try{
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))remote.push(r.url())});
  page.on('requestfailed',r=>failed.push(r.url()+' '+r.failure()?.errorText));
  const startup=performance.now();
- await page.goto(origin+'/?openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1'+(candidate?'&architectureV164=1':''),{waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/?openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1'+(candidate?'':'&architectureV164=0'),{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:230000});
  await page.locator('#newBtn').click();
  try{

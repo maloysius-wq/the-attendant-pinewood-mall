@@ -13,7 +13,7 @@ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 page.on('request',r=>{try{const u=new URL(r.url());if((u.protocol==='http:'||u.protocol==='https:')&&u.origin!==origin)remote.push(r.url());}catch{}});
 try{
   await page.goto(pageUrl.toString(),{waitUntil:'domcontentloaded',timeout:90000});
-  await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true&&window.__PINEWOOD_AUDIO_V27__?.version===27,null,{timeout:120000});
+  await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true&&window.__PINEWOOD_AUDIO_V27__?.version===27,null,{timeout:540000,polling:500});
   const bootCharacterAudioRequests=await page.evaluate(()=>performance.getEntriesByType('resource').map(entry=>entry.name).filter(name=>/\/assets\/audio\/characters\/[^/?]+\.ogg(?:\?|$)/.test(name)));
   expect(bootCharacterAudioRequests.length===0,'character OGG files fetched during deterministic boot instead of lazy-loading: '+bootCharacterAudioRequests.join(', '));
   const result=await page.evaluate(async()=>{

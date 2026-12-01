@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 
-const candidate=process.env.PINEWOOD_V164_CANDIDATE==='1';
+const candidate=process.env.PINEWOOD_V164_CANDIDATE!=='0';
 const origin='http://127.0.0.1:4173',dir=candidate?'artifacts/v164-cinematic-candidate':'cinematic-v71-artifacts';
 await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:[
@@ -18,7 +18,7 @@ try{
   if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))remote.push(r.url());
  });
  const startup=performance.now();
- await page.goto(origin+'/review/the-call-v34/'+(candidate?'?architectureV164=1':''),{waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/review/the-call-v34/'+(candidate?'':'?architectureV164=0'),{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!document.querySelector('#newBtn')&&!!window.__PINEWOOD_OPENING_V34__,null,{timeout:60000});
  await page.locator('#newBtn').click();
  await page.waitForFunction(()=>window.__PINEWOOD_OPENING_V34__?.startupStatus?.state==='ready',null,{timeout:candidate?540000:150000,polling:500});
