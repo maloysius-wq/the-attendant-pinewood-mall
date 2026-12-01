@@ -26,6 +26,10 @@ async function run(detached){
   run.scene=await page.evaluate(()=>window.__PINEWOOD_V164_RUNTIME_QA__);
   assert.equal(run.scene.version,163);
   assert.equal(!!run.scene.loadStages.detachedAssembly,detached);
+  const phases=run.scene.loadStages.authoredPhases;
+  for(const name of ['baselineLookupMs','baselineMaterialMs','fountainAndTransformsMs','publishedPlacementsMs','roomFinishesMs','vestibulePatinaMs','doorAndFixtureMs'])assert.ok(Number.isFinite(phases[name])&&phases[name]>=0,'missing authored phase '+name);
+  assert.ok(phases.baselineCount>0&&phases.materialStats.modelsInspected>0);
+  console.log('V168_PHASES '+name+' '+JSON.stringify(run.scene.loadStages));
   await persist();
   await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
   run.firstFrames=await page.evaluate(()=>new Promise(resolve=>{
