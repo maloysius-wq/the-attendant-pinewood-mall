@@ -34,12 +34,18 @@ try{
   assert.ok(optimized.state.culledFixtures>0);
   assert.deepEqual(optimized.lights,baseline.lights,'actual source circuit state changed');
   assert.equal(optimized.camera.x,baseline.camera.x);assert.equal(optimized.camera.z,baseline.camera.z);
-  assert.ok(optimized.state.drawCalls<baseline.state.drawCalls,'draw workload did not fall');
-  assert.ok(record.optimizedMedianMs<record.baselineMedianMs,'matched frame interval did not improve');
+  // Geometry can already be outside the camera frustum. The lighting budget
+  // can improve shader cost without reducing submitted draw count there.
+  assert.ok(optimized.state.drawCalls<=baseline.state.drawCalls,'draw workload increased');
+  assert.ok(optimized.state.triangles<=baseline.state.triangles,'triangle workload increased');
+  assert.ok(record.optimizedMedianMs<=.8*record.baselineMedianMs,'matched frame interval did not improve by at least 20%');
   await page.screenshot({path:dir+'/'+name+'.png',timeout:180000,animations:'disabled'});
  }
+ assert.ok(report.locations.some(r=>r.optimized.state.drawCalls<r.baseline.state.drawCalls),'no matched location reduced draw workload');
  const power=await page.evaluate(()=>{const q=window.__PINEWOOD_CH1_V137_QA__;return Array.from({length:3},()=>q.operateNextActualCircuitForTest().current);});
  assert.deepEqual(power,[1,2,3]);report.powered=await sample(true);assert.deepEqual(report.powered.lights.active,['A','B','C']);
+ assert.equal(report.powered.state.kept+report.powered.state.padded,8);
+ await page.screenshot({path:dir+'/central-powered.png',timeout:180000,animations:'disabled'});
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);assert.deepEqual(report.failed.filter(s=>!(/\/assets\/vendor\/runtime\/[a-f0-9]+\/furniture_shop_loop\.ogg net::ERR_ABORTED$/.test(s)&&s.startsWith(origin+'/'))),[]);
  console.log('V167_MATCHED '+JSON.stringify({load:report.load.loadStages,locations:report.locations.map(r=>({name:r.name,baselineMs:r.baselineMedianMs,optimizedMs:r.optimizedMedianMs,baselineDraws:r.baseline.state.drawCalls,optimizedDraws:r.optimized.state.drawCalls}))}));
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}
