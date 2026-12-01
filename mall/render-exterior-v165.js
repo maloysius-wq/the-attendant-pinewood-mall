@@ -60,8 +60,8 @@ export function mountExteriorV165(building,stage,source){
    wet.onBeforeCompile=s=>{
     s.vertexShader='varying vec3 vLot165;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLot165=(modelMatrix*vec4(transformed,1.0)).xyz;');
     s.fragmentShader='varying vec3 vLot165;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-     float patch=sin(vLot165.x*.81+sin(vLot165.z*.43)*2.1)*sin(vLot165.z*.61);
-     roughnessFactor=mix(roughnessFactor,max(.09,roughnessFactor*.38),smoothstep(.35,.83,patch));`);
+     float wetPatch165=sin(vLot165.x*.81+sin(vLot165.z*.43)*2.1)*sin(vLot165.z*.61);
+     roughnessFactor=mix(roughnessFactor,max(.09,roughnessFactor*.38),smoothstep(.35,.83,wetPatch165));`);
    };wet.customProgramCacheKey=()=>'v165_wet_asphalt';
   }
   for(const [x,intensity] of [[-32,12],[28,10]]){
