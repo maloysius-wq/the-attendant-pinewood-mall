@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {architectureExteriorV164,validateExteriorV164} from './architecture-exterior-v164.mjs';
 import {getCinematicFrontWallV90} from '../builder/room-wall-layout-v90.mjs';
+import {mountExteriorV165} from './render-exterior-v165.js';
 export function mountArchitectureExteriorV164(building,stage,{editorObjects=null}={}){
  const G=building.shells.find(s=>s.level==='G'),p=architectureExteriorV164(G),errors=validateExteriorV164(p,G);
  if(errors.length)throw Error(errors.join('; '));
@@ -58,17 +59,39 @@ export function mountArchitectureExteriorV164(building,stage,{editorObjects=null
  // Metre-based render-only masonry relief: applies to original solid mesh
  // material without placing extra coplanar geometry over the door/keypad.
  const facadeMat=entry.leftInfill.material.clone();materials.push(facadeMat);
+ facadeMat.normalScale.multiplyScalar(.4);
  facadeMat.onBeforeCompile=s=>{
-  s.vertexShader='varying vec3 vExtWorld;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvExtWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
-  s.fragmentShader='varying vec3 vExtWorld;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  s.vertexShader='varying vec3 vExtWorld;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vExtWorld=(modelMatrix*vec4(transformed,1.0)).xyz;
+   vec3 extNormal165=abs(normal);
+   vec2 extUV165=(extNormal165.y>.5?vExtWorld.xz:(extNormal165.x>.5?vExtWorld.zy:vExtWorld.xy))/2.4;
+   #ifdef USE_MAP
+   vMapUv=extUV165;
+   #endif
+   #ifdef USE_NORMALMAP
+   vNormalMapUv=extUV165;
+   #endif
+   #ifdef USE_ROUGHNESSMAP
+   vRoughnessMapUv=extUV165;
+   #endif
+  `);
+  s.fragmentShader='varying vec3 vExtWorld;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec3 extBase165=diffuseColor.rgb;
+   #include <map_fragment>
+   diffuseColor.rgb=mix(extBase165,diffuseColor.rgb,.48);
    if(vExtWorld.z>-22.25){float y=vExtWorld.y;float x=vExtWorld.x;vec3 t=vec3(1.13,1.07,.91);
     if(y<.45)t*=.64;else if(y<1.05)t*=.84;
     else if(y>7.55)t*=.85;
     if(abs(x-12.0)>4.8&&abs(x+10.5)>5.6){if(abs(fract(x/3.6)-.5)>.489)t*=.68;if(abs(fract(y/1.8)-.5)>.489)t*=.77;}
     diffuseColor.rgb*=t;}
   `);
- };facadeMat.customProgramCacheKey=()=> 'v164_cinematic_front_masonry';
+ };facadeMat.customProgramCacheKey=()=> 'v165_cinematic_front_world_masonry';
  for(const o of stage.world.children.filter(o=>o.isMesh&&o.material===entry.leftInfill.material&&Math.abs(o.position.z+22.5)<.001&&Math.abs(o.geometry?.parameters?.depth-.9)<.001))swaps.push({o,old:o.material,mat:facadeMat});
+ // Refinish only the three measured upper masonry masses; preserve signage,
+ // glazing, coping and the original material when comparison is disabled.
+ for(const name of ['west raised wing','east raised wing','central raised entry tower']){
+  const o=facade.getObjectByName(name);if(!o?.isMesh)throw Error('Missing upper exterior masonry '+name);
+  swaps.push({o,old:o.material,mat:facadeMat});
+ }
  }
  // Actual exterior faces only. Keep source employee door/gate apertures.
  const extMats=new Map();
@@ -114,7 +137,9 @@ export function mountArchitectureExteriorV164(building,stage,{editorObjects=null
  };cm.customProgramCacheKey=()=> 'v164_vestibule_source_ceiling';
  swaps.push({o:ceiling,old:ceiling.material,mat:cm});
  building.group.add(root);if(stage)stage.world.add(front);
- function setEnabled(v){root.visible=front.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;for(const s of sized){s.o.position.x=v?s.nextX:s.x;s.o.scale.x=v?s.nextScale:s.scale;}}
+ let upgrade=null;
+ function setEnabled(v){upgrade?.setEnabled(v);root.visible=front.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;for(const s of sized){s.o.position.x=v?s.nextX:s.x;s.o.scale.x=v?s.nextScale:s.scale;}}
  setEnabled(true);
- return {root,front,manifest:{frontParts:stage?p.front.length:0,envelopeParts:p.envelope.length,weatherHeaders:p.headers.length,perimeterAprons:stage?p.aprons.length:0,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:stage?5:0,sourceMeshesResized:sized.length,doorWidth:p.opening.width,doorHeight:p.opening.height,doorZ:-22.5,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+ try{upgrade=mountExteriorV165(building,stage,p);upgrade.retireLegacyPiers(front);}catch(e){upgrade?.dispose();setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());throw e;}
+ return {root,front,manifest:{upgrade:upgrade.manifest,frontParts:stage?p.front.length:0,envelopeParts:p.envelope.length,weatherHeaders:p.headers.length,perimeterAprons:stage?p.aprons.length:0,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:stage?5:0,sourceMeshesResized:sized.length,doorWidth:p.opening.width,doorHeight:p.opening.height,doorZ:-22.5,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);upgrade.dispose();root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }

@@ -621,7 +621,7 @@ window.__PINEWOOD_OPENING_V34__={
    return {pot:!!pot,bush:!!bush,vertexColors,potColor,leafColor,
     bushTilt:[bush?.rotation?.x||0,bush?.rotation?.z||0]};
   });
-  return {skyIsTexture:!!active.stage.scene.background?.isTexture,
+  return {skyIsTexture:!!(active.stage.scene.background?.isTexture||active.stage.scene.getObjectByName('V165 direct storm panorama')?.material?.map?.isTexture),
    skyFile:active.stage.v37?.sky?.file||null,plants};
  },
  get sidewalkFinish(){

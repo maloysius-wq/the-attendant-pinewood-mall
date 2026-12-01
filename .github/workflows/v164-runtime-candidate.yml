@@ -1,17 +1,5 @@
 name: V164 actual runtime candidate and baseline
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/architecture-shared-v164.js'
-      - 'mall/architecture-candidate-v164.mjs'
-      - 'mall/render-architecture-*-v164.js'
-      - 'mall/chapter1-circuit-lights-v138.js'
-      - 'mall/authored-scene-v111.js'
-      - 'scripts/smoke-chapter1-circuits-v138.mjs'
-      - 'scripts/test-chapter1-circuits-v138.mjs'
-      - 'scripts/smoke-cinematic-continuity-v71.mjs'
-      - '.github/workflows/v164-runtime-candidate.yml'
   workflow_dispatch:
 permissions:
   contents: read

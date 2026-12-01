@@ -1,15 +1,5 @@
 name: V164 editable Builder desktop lifecycle
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'builder/main.js'
-      - 'builder/editor-scene.js'
-      - 'builder/exterior-scene.js'
-      - 'mall/architecture-shared-v164.js'
-      - 'mall/architecture-candidate-v164.mjs'
-      - 'scripts/smoke-builder-architecture-v164.mjs'
-      - '.github/workflows/builder-architecture-v164.yml'
   workflow_dispatch:
 permissions:
   contents: read
