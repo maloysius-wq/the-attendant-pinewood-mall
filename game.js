@@ -414,6 +414,15 @@ try{
         game.controls.yaw.position.x=x;game.controls.yaw.position.z=z;
        }
       }:{}),
+      ...(['127.0.0.1','localhost'].includes(location.hostname)?{
+       getElevatorPiecesForTest(){
+        const cab=game.exitObject?.userData?.cab;
+        return (cab?.children||[]).filter(o=>o.userData?.elevatorPieceV170==='elevatorFloor').map(o=>({
+         center:o.position.toArray(),scale:o.scale.toArray(),planar:o.userData.planarSourceV170,
+         meshes:(()=>{let n=0;o.traverse(v=>{if(v.isMesh)n++;});return n;})()
+        }));
+       }
+      }:{}),
       getState:()=>{
       const p=game.controls?.yaw?.position;
       return {chapter:game.levelIndex+1,x:p?.x,y:p?.y,z:p?.z,

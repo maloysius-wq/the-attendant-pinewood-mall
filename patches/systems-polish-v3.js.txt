@@ -39,11 +39,23 @@ function applySystemsPolishV3(source){
     if(!model){console.warn('CC0 elevator piece '+key+' failed to load. No procedural visual fallback will be used.');return null;}
     model.position.set(0,0,0);model.rotation.copy(rotation);model.scale.set(1,1,1);model.updateWorldMatrix(true,true);
     let box=new THREE.Box3().setFromObject(model),dims=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
-    if(dims.x<1e-4||dims.y<1e-4||dims.z<1e-4){console.warn('CC0 elevator piece '+key+' has invalid bounds.');return null;}
+    // The licensed floor can be a horizontal surface, not a solid slab.
+    // Fit its real X/Z extents without dividing by zero in Y. Both the
+    // floor and overhead use this same source surface, not fallback art.
+    const planarFloor=key==='elevatorFloor'&&dims.y<1e-4&&dims.x>=1e-4&&dims.z>=1e-4;
+    if(box.isEmpty()||![dims.x,dims.y,dims.z,c.x,c.y,c.z,size.x,size.y,size.z].every(Number.isFinite)||Math.min(size.x,size.y,size.z)<=0||dims.x<1e-4||dims.z<1e-4||(!planarFloor&&dims.y<1e-4)){console.warn('CC0 elevator piece '+key+' has invalid bounds.');return null;}
     model.position.sub(c);model.updateWorldMatrix(true,true);
     box=new THREE.Box3().setFromObject(model);dims=box.getSize(new THREE.Vector3());
-    const wrapper=new THREE.Group();wrapper.position.copy(center);wrapper.scale.set(size.x/dims.x,size.y/dims.y,size.z/dims.z);wrapper.add(model);parent.add(wrapper);
-    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return wrapper;
+    const wrapper=new THREE.Group();wrapper.position.copy(center);wrapper.scale.set(size.x/dims.x,planarFloor?1:size.y/dims.y,size.z/dims.z);
+    wrapper.userData.elevatorPieceV170=key;wrapper.userData.planarSourceV170=planarFloor;
+    const localMaterials=new Map();
+    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+      if(planarFloor&&o.material){
+        const bothSides=m=>{if(!localMaterials.has(m)){const clone=m.clone();clone.side=THREE.DoubleSide;localMaterials.set(m,clone);}return localMaterials.get(m);};
+        o.material=Array.isArray(o.material)?o.material.map(bothSides):bothSides(o.material);
+      }
+    }});
+    wrapper.add(model);parent.add(wrapper);return wrapper;
   }catch(err){console.warn('CC0 elevator piece '+key+' failed to load. No procedural visual fallback will be used.',err);return null;}
 }
 function makeExitElevator(pos,face='west'){

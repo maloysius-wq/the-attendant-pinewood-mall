@@ -5,12 +5,12 @@ const target=process.env.PINEWOOD_GAMEPLAY_TARGET||'vestibule';
 assert.ok(['vestibule','central','powered'].includes(target));
 const origin='http://127.0.0.1:4173',dir='artifacts/v170-shift-'+target;await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--enable-webgl','--ignore-gpu-blocklist','--use-gl=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
-const report={renderer:'SwiftShader software; not hardware FPS',target,viewport:{width:1024,height:640},errors:[],remote:[],failed:[],locations:[]};
+const report={renderer:'SwiftShader software; not hardware FPS',target,viewport:{width:1024,height:640},errors:[],elevatorWarnings:[],remote:[],failed:[],locations:[]};
 async function checkpoint(stage,data){report.lastStage=stage;console.log('V170_CHECKPOINT '+target+' '+stage+' '+JSON.stringify(data));await writeFile(dir+'/report.json',JSON.stringify(report,null,2));}
 const median=xs=>{const s=[...xs].sort((a,b)=>a-b);return (s[Math.floor((s.length-1)/2)]+s[Math.floor(s.length/2)])/2;};
 try{
  const page=await browser.newPage({viewport:report.viewport,deviceScaleFactor:1});
- page.on('pageerror',e=>report.errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());if(m.text().startsWith('V170_FRAME '))console.log(m.text());});
+ page.on('pageerror',e=>report.errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text());if(m.text().includes('CC0 elevator piece elevatorFloor'))report.elevatorWarnings.push(m.text());if(m.text().startsWith('V170_FRAME '))console.log(m.text());});
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.remote.push(r.url());});
  page.on('requestfailed',r=>report.failed.push(r.url()+' '+r.failure()?.errorText));
  const started=performance.now();
@@ -25,6 +25,11 @@ try{
  assert.ok(Math.abs(spawn.x-12.5)<.01&&Math.abs(spawn.z+32.75)<.01,'natural shift spawn changed');
  await page.locator('#chapterStartBtn').click({timeout:90000});
  await checkpoint('begin-shift',{spawn});
+ await page.waitForFunction(()=>window.__PINEWOOD_V112_QA__.getElevatorPiecesForTest().length===2,null,{timeout:90000,polling:500});
+ report.elevatorPieces=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.getElevatorPiecesForTest());
+ assert.ok(report.elevatorPieces.every(p=>p.meshes>0&&p.scale.every(v=>Number.isFinite(v)&&v>0)));
+ assert.ok(Math.abs(report.elevatorPieces[0].center[1]-report.elevatorPieces[1].center[1])>2);
+ await checkpoint('elevator-source-floor-and-ceiling',report.elevatorPieces);
  async function sample(){
   const enabled=true;
   await checkpoint('sampling-start',{enabled});
@@ -65,6 +70,6 @@ try{
  }
  await page.screenshot({path:dir+'/'+target+'.png',timeout:90000,animations:'disabled'});
  await checkpoint('optimized-capture',{ok:true});
- assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);assert.deepEqual(report.failed.filter(s=>!(/\/assets\/vendor\/runtime\/[a-f0-9]+\/furniture_shop_loop\.ogg net::ERR_ABORTED$/.test(s)&&s.startsWith(origin+'/'))),[]);
+ assert.deepEqual(report.errors,[]);assert.deepEqual(report.elevatorWarnings,[]);assert.deepEqual(report.remote,[]);assert.deepEqual(report.failed.filter(s=>!(/\/assets\/vendor\/runtime\/[a-f0-9]+\/furniture_shop_loop\.ogg net::ERR_ABORTED$/.test(s)&&s.startsWith(origin+'/'))),[]);
  await checkpoint('passed',{target,optimizedMedianMs:median(optimized.samples),draws:optimized.state.drawCalls});
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}

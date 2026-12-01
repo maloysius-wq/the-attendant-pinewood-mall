@@ -3,6 +3,8 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'patches/systems-polish-v3.js.txt'
+      - 'scripts/test-elevator-surface-v170.mjs'
       - 'mall/gameplay-budget-v167.js'
       - 'mall/vestibule-visibility-v170.js'
       - 'scripts/test-vestibule-visibility-v170.mjs'
@@ -34,7 +36,7 @@ jobs:
       - run: |
           node --check game.js
           node --check opening/intro-v65.js
-          node --test scripts/test-vestibule-visibility-v170.mjs scripts/test-gameplay-budget-v167.mjs
+          node --test scripts/test-vestibule-visibility-v170.mjs scripts/test-gameplay-budget-v167.mjs scripts/test-elevator-surface-v170.mjs
           node scripts/audit-local-assets-v15.mjs
       - run: |
           npm install --no-save playwright@1.55.0
