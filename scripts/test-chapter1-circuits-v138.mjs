@@ -97,11 +97,14 @@ test('reloading Chapter 1 rebinds new REAL source lamps and clears prior-run bre
 
 import {localArchitectureCandidateV164} from '../mall/architecture-candidate-v164.mjs';
 import {circuitFactorsV164} from '../mall/architecture-lighting-v164.mjs';
-test('candidate opt-in is local only and excludes private previews',()=>{
- assert.equal(localArchitectureCandidateV164({hostname:'localhost',search:'?architectureV164=1'}),true);
- assert.equal(localArchitectureCandidateV164({hostname:'127.0.0.1',search:'?architectureV164=1&builderPreview=1'}),false);
- assert.equal(localArchitectureCandidateV164({hostname:'maloysius-wq.github.io',search:'?architectureV164=1'}),false);
- assert.equal(localArchitectureCandidateV164({hostname:'localhost',search:''}),false);
+test('V164 public default and local legacy comparison exclude private previews',()=>{
+ for(const hostname of ['localhost','127.0.0.1','maloysius-wq.github.io']){
+  assert.equal(localArchitectureCandidateV164({hostname,search:''}),true);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=1'}),true);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=1&builderPreview=1'}),false);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?builderPreview=0'}),false);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=0'}),hostname==='maloysius-wq.github.io');
+ }
 });
 test('actual V138 breaker state drives mounted V164 points/lenses in arbitrary order and on reload',()=>{
  const game=createGame();let state;
