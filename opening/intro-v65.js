@@ -1,4 +1,6 @@
+import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
+import {mountFilmVisibilityV166,filmEntryVisibleV166} from './film-visibility-v166.js';
 import {makeOpeningScene} from './scene.js?v=83-door5-keypad85';
 import {installAbandonedFacadeV65} from './facade-v65.js?v=65';
 import {enlargeImportedLandscapeV64} from './landscape-scale-v64.js?v=64';
@@ -45,9 +47,10 @@ class Intro{
   this.scrubOverride=null;this.audioFailed=false;this.postroll=0;this.startupWait=0;
   this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   this.canvasSlot=this.root.querySelector('.pwm-render');this.last=performance.now();
+   this.recovery=performanceModeV166();this.lastVisualAt=-Infinity;this.bootStarted=performance.now();this.maxVisualGapMs=0;this.visualFrames=0;
   this.ambience=new OpeningAmbience();
   this.eyeRig=new HumanCameraRig();this.lastCameraPose=null;
-  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
+  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setPixelRatio(renderPixelRatioV166(w,h,devicePixelRatio||1,this.recovery));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
   this.keydown=e=>{
    if(this.preloading){
     if(e.key==='Tab'){e.preventDefault();this.preloadSkip.focus();return;}
@@ -102,7 +105,7 @@ class Intro{
     // The same measured thick five-piece entrance facade that the Builder
     // uses for wall finishes and 26 mounted grime/web accents.
     frontWallReady:this.stage.assetReady.then(()=>getCinematicFrontWallV90(this.stage))
-   });
+   }).then(building=>{if(this.finished){building.dispose();return null;}return building;});
    this.camera=new THREE.PerspectiveCamera(66,1,.08,230);
    this.stage.scene.add(this.camera);
    // The car and the handheld are rendered with separate depth buffers.
@@ -115,9 +118,9 @@ class Intro{
    this.phoneScene.add(handsetKey);
    this.handheld=new HandheldCheckInPhone(this.phoneCamera);
    this.keypadReach=new KeypadReachHandV72(this.phoneCamera,this.handheld,this.stage.scene);
-   this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+   this.renderer=new THREE.WebGLRenderer({antialias:!this.recovery,alpha:false,powerPreference:'high-performance'});
    this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
-   this.renderer.toneMappingExposure=1.20;this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+   this.renderer.toneMappingExposure=1.20;
    this.canvasSlot.append(this.renderer.domElement);this.resize();
   }catch(e){this.root.classList.add('pwm-no-webgl');this.initError=e;
    console.warn('Opening in accessible fallback:',e);}
@@ -174,7 +177,11 @@ class Intro{
    const originalPos=this.camera.position.clone(),originalQuat=this.camera.quaternion.clone();
    this.camera.position.set(11.8,1.73,-25.2);
    this.camera.lookAt(5,2.4,-34);
+   // Compile only the real vestibule, not the other floors and stores.
+   this.filmVisibility=mountFilmVisibilityV166(interior);
+   this.filmVisibility.setEntryVisible(true);
    this.renderer.render(this.interiorScene,this.camera);
+   this.filmVisibility.setEntryVisible(false);
    // Compile the licensed keypad hand under the same opaque cover as the
    // real mall, so the physical contact animation cannot flash on first use.
    this.camera.position.set(13.25,1.63,-20.73);
@@ -208,7 +215,7 @@ class Intro{
   }
  }
  revealReady(){
-  this.preloading=false;this.root.dataset.preloadState='ready';
+  this.preloading=false;this.bootMs=performance.now()-this.bootStarted;this.root.dataset.preloadState='ready';
   this.root.removeAttribute('aria-busy');this.transport.inert=false;
   this.root.querySelector('[data-intro-pause]').focus({preventScroll:true});
   this.preload.hidden=true;
@@ -230,7 +237,7 @@ class Intro{
   this.preloadSkip.focus({preventScroll:true});
  }
  disposeScenes(){
-  if(this.interiorBuilding?.architectureV164){this.interiorBuilding.dispose();this.interiorBuilding=null;}
+  if(this.interiorBuilding){this.interiorBuilding.dispose();this.interiorBuilding=null;}
   for(const scene of [this.stage?.scene,this.phoneScene])scene?.traverse(o=>{
    o.geometry?.dispose?.();
    for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){
@@ -307,21 +314,21 @@ class Intro{
  }
  frame(now){
   if(this.finished)return;
-  const delta=clamp((now-this.last)/1000,0,.12);this.last=now;
+  const clockDelta=Math.max(0,(now-this.last)/1000),delta=clamp(clockDelta,0,.12);this.last=now;
   if(!this.paused){
    if(this.scrubOverride!==null){
     this.elapsed=this.scrubOverride;
    }else if(this.audio&&!this.audioFailed){
     if(this.audio.ended){
-     this.postroll+=delta;
+     this.postroll+=clockDelta;
      this.elapsed=this.voiceSeconds+this.postroll;
     }else if(!this.audio.paused||this.audio.currentTime>.001){
      // Never pretend the voice has advanced while the browser is still
      // decoding or waiting for the first packet.
      if(this.audio.currentTime<.01){
-      this.startupWait+=delta;
+      this.startupWait+=clockDelta;
       if(this.startupWait>8){
-       this.audio.pause();this.audioFailed=true;this.elapsed+=delta;
+       this.audio.pause();this.audioFailed=true;this.elapsed+=clockDelta;
       }else this.elapsed=0;
      }else{
       this.startupWait=0;
@@ -329,10 +336,10 @@ class Intro{
      }
     }else{
      // If the browser blocks autoplay, keep the text-only cinematic moving.
-     this.startupWait+=delta;
-     if(this.startupWait>2){this.audioFailed=true;this.elapsed+=delta;}
+     this.startupWait+=clockDelta;
+     if(this.startupWait>2){this.audioFailed=true;this.elapsed+=clockDelta;}
     }
-   }else this.elapsed+=delta;
+   }else this.elapsed+=clockDelta;
    this.renderCaption();
    // The authored fixture animates on the actual cinematic frame clock, so
    // Pause freezes electrical flickers with the camera/audio timeline.
@@ -363,14 +370,20 @@ class Intro{
     this.keypadReach?.update(accessProgress,this.line.id==='lights',this.camera);
     if(!this.reduced){const a=this.stage.rain.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=delta*11.6;if(a[i]<.1)a[i]+=12.9;}this.stage.rain.geometry.attributes.position.needsUpdate=true;}
     const throughDoor=this.camera.position.z< -22.55;
+    this.filmVisibility?.setEntryVisible(filmEntryVisibleV166({cue:this.line.id,z:this.camera.position.z,doorOpen:pose.doorOpen}));
     this.root.dataset.renderWorld=throughDoor?'unified-mall':'exterior';
-    // The same interior geometry remains visible across the threshold.
-    this.renderer.render(this.stage.scene,this.camera);
-    if(this.handheld?.raised){
-     this.renderer.autoClear=false;
-     this.renderer.clearDepth();
-     this.renderer.render(this.phoneScene,this.phoneCamera);
-     this.renderer.autoClear=true;
+    // Keep the media clock and controls responsive; film needs at most 30 rendered frames/s.
+    if(now-this.lastVisualAt>=1000/30-1){
+     if(Number.isFinite(this.lastVisualAt))this.maxVisualGapMs=Math.max(this.maxVisualGapMs,now-this.lastVisualAt);
+     this.lastVisualAt=now;this.visualFrames++;
+     this.renderer.render(this.stage.scene,this.camera);
+     this.stageDrawCalls=this.renderer.info.render.calls;this.stageTriangles=this.renderer.info.render.triangles;
+     if(this.handheld?.raised){
+      this.renderer.autoClear=false;
+      this.renderer.clearDepth();
+      this.renderer.render(this.phoneScene,this.phoneCamera);
+      this.renderer.autoClear=true;
+     }
     }
    }
    const filled=(this.index+clamp(this.elapsed/Math.max(this.wait,.1),0,1))/this.lines.length;
@@ -380,7 +393,7 @@ class Intro{
   this.raf=requestAnimationFrame(this.frame);
  }
  togglePause(){
-  this.paused=!this.paused;if(this.audio){if(this.paused)this.audio.pause();else this.audio.play().catch(()=>{});}
+  this.paused=!this.paused;this.last=performance.now();if(this.audio){if(this.paused)this.audio.pause();else this.audio.play().catch(()=>{});}
   if(this.paused)this.ambience.pause();else this.ambience.resume();
   this.root.querySelector('[data-intro-pause]').textContent=this.paused?'Resume':'Pause';
   this.root.querySelector('[data-intro-pause]').setAttribute('aria-pressed',String(this.paused));
@@ -413,13 +426,12 @@ class Intro{
    this.sfx?.destroy();this.ambience.destroy();
    this.handheld?.dispose();
    if(this.stage?.canonicalMall)this.stage.scene.remove(this.stage.canonicalMall);
-   this.interiorBuilding?.dispose();
    this.disposeScenes();
-   this.renderer?.dispose();
   } catch(error) {
    // A resource cleanup failure must not leave the cinematic focus-trapped.
    console.warn('[The Call] Resource cleanup after closing:',error);
   } finally {
+   try{this.renderer?.dispose();this.renderer?.forceContextLoss();}catch(error){console.warn('[The Call] GPU release:',error);}
    this.renderer?.domElement.remove();
   }
   document.dispatchEvent(new CustomEvent('pinewood-intro-finished',{detail:{skipped,preview:this.preview}}));
@@ -483,6 +495,7 @@ window.__PINEWOOD_OPENING_V34__={
  get startupStatus(){return active?{state:active.root.dataset.preloadState,
   firstFrameRendered:!!active.firstFrameRendered,preloading:active.preloading,
   voicedLineStarted:active.index>=0}:null;},
+ get performanceV166(){return active?{recovery:active.recovery,bootMs:active.bootMs??null,visualFrames:active.visualFrames,maxVisualGapMs:active.maxVisualGapMs,pixelRatio:active.renderer?.getPixelRatio()??null,drawCalls:active.stageDrawCalls??active.renderer?.info.render.calls??null,triangles:active.stageTriangles??active.renderer?.info.render.triangles??null,visibility:active.filmVisibility?.getState()??null,programs:active.renderer?.info.programs?.length??null}:null;},
  get serviceEntryGeometry(){
   const entry=active?.stage?.serviceEntry;
   if(!entry)return null;

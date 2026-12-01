@@ -300,6 +300,8 @@ test('V164 defaults to published gameplay and editable Builder, preserving local
   assert.equal(localArchitectureCandidateV164(loc(host,'/')),true);
   assert.equal(localArchitectureCandidateV164(loc(host,'/review/the-call-v34/')),true);
   assert.equal(localBuilderArchitectureV164(loc(host,'/builder/')),true);
+  assert.equal(localArchitectureCandidateV164(loc(host,'/','?performance=1')),false);
+  assert.equal(localBuilderArchitectureV164(loc(host,'/builder/','?performance=1')),true);
   assert.equal(localBuilderArchitectureV164(loc(host,'/the-attendant-pinewood-mall/builder/index.html')),true);
   for(const p of ['/','/review/architecture-v164/','/builder-extra/'])assert.equal(localBuilderArchitectureV164(loc(host,p)),false);
   for(const q of ['?builderPreview=1','?builderPreview=0','?architectureV164=1&builderPreview=1']){

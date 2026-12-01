@@ -1,0 +1,48 @@
+name: V166 focused performance recovery
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/performance-profile-v166.mjs'
+      - 'mall/architecture-candidate-v164.mjs'
+      - 'opening/intro-v65.js'
+      - 'scripts/test-performance-v166.mjs'
+      - 'scripts/smoke-performance-v166.mjs'
+      - '.github/workflows/performance-v166.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: performance-v166-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  recovery:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check opening/intro-v65.js
+          node --check game.js
+          node --test scripts/test-performance-v166.mjs scripts/test-chapter1-circuits-v138.mjs scripts/test-architecture-v164.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v166.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-performance-v166.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v166-performance-recovery
+          path: artifacts/v166-performance/
+          retention-days: 14

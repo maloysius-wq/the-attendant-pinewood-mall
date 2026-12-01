@@ -1,3 +1,4 @@
+import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
 import {renderAuthoredPinewoodV111} from './mall/authored-scene-v111.js';
 import {applyAuthoredCollidersV111} from './mall/authored-colliders-v111.mjs';
 import {buildGameplayLayoutV70,eyeHeightOnMezzStairV70} from './mall/gameplay-layout-v70.mjs';
@@ -358,6 +359,7 @@ try{
    eyeHeightOnMezzStairV70,
    relocateStoryV70:args=>{
     const result=relocateStoryV70(args);
+    applyGameRenderBudgetV166(args.game.renderer,{recovery:performanceModeV166()});
     installNorthstarTraversalV162(args.game,descendToExitV70);
     installVestibuleDoorGameplayV112(args.game);
     // This wraps only Chapter 1 objective/exit gameplay; chapter 2-6 remain unchanged.
