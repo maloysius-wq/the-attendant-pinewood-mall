@@ -10,7 +10,7 @@ try{
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.remote.push(r.url())});
  page.on('requestfailed',r=>report.failed.push(r.url()+' '+r.failure()?.errorText));
  const started=performance.now();
- await page.goto(origin+'/?performance=1&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/?performance=1&architectureV164=0&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded'});
  await page.locator('#newBtn').click({timeout:120000});
  await page.waitForFunction(()=>window.__PINEWOOD_OPENING_V34__?.startupStatus?.state==='ready',null,{timeout:540000,polling:500});
  report.filmBootMs=performance.now()-started;

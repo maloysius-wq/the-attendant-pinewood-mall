@@ -1,12 +1,6 @@
 name: V168 matched cold loading
 on:
-  pull_request:
-    branches: [main, feature/v167-gameplay-performance]
-    paths:
-      - 'mall/assemble-gameplay-mall-v168.js'
-      - 'scripts/test-assemble-gameplay-mall-v168.mjs'
-      - 'scripts/smoke-loading-performance-v168.mjs'
-      - '.github/workflows/performance-v168.yml'
+  # Historical legacy-only diagnostic; full architecture is gated by V169.
   workflow_dispatch:
 permissions:
   contents: read

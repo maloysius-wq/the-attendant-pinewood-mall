@@ -6,7 +6,7 @@ test('recovery mode is public, reversible, does not change Builder or private pr
  for(const hostname of ['localhost','maloysius-wq.github.io']){
   const loc=(pathname,search)=>({hostname,pathname,search,protocol:'https:'});
   assert.equal(performanceModeV166(loc('/','?performance=1')),true);
-  assert.equal(localArchitectureCandidateV164(loc('/','?performance=1')),false);
+  assert.equal(localArchitectureCandidateV164(loc('/','?performance=1')),true);
   assert.equal(localArchitectureCandidateV164(loc('/','')),true);
   assert.equal(localBuilderArchitectureV164(loc('/builder/','?performance=1')),true);
   assert.equal(localArchitectureCandidateV164(loc('/','?performance=1&builderPreview=1')),false);

@@ -349,12 +349,20 @@ try{
     const started=performance.now();
     const recovery=performanceModeV166();
     const localQA=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA');
-    const compareAttached=localQA&&new URLSearchParams(location.search).has('assemblyAttached');
-    const building=await assembleGameplayMallV168(args,{enabled:recovery&&!compareAttached,build:renderAuthoredPinewoodV111,prepare:building=>{
+    const query=new URLSearchParams(location.search);
+    const compareAttached=localQA&&query.has('assemblyAttached');
+    const detached=!query.has('builderPreview')&&!compareAttached;
+    const building=await assembleGameplayMallV168(args,{enabled:detached,build:renderAuthoredPinewoodV111,prepare:building=>{
+     const architecture=building.architectureV164;
+     if(detached&&architecture)architecture.rebindRenderLightBudget();
      if(recovery&&building.authored.source==='published'){
-      const budget=mountGameplayBudgetV167(building,args.scene);
+      // Full architecture remains mounted; only rendering cost is reduced.
+      // Keep a larger light/visibility envelope for the detailed property.
+      architecture?.setRenderLightBudgetEnabled(false);
+      const budget=mountGameplayBudgetV167(building,args.scene,architecture?{slots:16,fixtureDistance:60}:{});
       const dispose=building.dispose.bind(building);
       building.gameplayBudgetV167=budget;
+      building.setGameplayBudgetV169=v=>{budget.setEnabled(v);architecture?.setRenderLightBudgetEnabled(!v);};
       building.dispose=()=>{budget.dispose();dispose();};
      }
     }});
@@ -362,7 +370,7 @@ try{
     if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA')){
      let meshes=0,lights=0,instances=0;building.group.traverse(o=>{if(o.isMesh){meshes++;if(o.isInstancedMesh)instances+=o.count;}if(o.isPointLight)lights++;});
      window.__PINEWOOD_V164_RUNTIME_QA__={version:building.architectureV164?.version??163,loadMs:performance.now()-started,mountMs:building.architectureV164?.mountMs??0,meshes,lights,instances,manifest:building.architectureV164?.manifest??null,loadStages:building.loadStagesV167??null,get gameplayBudget(){return building.gameplayBudgetV167?.getState()??null;},get renderLightBudget(){return building.architectureV164?.getRenderLightBudget()??null;}};
-     if(building.gameplayBudgetV167)window.__PINEWOOD_PERFORMANCE_V167_QA__={setEnabledForTest:v=>building.gameplayBudgetV167.setEnabled(v),getState:()=>building.gameplayBudgetV167.getState()};
+     if(building.gameplayBudgetV167)window.__PINEWOOD_PERFORMANCE_V167_QA__={setEnabledForTest:v=>building.setGameplayBudgetV169(v),getState:()=>building.gameplayBudgetV167.getState()};
     }
     return building;
    },

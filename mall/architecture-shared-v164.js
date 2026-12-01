@@ -36,7 +36,7 @@ export function mountSharedArchitectureV164(building,{stage=null,editorObjects=n
  const overhead=[];
  building.group.traverse(o=>{if(o.userData.architectureOverheadV164)overhead.push({o,original:o.visible});});
  const originalSetRoofVisible=building.setRoofVisible;
- let enabled=true,disposed=false,roofVisible=building.roofs.visible&&building.ceilings.visible;
+ let enabled=true,disposed=false,renderBudgetEnabled=true,roofVisible=building.roofs.visible&&building.ceilings.visible;
  function syncOverhead(){for(const s of overhead)s.o.visible=roofVisible&&s.original;}
  function setRoofVisible(v){
   if(disposed)throw Error('V164 assembly disposed');
@@ -47,7 +47,7 @@ export function mountSharedArchitectureV164(building,{stage=null,editorObjects=n
   setEnabled(value){
    if(disposed)throw Error('V164 assembly disposed');
    if(enabled===!!value)return;
-   enabled=!!value;lightBudget.setEnabled(enabled);
+   enabled=!!value;lightBudget.setEnabled(enabled&&renderBudgetEnabled);
    // Forward compose, reverse unwind: shader/material swaps are layered.
    for(const l of enabled?layers:[...layers].reverse())l.setEnabled(enabled);
    syncOverhead();
@@ -69,6 +69,9 @@ export function mountSharedArchitectureV164(building,{stage=null,editorObjects=n
   setRuntimeCircuits(active,chapter1){parts.lighting.setRuntimeCircuits(active,chapter1);},
   getRuntimeCircuits(){return parts.lighting.getRuntimeCircuits();},
   getRenderLightBudget(){return lightBudget.getState();},
+  // The detached assembly changes the parent Scene, not any architecture.
+  rebindRenderLightBudget(){if(disposed)throw Error('Disposed architecture');lightBudget.dispose();lightBudget=mountArchitectureLightBudgetV164(building,{stage});lightBudget.setEnabled(enabled&&renderBudgetEnabled);},
+  setRenderLightBudgetEnabled(v){renderBudgetEnabled=!!v;lightBudget.setEnabled(enabled&&renderBudgetEnabled);},
   dispose(){if(disposed)return;disposed=true;if(building.setRoofVisible===setRoofVisible)building.setRoofVisible=originalSetRoofVisible;lightBudget.dispose();for(const l of [...layers].reverse())l.dispose();delete building.architectureV164;}
  };
  building.architectureV164=api;

@@ -178,6 +178,17 @@ class Intro{
    this.camera.position.set(11.8,1.73,-25.2);
    this.camera.lookAt(5,2.4,-34);
    // Compile only the real vestibule, not the other floors and stores.
+   // Retire duplicate canonical frontage before capturing visibility, so
+   // opening the vestibule cannot resurrect a deliberately hidden wall.
+   const canonical=this.interiorBuilding.group;
+   this.interiorBuilding.facade.group.visible=false;
+   let hiddenFrontWalls=0;
+   canonical.traverse(obj=>{
+    if(obj.userData?.boundary?.id?.startsWith('front_original_')){
+     obj.visible=false;hiddenFrontWalls++;
+    }
+   });
+   if(hiddenFrontWalls<2)throw Error('Could not retire duplicate canonical front elevation');
    this.filmVisibility=mountFilmVisibilityV166(interior);
    this.filmVisibility.setEntryVisible(true);
    this.renderer.render(this.interiorScene,this.camera);
@@ -189,17 +200,7 @@ class Intro{
    this.keypadReach.update(.375,true,this.camera);
    this.renderer.render(this.stage.scene,this.camera);
    this.keypadReach.update(0,false,this.camera);
-   // One continuous 3D world: preloaded v69 mall behind the existing v65
-   // frontage. Retire the older front elevation to prevent intersections.
-   const canonical=this.interiorBuilding.group;
-   this.interiorBuilding.facade.group.visible=false;
-   let hiddenFrontWalls=0;
-   canonical.traverse(obj=>{
-    if(obj.userData?.boundary?.id?.startsWith('front_original_')){
-     obj.visible=false;hiddenFrontWalls++;
-    }
-   });
-   if(hiddenFrontWalls<2)throw Error('Could not retire duplicate canonical front elevation');
+   // One continuous 3D world: transfer the measured, already prepared mall.
    this.stage.scene.add(canonical);
    this.stage.canonicalMall=canonical;
    this.stage.hiddenCanonicalFrontWalls=hiddenFrontWalls;
@@ -557,6 +558,7 @@ window.__PINEWOOD_OPENING_V34__={
    retiredInteriorMeshes:active.stage?.retiredInteriorMeshes??null,
    architectureVersion:active.interiorBuilding?.architectureV164?.version??null,
    architectureStageAttached:active.interiorBuilding?.architectureV164?.stageAttached??false,
+   architectureManifest:active.interiorBuilding?.architectureV164?.manifest??null,
    architectureCircuits:active.interiorBuilding?.architectureV164?.getRuntimeCircuits()??null
   }:null;},
  get handheldPhone(){return active?.handheld?.status||null;},

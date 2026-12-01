@@ -1,14 +1,6 @@
 name: V166 focused performance recovery
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/performance-profile-v166.mjs'
-      - 'mall/architecture-candidate-v164.mjs'
-      - 'opening/intro-v65.js'
-      - 'scripts/test-performance-v166.mjs'
-      - 'scripts/smoke-performance-v166.mjs'
-      - '.github/workflows/performance-v166.yml'
+  # Historical legacy-only diagnostic; full architecture is gated by V169.
   workflow_dispatch:
 permissions:
   contents: read

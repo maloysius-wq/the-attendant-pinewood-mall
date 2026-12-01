@@ -17,7 +17,7 @@ async function run(detached){
   page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))run.remote.push(r.url());});
   page.on('requestfailed',r=>run.failed.push(r.url()+' '+r.failure()?.errorText));
   const start=performance.now();
-  await page.goto(origin+'/?performance=1&openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1'+(detached?'':'&assemblyAttached=1'),{waitUntil:'domcontentloaded'});
+  await page.goto(origin+'/?performance=1&architectureV164=0&openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1'+(detached?'':'&assemblyAttached=1'),{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:120000,polling:250});
   run.menuMs=performance.now()-start;
   const clickAt=performance.now();await page.locator('#newBtn').click({timeout:60000});
