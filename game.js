@@ -1,4 +1,6 @@
 import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
+import {mountGameplayBudgetV167} from './mall/gameplay-budget-v167.js';
+import {assembleGameplayMallV168} from './mall/assemble-gameplay-mall-v168.js';
 import {renderAuthoredPinewoodV111} from './mall/authored-scene-v111.js';
 import {applyAuthoredCollidersV111} from './mall/authored-colliders-v111.mjs';
 import {buildGameplayLayoutV70,eyeHeightOnMezzStairV70} from './mall/gameplay-layout-v70.mjs';
@@ -345,11 +347,22 @@ try{
   window.__PINEWOOD_V70_BRIDGE__={
    renderPinewoodV69:async args=>{
     const started=performance.now();
-    const building=await renderAuthoredPinewoodV111(args);
+    const recovery=performanceModeV166();
+    const localQA=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA');
+    const compareAttached=localQA&&new URLSearchParams(location.search).has('assemblyAttached');
+    const building=await assembleGameplayMallV168(args,{enabled:recovery&&!compareAttached,build:renderAuthoredPinewoodV111,prepare:building=>{
+     if(recovery&&building.authored.source==='published'){
+      const budget=mountGameplayBudgetV167(building,args.scene);
+      const dispose=building.dispose.bind(building);
+      building.gameplayBudgetV167=budget;
+      building.dispose=()=>{budget.dispose();dispose();};
+     }
+    }});
     window.__PINEWOOD_V70_BRIDGE__.activeAuthored=building.authored;
     if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA')){
      let meshes=0,lights=0,instances=0;building.group.traverse(o=>{if(o.isMesh){meshes++;if(o.isInstancedMesh)instances+=o.count;}if(o.isPointLight)lights++;});
-     window.__PINEWOOD_V164_RUNTIME_QA__={version:building.architectureV164?.version??163,loadMs:performance.now()-started,mountMs:building.architectureV164?.mountMs??0,meshes,lights,instances,manifest:building.architectureV164?.manifest??null,get renderLightBudget(){return building.architectureV164?.getRenderLightBudget()??null;}};
+     window.__PINEWOOD_V164_RUNTIME_QA__={version:building.architectureV164?.version??163,loadMs:performance.now()-started,mountMs:building.architectureV164?.mountMs??0,meshes,lights,instances,manifest:building.architectureV164?.manifest??null,loadStages:building.loadStagesV167??null,get gameplayBudget(){return building.gameplayBudgetV167?.getState()??null;},get renderLightBudget(){return building.architectureV164?.getRenderLightBudget()??null;}};
+     if(building.gameplayBudgetV167)window.__PINEWOOD_PERFORMANCE_V167_QA__={setEnabledForTest:v=>building.gameplayBudgetV167.setEnabled(v),getState:()=>building.gameplayBudgetV167.getState()};
     }
     return building;
    },

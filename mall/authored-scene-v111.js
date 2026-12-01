@@ -44,6 +44,8 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
  const created=new THREE.Group();created.name='V111 published / private preview Builder placements';
  building.group.add(created);
  const baseline=new Map(),basePoses=new Map(),authored=new Map();
+ const phaseTimesV168={};let phaseStartV168=performance.now();
+ const markPhaseV168=name=>{const now=performance.now();phaseTimesV168[name]=now-phaseStartV168;phaseStartV168=now;};
  let sculpture=null,oldSculptureVisible=false;
  let roomFinishes=null,patina=null,light=null,vestibuleDoor=null,last=0,raf=0,disposed=false;
  try{
@@ -52,12 +54,14 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
    if(!object)throw Error('Authored scene baseline model not found: '+f.id);
    baseline.set(f.id,object);basePoses.set(f.id,pose(object));
   }
+  markPhaseV168('baselineLookupMs');
   // Keep original licensed fixtures visually identical to the Builder.
   // Its v91 physical-material enhancement runs on ALL baseline objects,
   // not just newly dragged catalog props.
   await Promise.all([...baseline].map(([id,object])=>
    materialEnhancer.enhance(object,id)
   ));
+  markPhaseV168('baselineMaterialMs');
   // The Builder has one fitted source-pinned dry fountain. It hides ONLY
   // the old centre art, never the canonical basin, drain or floor opening.
   sculpture=building.group.getObjectByName('cc0_dry_fountain_art',true);
@@ -77,6 +81,7 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
    });
    object.visible=!draft.deleted.includes(id);
   }
+  markPhaseV168('fountainAndTransformsMs');
   for(const inst of draft.added){
    const item=EDITOR_CATALOG_BY_ID.get(inst.catalogId);
    if(!item)throw Error('Unlicensed authored object '+inst.catalogId);
@@ -87,12 +92,15 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
    if(isDecalV97(item))decalFactory.opacity(object,inst.opacity??item.opacity);
    created.add(object);authored.set(inst.id,{object,item});
   }
+  markPhaseV168('publishedPlacementsMs');
   roomFinishes=createRoomFinishesV87(building);
   if(frontWall)roomFinishes.setCinematicFrontWall(frontWall);
   await roomFinishes.apply(draft.surfaces||{},draft.mallWallFinish||'original');
+  markPhaseV168('roomFinishesMs');
   patina=await createVestibulePatinaV107({
    building,wallFaces:roomFinishes.getWallPlans('service_vestibule')
   });
+  markPhaseV168('vestibulePatinaMs');
   // This fixed physical fire door is canonical mall infrastructure, never a
   // mutable Builder draft or a cinematic-only piece of set dressing.
   vestibuleDoor=await mountVestibuleInnerDoorV112(building);
@@ -103,6 +111,7 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
    enabled:!(typeof window!=='undefined'&&
     window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
   });
+  markPhaseV168('doorAndFixtureMs');
   function update(dt){
    if(!disposed){const step=Math.max(0,Math.min(.05,Number(dt)||0));
     light.update(step);vestibuleDoor?.update(step);}
@@ -172,7 +181,7 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
    materialEnhancer.dispose();
   };
   return {source,draft,root:created,objects:authored,baseline,baselineColliderBounds,getState:state,
-   collidersForLevel,update,dispose};
+   collidersForLevel,update,dispose,phaseTimesV168:{...phaseTimesV168,baselineCount:baseline.size,placementCount:authored.size,materialStats:materialEnhancer.getStats()}};
  }catch(e){
   if(raf)cancelAnimationFrame(raf);
   light?.dispose();vestibuleDoor?.dispose();patina?.dispose();roomFinishes?.dispose();
@@ -191,24 +200,31 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
  */
 export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady=null,
  automaticLighting=true,architectureCandidate=localArchitectureCandidateV164(),openingStageReady=null}={}){
+ const loadStart=performance.now();
  const [building,catalog,frontWall]=await Promise.all([
   renderPinewoodV69({scene,chapter}),loadSceneCatalogV111(),
   Promise.resolve(frontWallReady)
  ]);
  let authored=null,architecture=null;
+ const baseReadyMs=performance.now()-loadStart;
  try{
+  const authoredStart=performance.now();
   const layout=await loadActiveSceneLayoutV111({catalog});
+  const layoutMs=performance.now()-authoredStart;
   authored=await attachAuthoredSceneV111(building,{
    ...layout,frontWall,automaticLighting
   });
   if(typeof window!=='undefined')
    window.__PINEWOOD_AUTHORED_SCENE_V111__=authored.getState();
-  const composed={...building,authored};
+  const composed={...building,authored,loadStagesV167:{...building.loadStagesV167,baseReadyMs,authoredMs:performance.now()-authoredStart,layoutMs,authoredPhases:authored.phaseTimesV168}};
+  const architectureStart=performance.now();
   if(architectureCandidate&&authored.source==='published'){
    architecture=mountSharedArchitectureV164(composed,{stage:await Promise.resolve(openingStageReady)});
    // Film and game start from exactly the same pre-breaker state.
    architecture.setRuntimeCircuits([],chapter===1);
   }
+  composed.loadStagesV167.architectureMs=performance.now()-architectureStart;
+  composed.loadStagesV167.totalMs=performance.now()-loadStart;
   let disposed=false;
   composed.dispose=()=>{if(disposed)return;disposed=true;architecture?.dispose();authored.dispose();building.group.removeFromParent();building.dispose();};
   return composed;
