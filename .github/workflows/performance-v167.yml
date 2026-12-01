@@ -1,12 +1,6 @@
 name: V167 matched gameplay performance
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/gameplay-budget-v167.js'
-      - 'scripts/test-gameplay-budget-v167.mjs'
-      - 'scripts/smoke-gameplay-performance-v167.mjs'
-      - '.github/workflows/performance-v167.yml'
+  # Historical legacy-only diagnostic; full architecture is gated by V169.
   workflow_dispatch:
 permissions:
   contents: read

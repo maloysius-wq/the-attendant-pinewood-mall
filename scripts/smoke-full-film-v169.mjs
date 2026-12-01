@@ -27,6 +27,9 @@ try{
    report.maxExteriorCalls=Math.max(report.maxExteriorCalls||0,p.perf.drawCalls);
    assert.ok(p.perf.drawCalls<1500,'exterior still submits too many hidden draws: '+p.perf.drawCalls);
   }
+  if(p.active&&(p.index===3||p.index===10)&&!seen.has(p.index)){
+   await page.screenshot({path:dir+'/cue-'+p.index+'.png',timeout:90000,animations:'disabled'});
+  }
   if(!seen.has(p.index)){seen.add(p.index);report.samples.push({elapsedMs:performance.now()-filmStart,...p});await writeFile(dir+'/report.json',JSON.stringify(report,null,2));}
   if(!p.active&&p.index>=p.total){report.filmFinished=true;break;}
   await page.waitForTimeout(750);
