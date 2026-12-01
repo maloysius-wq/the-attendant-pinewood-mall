@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {architectureExteriorV164,validateExteriorV164} from './architecture-exterior-v164.mjs';
 import {getCinematicFrontWallV90} from '../builder/room-wall-layout-v90.mjs';
+import {mountExteriorV165} from './render-exterior-v165.js';
 export function mountArchitectureExteriorV164(building,stage,{editorObjects=null}={}){
  const G=building.shells.find(s=>s.level==='G'),p=architectureExteriorV164(G),errors=validateExteriorV164(p,G);
  if(errors.length)throw Error(errors.join('; '));
@@ -114,7 +115,9 @@ export function mountArchitectureExteriorV164(building,stage,{editorObjects=null
  };cm.customProgramCacheKey=()=> 'v164_vestibule_source_ceiling';
  swaps.push({o:ceiling,old:ceiling.material,mat:cm});
  building.group.add(root);if(stage)stage.world.add(front);
- function setEnabled(v){root.visible=front.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;for(const s of sized){s.o.position.x=v?s.nextX:s.x;s.o.scale.x=v?s.nextScale:s.scale;}}
+ let upgrade=null;
+ function setEnabled(v){upgrade?.setEnabled(v);root.visible=front.visible=!!v;for(const s of swaps)s.o.material=v?s.mat:s.old;for(const s of sized){s.o.position.x=v?s.nextX:s.x;s.o.scale.x=v?s.nextScale:s.scale;}}
  setEnabled(true);
- return {root,front,manifest:{frontParts:stage?p.front.length:0,envelopeParts:p.envelope.length,weatherHeaders:p.headers.length,perimeterAprons:stage?p.aprons.length:0,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:stage?5:0,sourceMeshesResized:sized.length,doorWidth:p.opening.width,doorHeight:p.opening.height,doorZ:-22.5,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+ try{upgrade=mountExteriorV165(building,stage,p);upgrade.retireLegacyPiers(front);}catch(e){upgrade?.dispose();setEnabled(false);root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());throw e;}
+ return {root,front,manifest:{upgrade:upgrade.manifest,frontParts:stage?p.front.length:0,envelopeParts:p.envelope.length,weatherHeaders:p.headers.length,perimeterAprons:stage?p.aprons.length:0,sideFaces:p.faces.length,vestibuleTrims:trims,measuredKeepouts:keepouts.length,sourceWallSegments:stage?5:0,sourceMeshesResized:sized.length,doorWidth:p.opening.width,doorHeight:p.opening.height,doorZ:-22.5,roofY:p.roofY,towerTop:p.towerTop,parkingStalls:p.paint.stalls,handoff:p.handoff,originalKeypadPreserved:true,originalCarPreserved:true,originalOpeningRoutePreserved:true},setEnabled,dispose(){setEnabled(false);upgrade.dispose();root.removeFromParent();front.removeFromParent();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }

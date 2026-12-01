@@ -1,0 +1,48 @@
+name: Pinewood V165 focused exterior review
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/architecture-exterior-v165.mjs'
+      - 'mall/render-exterior-v165.js'
+      - 'mall/render-architecture-exterior-v164.js'
+      - 'scripts/test-exterior-v165.mjs'
+      - 'scripts/smoke-exterior-v165.mjs'
+      - '.github/workflows/exterior-v165.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: exterior-v165-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  exterior:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check mall/render-exterior-v165.js
+          node --check mall/render-architecture-exterior-v164.js
+          node --test scripts/test-exterior-v165.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-exterior.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/review/architecture-v164/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-exterior-v165.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v165-actual-exterior
+          path: artifacts/v165-exterior/
+          retention-days: 14

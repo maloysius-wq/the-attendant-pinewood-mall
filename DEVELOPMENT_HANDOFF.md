@@ -1,6 +1,10 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
-## CURRENT PRIORITY: V164 Pinewood Architectural Reconstruction (approved 2026-11-30)
+## CURRENT PRIORITY: V165 actual 3D exterior overhaul (approved 2026-12-01)
+
+V164 deployed at f80cf0d999b16901832de08dcbec08cded119db7 (Pages #46684508810). Owner explicitly wants actual 3D game exterior, not raster concept art. Branch feature/v165-exterior-overhaul: first construction pass uses shared exterior assembly in game, opening and Builder; measured masonry wings and entrance canopy, service louvers, six parking-gap islands, variable wet asphalt roughness. Preserve boarded public entrance, actual contractor door/keypad/path, east employee exit and 196 marked stalls; no private drafts. Focused 3-view desktop review plus unified navigation; old V164 feature gates manual-only, full hardening optional. Inspect CI and actual captures before publication. V164 remains live. Further refine visual quality from actual rendered scene, not generated concept art.
+
+## Previous priority: V164 Pinewood Architectural Reconstruction (approved 2026-11-30)
 
 User explicitly approved the full architectural reconstruction: prioritize believable building structure, ceiling/roof systems, wall assemblies, column/beam rhythm, floor patterns, distinct storefront architecture, support spaces, exterior continuity and physically motivated lighting/deterioration. Preserve canonical 41 rooms, nine LS evidence, store locations/merchandise where practical, cinematic/door and narrative progression. Pause V156; architecture now supersedes isolated support-room dressing. Follow AGENTS.md (connected GitHub only, desktop automation, local assets, no private Builder drafts).
 

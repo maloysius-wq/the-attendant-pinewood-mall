@@ -1,13 +1,5 @@
 name: V164 matched V163 release performance
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'scripts/benchmark-v164-matched.mjs'
-      - '.github/workflows/v164-matched-performance.yml'
-      - 'mall/render-architecture-light-budget-v164.js'
-      - 'mall/render-architecture-lighting-v164.js'
-      - 'mall/architecture-shared-v164.js'
   workflow_dispatch:
 permissions:
   contents: read

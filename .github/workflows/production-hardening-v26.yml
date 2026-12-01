@@ -2,13 +2,9 @@ name: Six-chapter production hardening v27
 
 # The complete WebGL/visual suite is intentionally NOT a per-commit gate.
 # Focused opening and chapter workflows plus the runtime audit cover regular PRs.
-# Also run once for the explicit V164 release-activation PR path.
+# Optional full release/manual regression, not a routine publication gate.
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'docs/V164_RELEASE_CHECKPOINT.md'
   release:
     types: [published]
 
