@@ -1,0 +1,56 @@
+name: V171 first concourse reveal
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/door-texture-warmup-v171.js'
+      - 'scripts/test-door-transition-v171.mjs'
+      - 'mall/gameplay-budget-v167.js'
+      - 'mall/vestibule-visibility-v170.js'
+      - 'scripts/test-vestibule-visibility-v170.mjs'
+      - 'game.js'
+      - 'scripts/smoke-door-transition-v171.mjs'
+      - '.github/workflows/door-transition-v171.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: door-transition-v171-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  full:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [vestibule]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check game.js
+          node --check opening/intro-v65.js
+          node --test scripts/test-vestibule-visibility-v170.mjs scripts/test-gameplay-budget-v167.mjs scripts/test-door-transition-v171.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v169.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-door-transition-v171.mjs
+        env:
+          PINEWOOD_GAMEPLAY_TARGET: ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v171-transition-${{ matrix.target }}
+          path: artifacts/v171-transition-${{ matrix.target }}/
+          retention-days: 14

@@ -1,16 +1,6 @@
 name: V170 actual Begin Shift rendering
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'patches/systems-polish-v3.js.txt'
-      - 'scripts/test-elevator-surface-v170.mjs'
-      - 'mall/gameplay-budget-v167.js'
-      - 'mall/vestibule-visibility-v170.js'
-      - 'scripts/test-vestibule-visibility-v170.mjs'
-      - 'game.js'
-      - 'scripts/smoke-shift-v170.mjs'
-      - '.github/workflows/shift-render-v170.yml'
+  # Completed V170 verification; manual historical rerun only.
   workflow_dispatch:
 permissions:
   contents: read

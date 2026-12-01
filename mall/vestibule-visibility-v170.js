@@ -41,14 +41,23 @@ export function mountVestibuleVisibilityV170(building){
   if(envelope.intersectsBox(box)||box.max.z>=room.z2-.65)return;
   candidates.push({o,bounds:box.clone(),rear:box.min.z<room.z1-.65});
  });
- return {candidateCount:candidates.length,apply(eye,visible,hide){
-  if(!vestibuleEyeV170(eye))return {active:false,culled:0,closed:false};
+ return {candidateCount:candidates.length,warmCandidates:candidates.filter(c=>c.rear),apply(eye,visible,hide,frustum=null){
+  const inside=vestibuleEyeV170(eye);
+  const transition=!inside&&eye.z<=portal.z+.12&&eye.z>=portal.z-12&&eye.x>=-11&&eye.x<=11.1&&eye.y>.2&&eye.y<3.15;
+  if(!inside&&!transition)return {active:false,culled:0,closed:false,transition:false,frustumCulled:0};
   const s=door.state,closed=!!s.closed&&!s.opening&&!s.targetOpen&&s.openFraction<=.001;
-  let culled=0;
+  let culled=0,frustumCulled=0;
   for(const {o,bounds,rear} of candidates){
-   if(!closed&&rear&&rearPortalMaySeeV170(bounds,eye))continue;
+   const portalVisible=transition||(!closed&&rear&&rearPortalMaySeeV170(bounds,eye));
+   if(portalVisible){
+    // A world-space box is a tighter conservative test than the renderer's
+    // bounding sphere for long instanced facade/ceiling batches. Never
+    // restrict an object which opts out of frustum culling.
+    if(!frustum||o.frustumCulled===false||frustum.intersectsBox(bounds))continue;
+    if(visible(o)){hide(o);culled++;frustumCulled++;}continue;
+   }
    if(visible(o)){hide(o);culled++;}
   }
-  return {active:true,culled,closed};
+  return {active:inside,culled,closed:inside&&closed,transition,frustumCulled};
  }};
 }
