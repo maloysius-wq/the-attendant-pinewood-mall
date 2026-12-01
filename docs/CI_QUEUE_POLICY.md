@@ -1,0 +1,7 @@
+# CI queue policy (V164)
+
+The previous PR-wide path filters re-triggered 70–71 workflows per commit. The emergency cleanup first converted 61 historical checks to manual dispatch in commit 43e6e98338041d9b6b8fc27b8430b1a5b4a35b4a. The consolidated policy supersedes that intermediate configuration: main archives all 134 historical definitions byte-for-byte under .github/workflow-archive; the feature branch follows the same layout. No gameplay, assets, tests, or live Pages source changed.
+
+Only five relevant automatic V164/core workflows are active during this release: editable Builder, actual runtime/film (including V71/V138), matched benchmark, unified navigation, runtime audit. Architectural comparison and standalone physical shell screenshots are manual-only. Production hardening runs on release or explicit manual dispatch. The manual targeted regression launcher runs one existing verification script (e.g. V77) as requested. Review the exact archived recipe for historical suites needing additional setup or multiple checks. Never claim an omitted historical test has run.
+
+All active jobs now target GitHub-hosted Ubuntu 24.04 per the latest owner direction. Supersession concurrency remains enabled. No return to self-hosted without owner approval. Batch related changes, and never mass restore historic automatic triggers. Previously queued runs require separate cancellation; concurrency and archiving are not retroactive. The earlier intermediate V71/V77/V138 runner edits remain in Git history; full original recipes are archived.

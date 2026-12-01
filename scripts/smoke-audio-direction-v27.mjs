@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const base=process.env.PINEWOOD_BASE_URL||'http://127.0.0.1:4173/';
 const fail=msg=>{throw new Error('Audio Direction v27 browser smoke failed: '+msg);};
@@ -13,7 +14,7 @@ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 page.on('request',r=>{try{const u=new URL(r.url());if((u.protocol==='http:'||u.protocol==='https:')&&u.origin!==origin)remote.push(r.url());}catch{}});
 try{
   await page.goto(pageUrl.toString(),{waitUntil:'domcontentloaded',timeout:90000});
-  await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true&&window.__PINEWOOD_AUDIO_V27__?.version===27,null,{timeout:120000});
+  await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true&&window.__PINEWOOD_AUDIO_V27__?.version===27,null,{timeout:540000,polling:500});
   const bootCharacterAudioRequests=await page.evaluate(()=>performance.getEntriesByType('resource').map(entry=>entry.name).filter(name=>/\/assets\/audio\/characters\/[^/?]+\.ogg(?:\?|$)/.test(name)));
   expect(bootCharacterAudioRequests.length===0,'character OGG files fetched during deterministic boot instead of lazy-loading: '+bootCharacterAudioRequests.join(', '));
   const result=await page.evaluate(async()=>{
@@ -79,11 +80,29 @@ try{
   const testStarted=await page.evaluate(()=>{
     const t=window.__PINEWOOD_AUDIO_V27__;
     if(typeof t?.playCharacterTest!=='function')return false;
-    t.playCharacterTest('ch1_start');
+    const probe=window.__PINEWOOD_AUDIO_SMOKE_PROBE__={requestedAt:performance.now(),settled:false};
+    Promise.resolve(t.playCharacterTest('ch1_start')).then(source=>{
+      probe.settled=true;probe.sourceScheduled=!!source;
+    },error=>{probe.settled=true;probe.error=String(error);});
     return true;
   });
   expect(testStarted,'deterministic Renee playback hook missing');
-  await page.waitForFunction(()=>window.__PINEWOOD_AUDIO_V27__?.lastCharacter?.id==='ch1_start'&&window.__PINEWOOD_AUDIO_V27__.lastCharacter.ended===true,null,{timeout:30000});
+  try {
+    // Timer polling is intentional: software WebGL can monopolize RAF while
+    // the real audio graph progresses independently. Keep natural onended,
+    // duration and source-retention assertions, not just a loaded-asset check.
+    await page.waitForFunction(()=>window.__PINEWOOD_AUDIO_V27__?.lastCharacter?.id==='ch1_start'&&window.__PINEWOOD_AUDIO_V27__.lastCharacter.ended===true,null,{timeout:120000,polling:500});
+  } catch (error) {
+    const diagnostic=await page.evaluate(()=>({
+      probe:window.__PINEWOOD_AUDIO_SMOKE_PROBE__,
+      audio:window.__PINEWOOD_AUDIO_V27__,
+      now:performance.now(),visibility:document.visibilityState
+    })).catch(e=>({diagnosticError:String(e)}));
+    await mkdir('production-smoke-artifacts',{recursive:true});
+    await writeFile('production-smoke-artifacts/audio-playback-timeout.json',JSON.stringify({error:String(error),diagnostic,errors,remote},null,2));
+    console.error('V27_PLAYBACK_TIMEOUT',JSON.stringify(diagnostic));
+    throw error;
+  }
   const playback=await page.evaluate(()=>JSON.parse(JSON.stringify({lastCharacter:window.__PINEWOOD_AUDIO_V27__.lastCharacter,activeCharacters:window.__PINEWOOD_AUDIO_V27__.activeCharacters,failures:window.__PINEWOOD_AUDIO_V27__.failures})));
   expect(playback.lastCharacter?.endedNaturally===true,'Renee source ended early: '+JSON.stringify(playback.lastCharacter));
   expect(playback.lastCharacter.elapsed>=result.reneeDuration-.15,`Renee played ${playback.lastCharacter.elapsed}s but manifest duration is ${result.reneeDuration}s`);

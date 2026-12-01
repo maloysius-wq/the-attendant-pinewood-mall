@@ -94,3 +94,30 @@ test('reloading Chapter 1 rebinds new REAL source lamps and clears prior-run bre
  assert.ok(fresh.filter(x=>x.isMesh).every(x=>x.material.transparent===false),
   'new source bulb materials must restore for Chapter 2–6');
 });
+
+import {localArchitectureCandidateV164} from '../mall/architecture-candidate-v164.mjs';
+import {circuitFactorsV164} from '../mall/architecture-lighting-v164.mjs';
+test('V164 public default and local legacy comparison exclude private previews',()=>{
+ for(const hostname of ['localhost','127.0.0.1','maloysius-wq.github.io']){
+  assert.equal(localArchitectureCandidateV164({hostname,search:''}),true);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=1'}),true);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=1&builderPreview=1'}),false);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?builderPreview=0'}),false);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=0'}),hostname==='maloysius-wq.github.io');
+ }
+});
+test('actual V138 breaker state drives mounted V164 points/lenses in arbitrary order and on reload',()=>{
+ const game=createGame();let state;
+ function candidate(){return {version:164,setRuntimeCircuits(active,ch1){state=circuitFactorsV164(ch1?active:['A','B','C']);},getRuntimeCircuits(){return Object.fromEntries(Object.entries(state).map(([id,s])=>[id,[{kind:'light',current:s.light,original:1},{kind:'lens',current:s.lens,original:1}]]));}};}
+ game.mallV70.architectureV164=candidate();
+ const api=installChapter1CircuitLightsV138(game);
+ assert.equal(api.getState().architectureVersion,164);
+ assert.equal(api.getState().sources.C[0].current,.16/4.5);
+ game.interactTarget={userData:{type:'breaker',id:'C',on:false}};game.interact();
+ assert.equal(api.getState().sources.C[0].current,1);
+ assert.equal(api.getState().sources.A[0].current,.16/4.5);
+ game.resetState();assert.deepEqual(api.getState().active,[]);
+ game.levelIndex=1;api.sync();assert.ok(Object.values(api.getState().sources).flat().every(s=>s.current===1));
+ game.levelIndex=0;game.mallV70={group:{traverse(){}},architectureV164:candidate()};api.sync();
+ assert.equal(api.getState().sources.B[0].current,.16/4.5);
+});

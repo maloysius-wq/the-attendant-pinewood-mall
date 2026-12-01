@@ -98,6 +98,7 @@ class Intro{
    this.interiorScene.fog=new THREE.FogExp2(0x151e20,.012);
    this.interiorReady=renderAuthoredPinewoodV111({
     scene:this.interiorScene,chapter:1,automaticLighting:false,
+    openingStageReady:this.stage.assetReady.then(()=>this.stage),
     // The same measured thick five-piece entrance facade that the Builder
     // uses for wall finishes and 26 mounted grime/web accents.
     frontWallReady:this.stage.assetReady.then(()=>getCinematicFrontWallV90(this.stage))
@@ -229,6 +230,7 @@ class Intro{
   this.preloadSkip.focus({preventScroll:true});
  }
  disposeScenes(){
+  if(this.interiorBuilding?.architectureV164){this.interiorBuilding.dispose();this.interiorBuilding=null;}
   for(const scene of [this.stage?.scene,this.phoneScene])scene?.traverse(o=>{
    o.geometry?.dispose?.();
    for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){
@@ -539,7 +541,10 @@ window.__PINEWOOD_OPENING_V34__={
    mode:active.root.dataset.renderWorld||'exterior',
    interiorReady:!!active.interiorBuilding?.firstFrameFullyLoaded,
    uniqueLicensedModels:active.interiorBuilding?.uniqueModels||0,
-   retiredInteriorMeshes:active.stage?.retiredInteriorMeshes??null
+   retiredInteriorMeshes:active.stage?.retiredInteriorMeshes??null,
+   architectureVersion:active.interiorBuilding?.architectureV164?.version??null,
+   architectureStageAttached:active.interiorBuilding?.architectureV164?.stageAttached??false,
+   architectureCircuits:active.interiorBuilding?.architectureV164?.getRuntimeCircuits()??null
   }:null;},
  get handheldPhone(){return active?.handheld?.status||null;},
  qaRenderNow(){

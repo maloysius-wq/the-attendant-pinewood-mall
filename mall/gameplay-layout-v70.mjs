@@ -1,6 +1,6 @@
 import {publicAmenitiesV163,publicAmenityBoundsV163} from './gallery-amenities-v120.mjs';
 import {MALL} from './masterplan-v66.mjs';
-import {constructPhysicalShell} from './physical-shell-v67.mjs';
+import {constructPhysicalShell,mezzStairFloorOpeningV164,employeeExitApronV164} from './physical-shell-v67.mjs';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
 import {arcadeColliderBoundsV159} from './sunburst-arcade-plan-v126.mjs';
 import {northstarBoundsV162} from './annex-anchor-plan-v128.mjs';
@@ -123,13 +123,14 @@ export function buildGameplayLayoutV70({chapter,level}={}){
   [{id:'freight-shaft',x1:18.5,x2:22.5,z1:-115.8,z2:-110.5},
    {id:'north-stair-void',x1:30.5,x2:33.5,z1:-115.5,z2:-108}]:
   activeLevel==='M1'?
-  [{id:'mezz-stair-void',x1:49.7,x2:52.3,z1:-114.5,z2:-104}]:[];
+  [{id:'mezz-stair-void',...mezzStairFloorOpeningV164()}]:[];
  for(const o of openings)colliders.push({minX:o.x1,maxX:o.x2,minZ:o.z1,maxZ:o.z2,kind:'open-shaft',id:o.id});
  // The Chapter 6 exit is a real threshold at x=86, not a trigger
  // three metres inside a room. A short off-property apron lets the
  // player cross the door plane before the ending takes control.
  if(chapter===6&&activeLevel==='G'){
-  for(let x=86;x<=89;x++)for(let z=-43;z<=-41;z++){
+  const a=employeeExitApronV164();
+  for(let x=Math.ceil(a.x1);x<a.x2;x++)for(let z=Math.ceil(a.z1);z<a.z2;z++){
    walk.add(cell(x,z));tags.set(cell(x,z),'east_employee_exit_apron');
   }
  }

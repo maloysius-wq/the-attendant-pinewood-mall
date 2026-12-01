@@ -219,6 +219,15 @@ function makeStairs(link){
  return {id:link.from+'__'+link.to,from:link.from,to:link.to,type:'stairs',at:link.at,
   bottomLevel,topLevel,bottomY,topY,rise:topY-bottomY,steps,run,width};
 }
+/** Stage 11B: floor opening ends exactly at the last physical tread.
+ * Keep the lower ceiling aperture unchanged for stair headroom.
+ * Both the M1 structural slab and navigation consume this same boundary. */
+export function mezzStairFloorOpeningV164(){
+ const link=MALL.links.find(l=>l.type==='stairs'&&l.from==='receiving_r12'&&l.to==='m1_stair');
+ if(!link)throw Error('Missing canonical receiving stair');
+ const stair=makeStairs(link),last=stair.steps.at(-1);
+ return rect(last.x-1.3,last.x+1.3,-114.5,Math.round((last.z+last.depth/2)*10000)/10000);
+}
 function verticalTransitions(level){
  return MALL.links.filter(l=>l.type!=='passage'&&[room(l.from)?.level,room(l.to)?.level].includes(level))
   .map(l=>({id:l.from+'__'+l.to,from:l.from,to:l.to,type:l.type,at:l.at,
@@ -227,6 +236,13 @@ function verticalTransitions(level){
 }
 function fixture(id,model,roomId,x,z,targetHeight){
  return {id,model,room:roomId,x,z,y:levelData(room(roomId).level).y,targetHeight};
+}
+/** Shared physical exterior threshold; all chapters see the same slab,
+ * but only the existing chapter-six release grants exterior traversal. */
+export function employeeExitApronV164(){
+ const d=MALL.doors.find(d=>d.id==='east_employee_exit');
+ if(!d||d.x!==MALL.footprints.annex.x2||d.minChapter!==6)throw Error('Canonical exit changed');
+ return {...rect(d.x,d.x+3.5,d.z-1.7,d.z+1.7),id:'v164_employee_exit_apron',y:0,material:'concrete'};
 }
 function floorPlates(level){
  const y=levelData(level).y;
@@ -264,11 +280,11 @@ function floorPlates(level){
    {...ANNEX_SPINE_V127B.floor,id:'v127b_original_annex_staff_tile',y,material:'tile'},
    {...rect(ANNEX_ANCHOR_ROOM_V128.x1,ANNEX_ANCHOR_ROOM_V128.x2,
     ANNEX_ANCHOR_ROOM_V128.z1,ANNEX_ANCHOR_ROOM_V128.z2),
-    id:'v128_northstar_original_retail_tile',y,material:'tile'}];
+    id:'v128_northstar_original_retail_tile',y,material:'tile'},employeeExitApronV164()];
  }
  if(level==='B1')return [{...MALL.footprints.B1,id:'basement',y,material:'tile'}];
  return MALL.rooms.filter(r=>r.level==='M1').flatMap(r=>
-  pieces(rect(r.x1,r.x2,r.z1,r.z2),r.id==='m1_stair'?[rect(49.7,52.3,-114.5,-104.0)]:[])
+  pieces(rect(r.x1,r.x2,r.z1,r.z2),r.id==='m1_stair'?[mezzStairFloorOpeningV164()]:[])
    .map((b,i)=>({...b,id:r.id+'_'+i,y,material:'carpet'})));
 }
 
@@ -310,13 +326,77 @@ function ceilingPlates(level){
   });
 }
 
+/** Source-bound missing enclosure, shared by the renderer, gameplay
+ * collision and physical LOS. Never create a new room or close a portal. */
+function structuralClosuresV164(shell){
+ const {level}=shell,y=shell.y,lookup=id=>MALL.rooms.find(r=>r.id===id&&r.level===level);
+ const out=[];
+ function close(id,axis,at,start,end,height,role='v164-shell-partition',bottom=y){
+  const overlaps=w=>w.axis===axis&&near(w.at,at)&&Math.min(w.end,end)-Math.max(w.start,start)>EPS;
+  if(shell.portals.some(p=>p.type==='doorway'&&overlaps(p)))throw Error('V164 closure crosses portal '+id);
+  if(shell.walls.some(w=>overlaps(w)&&Math.min(w.top,bottom+height)-Math.max(w.bottom,bottom)>EPS))
+   throw Error('V164 closure duplicates source masonry '+id);
+  out.push(wall(id,axis,at,start,end,bottom,height,'concrete',role));
+ }
+ if(level==='G'){
+  // Exact existing Stage 9 weather headers, now part of the source shell.
+  // Both begin above the real access opening; no walk-level collider.
+  const exit=MALL.doors.find(d=>d.id==='east_employee_exit');
+  if(!exit||exit.x!==86||exit.z!==-42)throw Error('V164 exit header source changed');
+  const headers=[
+   wall('v164_employee_exit_header','x',exit.x,exit.z-1,exit.z+1,2.5,6,'concrete','lintel'),
+   wall('v164_expansion_weather_header','x',MALL.footprints.original.x2,-101.2,-96.8,8.5,4.3,'concrete','lintel')
+  ];
+  for(const w of headers){
+   if(shell.walls.some(o=>o.axis===w.axis&&near(o.at,w.at)&&Math.min(o.end,w.end)-Math.max(o.start,w.start)>EPS&&Math.min(o.top,w.top)-Math.max(o.bottom,w.bottom)>EPS))
+    throw Error('V164 weather header overlaps source '+w.id);
+   out.push({...w,thickness:.46});
+  }
+ }
+ // G's west/north employee edges are already enclosed by the V116
+ // shuttered tenants and boiler plant. Never duplicate those source
+ // assemblies or cover their shutter, header or sign meshes.
+ if(level==='B1'){
+  const cross=lookup('b1_cross'),spine=lookup('b1_spine');
+  if(!cross||!spine||spine.z1>=cross.z1||spine.x1<=cross.x1)throw Error('V164 basement junction changed');
+  close('v164_b1_cross_north','z',cross.z1,cross.x1,spine.x1,3.45);
+  close('v164_b1_cross_west','x',cross.x1,cross.z1,cross.z2,3.45);
+ }
+ if(level==='M1'){
+  const chase=lookup('eli_chase'),control=lookup('pa_control');
+  if(!chase||!control||chase.z1!==control.z1||chase.x2!==control.x1)throw Error('V164 north projection changed');
+  // The north face was skipped by the M1 footprint-boundary rule.
+  // Close the actual two rooms, from existing slab to weather roof.
+  close('v164_m1_north_exterior','z',chase.z1,chase.x1,control.x2,8.5-y,'exterior');
+  // Stage 8 accepted these seven exact edge closures. Move the same
+  // volumes to canonical shell ownership; all full-height edges collide,
+  // the infill above the existing atrium guard is overhead-only.
+  for(const id of ['payroll_office','roster_records','kessler_office','contractor_ledger']){
+   const r=lookup(id);
+   if(!r||r.z2!==MALL.footprints.M1.z2||shell.portals.some(p=>p.axis==='z'&&near(p.at,r.z2)&&(p.from===id||p.to===id)))
+    throw Error('V164 office outer edge changed '+id);
+   close('v164_m1_edge_'+id,'z',r.z2+.12,r.x1,r.x2,3);
+  }
+  const hall=lookup('mezz_hall');
+  if(!hall||hall.z1!==-102||hall.z2!==-94||hall.x1!==-11||hall.x2!==80)throw Error('V164 hall edge changed');
+  close('v164_m1_edge_hall_north','z',hall.z1-.12,11.15,47,8.34-y);
+  close('v164_m1_edge_hall_south_above_guard','z',hall.z2+.12,11.15,29,8.34-6.65,'lintel',6.65);
+  close('v164_m1_edge_hall_south_gap','z',hall.z2+.12,29,30,8.34-y);
+ }
+ return out;
+}
+export function northAnnexRoofProjectionV164(){
+ const a=MALL.footprints.annex,chase=room('eli_chase'),control=room('pa_control');
+ if(chase.z1!==control.z1||chase.x2!==control.x1||chase.z1>=a.z1)throw Error('V164 M1 roof projection changed');
+ return {...rect(chase.x1,control.x2,chase.z1,a.z1),type:'v164-north-annex-roof',y:8.5,material:'concrete'};
+}
 function roofPlates(level){
  if(level!=='G')return []; // Upper offices now have physical underside ceilings.
  const skylight=rect(-8,8,-106,-45);
  return [
  ...pieces(MALL.footprints.original,[skylight]).map(b=>({...b,type:'original-atrium-roof',y:12.8,material:'concrete'})),
  {...skylight,type:'atrium-skylight',y:12.8,material:'glass'},
- {...MALL.footprints.annex,type:'annex-roof',y:8.5,material:'concrete'}];
+ {...MALL.footprints.annex,type:'annex-roof',y:8.5,material:'concrete'},northAnnexRoofProjectionV164()];
 }
 function exposedDoors(level,chapter){
  if(level!=='G')return [];
@@ -400,6 +480,7 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
  const v135Walls=level==='G'?westRearSourceWallsV135([...existingWalls,...v129Walls,...v131Walls,...v133Walls]):[];
  const v136Walls=level==='G'?[realWestFacadeReturnV136([...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls])]:[];
  shell.walls=[...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls,...v136Walls];
+ shell.walls.push(...structuralClosuresV164(shell));
  shell.gates=insertGates(shell);
  return shell;
 }

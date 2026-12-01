@@ -29,7 +29,7 @@ async function openPage(browser,{saveRaw,visualTest}={}){
   const url=new URL(base);if(visualTest)url.searchParams.set('visualTest',visualTest);
   await page.goto(url.toString(),{waitUntil:'domcontentloaded',timeout:90000});
   await waitRuntime(page);
-  if(visualTest)await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true,null,{timeout:120000});
+  if(visualTest)await page.waitForFunction(()=>window.__PINEWOOD_VISUAL_READY__===true,null,{timeout:540000,polling:500});
   return {context,page,telemetry};
 }
 function assertTelemetry(name,{errors,remote}){
@@ -142,7 +142,7 @@ try{
       expect(name,state.objective.length>=8,`objective is empty/too short: ${JSON.stringify(state.objective)}`);
       expect(name,!/\b(undefined|null|nan)\b/i.test(state.chapter+' '+state.objective+' '+state.inventory),`HUD exposed invalid state text: ${state.chapter} / ${state.objective} / ${state.inventory}`);
       expect(name,!/failed|fatal|exception/i.test(state.status),`asset status indicates failure: ${state.status}`);
-      await page.screenshot({path:`${out}/${view}.png`,fullPage:false,timeout:120000});
+      await page.screenshot({path:`${out}/${view}.png`,fullPage:false,timeout:240000});
       assertTelemetry(name,telemetry);
       report.chapters[view]={ok:true,expectedTitle,chapter:state.chapter,objective:state.objective,status:state.status};
     }catch(err){report.failed=true;report.chapters[view]={ok:false,error:err.stack||String(err),telemetry};throw err;}finally{await context.close();}

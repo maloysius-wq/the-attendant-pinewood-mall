@@ -2,9 +2,13 @@ name: Six-chapter production hardening v27
 
 # The complete WebGL/visual suite is intentionally NOT a per-commit gate.
 # Focused opening and chapter workflows plus the runtime audit cover regular PRs.
-# Run this suite for published releases and on demand only.
+# Also run once for the explicit V164 release-activation PR path.
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/V164_RELEASE_CHECKPOINT.md'
   release:
     types: [published]
 
@@ -21,7 +25,7 @@ jobs:
   hardening:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +75,7 @@ jobs:
           npx playwright install chromium
 
       - name: Start local Pinewood server
+        id: server
         run: |
           test -f "$GITHUB_WORKSPACE/vendor/three/build/three.module.js"
           test -f "$GITHUB_WORKSPACE/vendor/three/build/three.core.js"
@@ -83,24 +88,31 @@ jobs:
           exit 1
 
       - name: Smoke sparse serialized v27 voice runtime
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/smoke-audio-direction-v27.mjs
 
       - name: Exercise menus saves migrations and six chapter HUDs
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/smoke-production-v26.mjs
 
       - name: Verify desktop menu accessibility and keyboard focus
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/smoke-menu-accessibility-v31.mjs
 
       - name: Capture Chapters 1 through 4 deterministic suite
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/capture-store-visuals.mjs
 
       - name: Capture Chapter 5 Accountability suite
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/capture-accountability-v24.mjs
 
       - name: Simulate both Chapter 6 endings
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/simulate-chapter6-finale-v25.mjs
 
       - name: Capture Chapter 6 Last Shift suite
+        if: ${{ !cancelled() && steps.server.outcome == 'success' }}
         run: node scripts/capture-last-shift-v25.mjs
 
       - name: Upload production hardening artifacts

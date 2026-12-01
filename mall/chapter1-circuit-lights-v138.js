@@ -17,7 +17,7 @@ export function installChapter1CircuitLightsV138(game){
   game.__chapter1LightsV138.sync();
   return game.__chapter1LightsV138;
  }
- let source=[],boundGroup=null;
+ let source=[],boundGroup=null,architecture=null;
  const active=new Set();
  const bindCurrentScene=()=>{
   const group=game.mallV70?.group;
@@ -26,6 +26,8 @@ export function installChapter1CircuitLightsV138(game){
   // Gameplay recreates a physical source scene on every chapter/retry.
   // Rebind the ACTUAL new lamp nodes, never keep dangling references to a
   // previous chapter's scene and never resurrect a prior run's power state.
+  architecture=game.mallV70.architectureV164??null;
+  if(architecture){source=[];boundGroup=group;active.clear();return;}
   const current=[];
   group.traverse(node=>{
    const id=node.userData?.chapter1CircuitV138;
@@ -45,6 +47,7 @@ export function installChapter1CircuitLightsV138(game){
  const sync=()=>{
   bindCurrentScene();
   const chapter1=game.levelIndex===0;
+  if(architecture){architecture.setRuntimeCircuits(active,chapter1);return;}
   for(const entry of source){
    const factor=chapter1?(entry.kind==='light'?
     circuitLevelV138(active.has(entry.id)):
@@ -80,7 +83,8 @@ export function installChapter1CircuitLightsV138(game){
   version:138,sync,
   getState:()=>({
    chapter:game.levelIndex+1,active:[...active].sort(),
-   sources:Object.fromEntries(CIRCUITS.map(id=>[id,source.filter(x=>x.id===id).map(x=>({
+   architectureVersion:architecture?.version??null,
+   sources:architecture?architecture.getRuntimeCircuits():Object.fromEntries(CIRCUITS.map(id=>[id,source.filter(x=>x.id===id).map(x=>({
     kind:x.kind,current:x.kind==='light'?x.node.intensity:x.node.material.opacity,
     original:x.original
    }))]))

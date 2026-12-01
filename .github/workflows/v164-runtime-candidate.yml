@@ -1,0 +1,95 @@
+name: V164 actual runtime candidate and baseline
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/architecture-shared-v164.js'
+      - 'mall/architecture-candidate-v164.mjs'
+      - 'mall/render-architecture-*-v164.js'
+      - 'mall/chapter1-circuit-lights-v138.js'
+      - 'mall/authored-scene-v111.js'
+      - 'scripts/smoke-chapter1-circuits-v138.mjs'
+      - 'scripts/test-chapter1-circuits-v138.mjs'
+      - 'scripts/smoke-cinematic-continuity-v71.mjs'
+      - '.github/workflows/v164-runtime-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v164-runtime-candidate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  runtime:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: ['0','1']
+    env:
+      PINEWOOD_V164_CANDIDATE: ${{ matrix.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check mall/architecture-shared-v164.js
+          node --check mall/authored-scene-v111.js
+          node --check mall/chapter1-circuit-lights-v138.js
+          node --test scripts/test-chapter1-circuits-v138.mjs scripts/test-architecture-v164.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v164-runtime.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-chapter1-circuits-v138.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v164-runtime-${{ matrix.candidate }}
+          path: |
+            artifacts/v138-original-power/
+            artifacts/v164-runtime-candidate/
+          retention-days: 14
+
+  film:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PINEWOOD_V164_CANDIDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check opening/intro-v65.js
+          node --check scripts/smoke-cinematic-continuity-v71.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v164-film.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/review/the-call-v34/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-cinematic-continuity-v71.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v164-film-candidate
+          path: artifacts/v164-cinematic-candidate/
+          retention-days: 14

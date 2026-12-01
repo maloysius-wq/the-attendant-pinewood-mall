@@ -1,0 +1,7 @@
+# V164 release activation checkpoint (2026-12-01)
+
+Prior exact candidate 1a7d8a3d1a07332ae5132f9f97140cf14e2d9adf: all five focused workflows passed (46522506294 runtime audit, 46522505985 unified, 46522506109 matched, 46522506150 actual runtime/film, 46522506413 editable Builder). Matched V163/V164 median ratios 1.003268 unpowered and 1.099184 powered (SwiftShader, not hardware FPS). Downloaded and inspected all 12 candidate/benchmark/Builder/film captures. Custom finishes, entry and power states coherent; dark atrium/upper bands and local pools remain visible as previously noted, no new blocking defect established by these captures.
+
+Normal gameplay, opening and Builder now default to V164; private builderPreview remains excluded, local architectureV164=0 allows regression comparison. Default-url focused smokes retain assertions. Existing full release suite runs once for this explicit release checkpoint, with bounded timer-polled scene readiness extended from 120s to 540s and screenshot timeouts extended to 240s, since older V163 runs timed out loading the large authored model under software Chromium. No assertions removed. No historical workflow restored. Hosted runners only.
+
+Publication pending: inspect exact activation checks and release hardening, fix genuine defects, merge PR #174, verify actual Pages deployment and default runtime. V163 remains live until merge/deployment.

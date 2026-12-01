@@ -81,7 +81,7 @@ export async function mountCinematicParkingLot({scene,building}){
   frontWallInteriorZ:frontWall.interiorFaceZ
  };
  return {
-  state,placementSurfaces:surfaces,frontWall,
+  state,placementSurfaces:surfaces,frontWall,stage,
   dispose(){
    for(const surface of surfaces){scene.remove(surface);surface.geometry.dispose();surface.material.dispose()}
    for(const lamp of lamps)scene.remove(lamp);
