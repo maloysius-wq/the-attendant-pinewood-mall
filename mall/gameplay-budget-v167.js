@@ -1,7 +1,8 @@
 /** Recovery-only render policy. Actual scene objects and circuit values
  * are unchanged outside the draw. No Builder or private-preview use. */
 import * as THREE from '../vendor/three/build/three.module.js';
-export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=45}={}){
+import {mountVestibuleVisibilityV170} from './vestibule-visibility-v170.js';
+export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=45,vestibuleVisibility=false}={}){
  if(!scene?.isScene||!building?.group?.isGroup)throw Error('Missing gameplay scene');
  if(!Number.isInteger(slots)||slots<1||slots>32||!(fixtureDistance>0))throw Error('Invalid gameplay budget');
  const group=building.group,lights=[],fixtures=[],hidden=[],position=new THREE.Vector3(),eye=new THREE.Vector3();
@@ -18,6 +19,7 @@ export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=
   const bounds=new THREE.Box3().setFromObject(o);
   if(!bounds.isEmpty())fixtures.push({o,bounds});
  }
+ const vestibule=vestibuleVisibility?mountVestibuleVisibilityV170(building):null;
  const pads=Array.from({length:slots},(_,i)=>{
   const light=new THREE.PointLight(0xffffff,0,1,2);
   light.name='V167 zero-intensity shader slot '+i;light.visible=false;
@@ -33,6 +35,7 @@ export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=
   const camera=args[2];if(disposed||!enabled||!camera?.isCamera||camera.isArrayCamera||!visible(group))return;
   camera.getWorldPosition(eye);
   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem??THREE.WebGLCoordinateSystem);
+  const roomVisibility=vestibule?.apply(eye,visible,hide)??{active:false,culled:0,closed:false};
   let culledFixtures=0;
   for(const {o,bounds} of fixtures){
    if(visible(o)&&bounds.distanceToPoint(eye)>fixtureDistance){hide(o);culledFixtures++;}
@@ -52,7 +55,7 @@ export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=
   for(const {o} of candidates.slice(slots))hide(o);
   const kept=Math.min(slots,candidates.length),padded=slots-kept;
   for(let i=0;i<padded;i++){pads[i].layers.mask=camera.layers.mask;pads[i].visible=true;}
-  stats={...stats,eligible,kept,padded,culledFixtures}; 
+  stats={...stats,eligible,kept,padded,culledFixtures,roomVisibility}; 
  };
  const onAfter=function(...args){
   const info=args[0]?.info;
@@ -61,5 +64,5 @@ export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=
   restore();after?.apply(this,args);
  };
  scene.onBeforeRender=onBefore;scene.onAfterRender=onAfter;
- return {setEnabled(v){enabled=!!v;restore();if(!enabled)stats={...stats,eligible:0,kept:0,padded:0,culledFixtures:0};},getState(){return {enabled,frames,slots,fixtureDistance,sourceLights:lights.length,staticFixtures:fixtures.length,...stats};},dispose(){if(disposed)return;disposed=true;restore();for(const p of pads)p.removeFromParent();if(scene.onBeforeRender===onBefore)scene.onBeforeRender=before;if(scene.onAfterRender===onAfter)scene.onAfterRender=after;}};
+ return {setEnabled(v){enabled=!!v;restore();if(!enabled)stats={...stats,eligible:0,kept:0,padded:0,culledFixtures:0};},getState(){return {enabled,frames,slots,fixtureDistance,sourceLights:lights.length,staticFixtures:fixtures.length,roomCandidates:vestibule?.candidateCount??0,...stats};},dispose(){if(disposed)return;disposed=true;restore();for(const p of pads)p.removeFromParent();if(scene.onBeforeRender===onBefore)scene.onBeforeRender=before;if(scene.onAfterRender===onAfter)scene.onAfterRender=after;}};
 }

@@ -359,7 +359,7 @@ try{
       // Full architecture remains mounted; only rendering cost is reduced.
       // Keep a larger light/visibility envelope for the detailed property.
       architecture?.setRenderLightBudgetEnabled(false);
-      const budget=mountGameplayBudgetV167(building,args.scene,architecture?{slots:16,fixtureDistance:60}:{});
+      const budget=mountGameplayBudgetV167(building,args.scene,architecture?{slots:16,fixtureDistance:60,vestibuleVisibility:true}:{});
       const dispose=building.dispose.bind(building);
       building.gameplayBudgetV167=budget;
       building.setGameplayBudgetV169=v=>{budget.setEnabled(v);architecture?.setRenderLightBudgetEnabled(!v);};
