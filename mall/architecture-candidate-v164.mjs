@@ -1,3 +1,4 @@
+import {performanceModeV166} from './performance-profile-v166.mjs';
 /** V164 is the normal published architecture. Local QA may explicitly opt
  * out to compare the unchanged legacy scene. Private Builder gameplay previews
  * remain isolated and never receive the published architecture assembly.
@@ -6,7 +7,7 @@ function available(locationLike){
  if(!locationLike)return false;
  if(locationLike.protocol&&!['http:','https:'].includes(locationLike.protocol))return false;
  const q=new URLSearchParams(locationLike.search||'');
- if(q.has('builderPreview'))return false;
+ if(q.has('builderPreview')||performanceModeV166(locationLike))return false;
  const local=['localhost','127.0.0.1'].includes(locationLike.hostname);
  return !(local&&q.get('architectureV164')==='0');
 }

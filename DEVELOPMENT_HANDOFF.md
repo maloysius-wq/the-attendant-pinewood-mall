@@ -1,6 +1,10 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
-## CURRENT PRIORITY: V165 actual 3D exterior overhaul (approved 2026-12-01)
+## CURRENT PRIORITY: V166 performance recovery (2026-12-01)
+
+Owner reports several-minute loading, browser-wide lag and consistent cinematic freezes after internal overhaul. Stop cosmetic feature work. V165 deployed at 2a5c99a8e2a6d0be1e4783f4194df0777761bc5f (Pages #46693044019). Prior benchmark sampled only eight gameplay intervals, compared relative to a potentially slow V163, excluded natural film playback and extended startup tolerance to 540s; it did not establish real-device playability. First recovery candidate: public `?performance=1` bypasses optional V164 decorative assembly (not physical shell/collision/canon), caps framebuffer, preserves original licensed assets and Builder, caps film render cadence and releases cinematic GPU resources. Normal mode retains architecture; no claim fixed before verification. New focused desktop check follows actual uninterrupted film and real Chapter 1 startup, logs boot/cue/render telemetry. NEXT: publish verified recovery path, diagnose absolute boot/frame stalls, stabilize dynamic light counts and profile scene loading/duplicate assets before full-detail release acceptance. No unrelated full suite or private drafts.
+
+## Previous priority: V165 actual 3D exterior overhaul (approved 2026-12-01)
 
 V164 deployed at f80cf0d999b16901832de08dcbec08cded119db7 (Pages #46684508810). Owner explicitly wants actual 3D game exterior, not raster concept art. Branch feature/v165-exterior-overhaul: first construction pass uses shared exterior assembly in game, opening and Builder; measured masonry wings and entrance canopy, service louvers, six parking-gap islands, variable wet asphalt roughness. Preserve boarded public entrance, actual contractor door/keypad/path, east employee exit and 196 marked stalls; no private drafts. Focused 3-view desktop review plus unified navigation; old V164 feature gates manual-only, full hardening optional. Inspect CI and actual captures before publication. V164 remains live. Further refine visual quality from actual rendered scene, not generated concept art.
 

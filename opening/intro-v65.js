@@ -1,3 +1,4 @@
+import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {makeOpeningScene} from './scene.js?v=83-door5-keypad85';
 import {installAbandonedFacadeV65} from './facade-v65.js?v=65';
@@ -45,9 +46,10 @@ class Intro{
   this.scrubOverride=null;this.audioFailed=false;this.postroll=0;this.startupWait=0;
   this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   this.canvasSlot=this.root.querySelector('.pwm-render');this.last=performance.now();
+   this.recovery=performanceModeV166();this.lastVisualAt=-Infinity;this.bootStarted=performance.now();this.maxVisualGapMs=0;this.visualFrames=0;
   this.ambience=new OpeningAmbience();
   this.eyeRig=new HumanCameraRig();this.lastCameraPose=null;
-  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
+  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setPixelRatio(renderPixelRatioV166(w,h,devicePixelRatio||1,this.recovery));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
   this.keydown=e=>{
    if(this.preloading){
     if(e.key==='Tab'){e.preventDefault();this.preloadSkip.focus();return;}
@@ -102,7 +104,7 @@ class Intro{
     // The same measured thick five-piece entrance facade that the Builder
     // uses for wall finishes and 26 mounted grime/web accents.
     frontWallReady:this.stage.assetReady.then(()=>getCinematicFrontWallV90(this.stage))
-   });
+   }).then(building=>{if(this.finished){building.dispose();return null;}return building;});
    this.camera=new THREE.PerspectiveCamera(66,1,.08,230);
    this.stage.scene.add(this.camera);
    // The car and the handheld are rendered with separate depth buffers.
@@ -115,9 +117,9 @@ class Intro{
    this.phoneScene.add(handsetKey);
    this.handheld=new HandheldCheckInPhone(this.phoneCamera);
    this.keypadReach=new KeypadReachHandV72(this.phoneCamera,this.handheld,this.stage.scene);
-   this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+   this.renderer=new THREE.WebGLRenderer({antialias:!this.recovery,alpha:false,powerPreference:'high-performance'});
    this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
-   this.renderer.toneMappingExposure=1.20;this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));
+   this.renderer.toneMappingExposure=1.20;
    this.canvasSlot.append(this.renderer.domElement);this.resize();
   }catch(e){this.root.classList.add('pwm-no-webgl');this.initError=e;
    console.warn('Opening in accessible fallback:',e);}
@@ -208,7 +210,7 @@ class Intro{
   }
  }
  revealReady(){
-  this.preloading=false;this.root.dataset.preloadState='ready';
+  this.preloading=false;this.bootMs=performance.now()-this.bootStarted;this.root.dataset.preloadState='ready';
   this.root.removeAttribute('aria-busy');this.transport.inert=false;
   this.root.querySelector('[data-intro-pause]').focus({preventScroll:true});
   this.preload.hidden=true;
@@ -230,7 +232,7 @@ class Intro{
   this.preloadSkip.focus({preventScroll:true});
  }
  disposeScenes(){
-  if(this.interiorBuilding?.architectureV164){this.interiorBuilding.dispose();this.interiorBuilding=null;}
+  if(this.interiorBuilding){this.interiorBuilding.dispose();this.interiorBuilding=null;}
   for(const scene of [this.stage?.scene,this.phoneScene])scene?.traverse(o=>{
    o.geometry?.dispose?.();
    for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[]){
@@ -364,13 +366,17 @@ class Intro{
     if(!this.reduced){const a=this.stage.rain.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=delta*11.6;if(a[i]<.1)a[i]+=12.9;}this.stage.rain.geometry.attributes.position.needsUpdate=true;}
     const throughDoor=this.camera.position.z< -22.55;
     this.root.dataset.renderWorld=throughDoor?'unified-mall':'exterior';
-    // The same interior geometry remains visible across the threshold.
-    this.renderer.render(this.stage.scene,this.camera);
-    if(this.handheld?.raised){
-     this.renderer.autoClear=false;
-     this.renderer.clearDepth();
-     this.renderer.render(this.phoneScene,this.phoneCamera);
-     this.renderer.autoClear=true;
+    // Keep the media clock and controls responsive; film needs at most 30 rendered frames/s.
+    if(now-this.lastVisualAt>=1000/30-1){
+     if(Number.isFinite(this.lastVisualAt))this.maxVisualGapMs=Math.max(this.maxVisualGapMs,now-this.lastVisualAt);
+     this.lastVisualAt=now;this.visualFrames++;
+     this.renderer.render(this.stage.scene,this.camera);
+     if(this.handheld?.raised){
+      this.renderer.autoClear=false;
+      this.renderer.clearDepth();
+      this.renderer.render(this.phoneScene,this.phoneCamera);
+      this.renderer.autoClear=true;
+     }
     }
    }
    const filled=(this.index+clamp(this.elapsed/Math.max(this.wait,.1),0,1))/this.lines.length;
@@ -413,13 +419,12 @@ class Intro{
    this.sfx?.destroy();this.ambience.destroy();
    this.handheld?.dispose();
    if(this.stage?.canonicalMall)this.stage.scene.remove(this.stage.canonicalMall);
-   this.interiorBuilding?.dispose();
    this.disposeScenes();
-   this.renderer?.dispose();
   } catch(error) {
    // A resource cleanup failure must not leave the cinematic focus-trapped.
    console.warn('[The Call] Resource cleanup after closing:',error);
   } finally {
+   try{this.renderer?.dispose();this.renderer?.forceContextLoss();}catch(error){console.warn('[The Call] GPU release:',error);}
    this.renderer?.domElement.remove();
   }
   document.dispatchEvent(new CustomEvent('pinewood-intro-finished',{detail:{skipped,preview:this.preview}}));
@@ -483,6 +488,7 @@ window.__PINEWOOD_OPENING_V34__={
  get startupStatus(){return active?{state:active.root.dataset.preloadState,
   firstFrameRendered:!!active.firstFrameRendered,preloading:active.preloading,
   voicedLineStarted:active.index>=0}:null;},
+ get performanceV166(){return active?{recovery:active.recovery,bootMs:active.bootMs??null,visualFrames:active.visualFrames,maxVisualGapMs:active.maxVisualGapMs,pixelRatio:active.renderer?.getPixelRatio()??null,drawCalls:active.renderer?.info.render.calls??null,triangles:active.renderer?.info.render.triangles??null,programs:active.renderer?.info.programs?.length??null}:null;},
  get serviceEntryGeometry(){
   const entry=active?.stage?.serviceEntry;
   if(!entry)return null;

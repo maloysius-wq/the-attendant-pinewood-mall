@@ -101,6 +101,7 @@ test('V164 public default and local legacy comparison exclude private previews',
  for(const hostname of ['localhost','127.0.0.1','maloysius-wq.github.io']){
   assert.equal(localArchitectureCandidateV164({hostname,search:''}),true);
   assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=1'}),true);
+  assert.equal(localArchitectureCandidateV164({hostname,search:'?performance=1'}),false);
   assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=1&builderPreview=1'}),false);
   assert.equal(localArchitectureCandidateV164({hostname,search:'?builderPreview=0'}),false);
   assert.equal(localArchitectureCandidateV164({hostname,search:'?architectureV164=0'}),hostname==='maloysius-wq.github.io');
