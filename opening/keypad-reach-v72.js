@@ -163,8 +163,9 @@ export class KeypadReachHandV72{
   const p=clamp(progress,0,1),reach=!!active&&p>.005&&p<.995&&this.hand.state==='ready';
   this.handOnly=reach;this.root.visible=reach;
   if(!reach){this.digit=null;this.press=0;return}
-  const slot=Math.min(3,Math.floor(p*4)),digit=ENTRY_CODE[slot],
-    contact=new THREE.Vector3(...keypadCenter(digit));
+  const slot=Math.min(3,Math.floor(p*4)),digit=ENTRY_CODE[slot];
+  const phase=p*4-slot;this.press=Math.max(0,Math.sin(phase*Math.PI));
+  const contact=new THREE.Vector3(...keypadCenter(digit,this.press));
   worldCamera.updateWorldMatrix(true,false);this.worldCamera=worldCamera;
   const ndc=contact.clone().project(worldCamera);
   this.displayPoint=[(ndc.x+1)/2,(1-ndc.y)/2];
@@ -172,8 +173,7 @@ export class KeypadReachHandV72{
   this.digit=digit;this.root.scale.setScalar(.96);
   this.root.quaternion.copy(worldCamera.getWorldQuaternion(new THREE.Quaternion()));
   const towardEye=worldCamera.position.clone().sub(contact).normalize();
-  const phase=p*4-slot;this.press=Math.max(0,Math.sin(phase*Math.PI));
-  const target=contact.clone().addScaledVector(towardEye,.026*(1-this.press));
+  const target=contact.clone().addScaledVector(towardEye,.026*(1-this.press)+.001);
   const fromEye=worldCamera.position.clone()
    .addScaledVector(new THREE.Vector3(1,0,0).applyQuaternion(this.root.quaternion),.34)
    .addScaledVector(new THREE.Vector3(0,1,0).applyQuaternion(this.root.quaternion),-.34)

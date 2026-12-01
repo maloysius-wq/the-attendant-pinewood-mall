@@ -98,7 +98,7 @@ export function renderStorefrontsV115(layer,storefronts){
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(dim.width,dim.height),signMat);
   sign.name='v115_shop_sign_'+f.room;
   sign.rotation.y=f.facing>0?Math.PI/2:-Math.PI/2;
-  sign.position.set(f.at+f.facing*.322,dim.y,dim.center);
+  sign.position.set(f.at+f.facing*.318,dim.y,dim.center);
   frontGroup.add(sign);
   // Trim is attached to the fascia and exposes the 1979 original / 1992
   // later wing material differences without changing the canonical story.

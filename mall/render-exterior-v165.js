@@ -54,7 +54,7 @@ export function mountExteriorV165(building,stage,source){
   const cv=document.createElement('canvas');cv.width=1024;cv.height=128;const c=cv.getContext('2d');
   c.fillStyle='#34463e';c.fillRect(0,0,1024,128);c.strokeStyle='#9b8d71';c.lineWidth=6;c.strokeRect(8,8,1008,112);c.font='bold 54px Arial';c.textAlign='center';c.fillStyle='#e0d4b5';c.fillText('CONTRACTOR ENTRANCE',512,83);
   const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;textures.push(tx);
-  sign=new THREE.Mesh(new THREE.PlaneGeometry(4.15,.43),material(0xffffff,{map:tx,roughness:.78}));sign.name='V165 contractor wayfinding';sign.position.set(12,3.705,plan.frontZ+.312);front.add(sign);
+  sign=new THREE.Mesh(new THREE.PlaneGeometry(4.15,.43),material(0xffffff,{map:tx,roughness:.78}));sign.name='V165 contractor wayfinding';sign.position.set(12,3.705,plan.frontZ+.303);front.add(sign);
   if(oldLot){
    wet=oldLot.clone();materials.push(wet);wet.roughness=.40;wet.metalness=.10;
    wet.onBeforeCompile=s=>{

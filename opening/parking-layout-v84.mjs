@@ -101,8 +101,7 @@ export const PARKING_PROPS_V84=Object.freeze([
  // Real leafless, source-authored CC0 silhouettes are now placed within the
  // actual enlarged weathered planters. These sit across the seated car /
  // exit / approach camera view, but OUTSIDE the contractor's walking route.
- rootedInPlanter('bare-west','cc0-dead-tree-gothic',1,5.7,.28),
- rootedInPlanter('bare-east','cc0-dead-tree-survival',3,4.9,-.57),
+ // V173: remove the two prominent foreground trees at owner request.
  rootedInPlanter('bare-back','cc0-dead-tree-gothic',6,5.5,1.5),
  // One fourth tree stays on the far lot perimeter for the wider Builder view.
  Object.freeze({id:'bare-perimeter',assetId:'cc0-dead-tree-survival',x:-52,z:60,targetHeight:4.5,yaw:1.1}),

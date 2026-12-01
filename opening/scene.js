@@ -3,7 +3,7 @@ import {upgradeOpeningSceneV37} from './environment-v37.js?v=83-door5';
 import {installMallPlantersV63} from './landscape-v63.js?v=81';
 import {installParkingMarkingsV84} from './parking-markings-v84.js';
 import {installParkingPropsV84} from './parking-props-v84.js';
-import {ENTRY_CODE,keypadCenter} from './keypad-spec-v72.mjs';
+import {ENTRY_CODE,keypadCenter,KEYPAD_V173} from './keypad-spec-v72.mjs';
 import {localArchitectureCandidateV164} from '../mall/architecture-candidate-v164.mjs';
 import {featherStormSkyTextureV164} from './storm-sky-seam-v164.mjs';
 // Draw the original local panorama directly, camera-relative, without
@@ -156,16 +156,17 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
   .079,serviceDoor.width,serviceDoor.height,serviceDoor.thickness,steel);
  box(pivot,doorMid,1.59,.17,1.38,1.0,.032,windowMat);
  box(pivot,serviceDoor.width-.25,1.06,.17,.12,.28,.05,concrete);
- box(world,13.65,1.38,-21.81,.55,.81,.18,steel);
+ const pad=KEYPAD_V173;
+ const housing=box(world,13.65,1.38,(pad.housingBack+pad.housingFront)/2,.55,.81,pad.housingFront-pad.housingBack,steel);housing.name='V173 wall seated keypad housing';
  // Recessed glass code readout: it actually displays each digit as entered,
  // instead of a featureless mint rectangle that never changes.
- box(world,13.65,1.52,-21.676,.425,.263,.03,mat(0x102327,.68,.10));
+ box(world,13.65,1.52,-21.708,.425,.263,.03,mat(0x102327,.68,.10));
  const codeCanvas=document.createElement('canvas');codeCanvas.width=512;codeCanvas.height=256;
  const codeCtx=codeCanvas.getContext('2d');
  const codeTexture=new THREE.CanvasTexture(codeCanvas);codeTexture.colorSpace=THREE.SRGBColorSpace;
  const codeFace=new THREE.Mesh(new THREE.PlaneGeometry(.394,.195),
   new THREE.MeshBasicMaterial({map:codeTexture,toneMapped:false}));
- codeFace.name='Live illuminated contractor entry digits';codeFace.position.set(13.65,1.53,-21.656);
+ codeFace.name='Live illuminated contractor entry digits';codeFace.position.set(13.65,1.53,pad.screenZ);
  world.add(codeFace);
  const drawCode=(entered,granted)=>{
   codeCtx.fillStyle='#061316';codeCtx.fillRect(0,0,512,256);
@@ -182,7 +183,7 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
  // the dialogue pause and the corresponding imported key physically depresses.
  for(let digit=1;digit<=9;digit++){
   const [x,y,z]=keypadCenter(digit);
-  const key=box(world,x,y,-21.67,.086,.077,.025,
+  const key=box(world,x,y,pad.keyRestZ,.086,.077,pad.keyDepth,
    new THREE.MeshStandardMaterial({color:0x293438,emissive:0x111d1f,
     emissiveIntensity:.17,roughness:.78}));
   key.name='Contractor keypad physical button '+digit;key.userData.digit=digit;
@@ -195,14 +196,14 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
   const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
   const label=new THREE.Mesh(new THREE.PlaneGeometry(.079,.069),
    new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide,toneMapped:false}));
-  label.name='Readable physical digit '+digit;label.position.z=.014;key.add(label);
+  label.name='Readable physical digit '+digit;label.position.z=pad.labelOffset;key.add(label);
   accessKeys.push(key);
  }
-  const accessIndicator=box(world,13.79,1.73,-21.641,.038,.034,.018,
+  const accessIndicator=box(world,13.79,1.73,-21.713,.038,.034,.018,
    new THREE.MeshStandardMaterial({color:0x15211e,emissive:0x0b130f,emissiveIntensity:.2}));
   accessIndicator.name='contractor access indicator';
- notice(world,'AUTHORIZED\nCONTRACTORS',['REPORT ELECTRICAL HAZARDS','DO NOT PROP FIRE DOORS','ENTRY IS RECORDED'],15.5,1.76,-21.72,1.14,1.32);
- notice(world,'BUILDING\nNOTICE',['PROPERTY CLOSED TO PUBLIC','SERVICE ENTRY ONLY','VERIFY DISPATCH AUTHORIZATION'],9.25,1.75,-21.72,1.06,1.27);
+ notice(world,'AUTHORIZED\nCONTRACTORS',['REPORT ELECTRICAL HAZARDS','DO NOT PROP FIRE DOORS','ENTRY IS RECORDED'],15.5,1.76,-21.99,1.14,1.32);
+ notice(world,'BUILDING\nNOTICE',['PROPERTY CLOSED TO PUBLIC','SERVICE ENTRY ONLY','VERIFY DISPATCH AUTHORIZATION'],9.25,1.75,-21.99,1.06,1.27);
  for(let x of[9,15])cyl(world,x,.68,-18.5,.16,1.35,mat(0x595c4f,.55,.24));
  // The pre-v66 miniature mall was still being rendered through the service
  // doorway until the camera crossed the wall. Only legacy reviews retain it.
@@ -250,7 +251,7 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
      for(const [i,key] of accessKeys.entries()){
       const slot=ENTRY_CODE.indexOf(i+1),within=p*4-slot;
       const active=slot>=0&&within>=0&&within<1;
-      key.position.z=-21.67-(active?Math.sin(within*Math.PI)*.018:0);
+      key.position.z=pad.keyRestZ-(active?Math.sin(within*Math.PI)*pad.travel:0);
       key.material.emissiveIntensity=active?1.15:.17;
      }
      const granted=p>=.999;
@@ -261,7 +262,7 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
      accessIndicator.material.emissive.setHex(granted?0x22ff7f:0x0b130f);
      accessIndicator.material.emissiveIntensity=granted?1.8:.2;
      this.status={pressed,entered,displayedCode:entered,
-      legibleDigits:accessKeys.length,granted,progress:p};
+      legibleDigits:accessKeys.length,granted,progress:p,keyFaces:accessKeys.map(k=>[k.position.x,k.position.y,k.position.z+pad.labelOffset]),housingBack:pad.housingBack,housingFront:pad.housingFront};
     }
    },
   facadeMaterials:{facade,steel,concrete,dark},
