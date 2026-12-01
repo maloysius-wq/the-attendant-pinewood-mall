@@ -191,24 +191,30 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
  */
 export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady=null,
  automaticLighting=true,architectureCandidate=localArchitectureCandidateV164(),openingStageReady=null}={}){
+ const loadStart=performance.now();
  const [building,catalog,frontWall]=await Promise.all([
   renderPinewoodV69({scene,chapter}),loadSceneCatalogV111(),
   Promise.resolve(frontWallReady)
  ]);
  let authored=null,architecture=null;
+ const baseReadyMs=performance.now()-loadStart;
  try{
+  const authoredStart=performance.now();
   const layout=await loadActiveSceneLayoutV111({catalog});
   authored=await attachAuthoredSceneV111(building,{
    ...layout,frontWall,automaticLighting
   });
   if(typeof window!=='undefined')
    window.__PINEWOOD_AUTHORED_SCENE_V111__=authored.getState();
-  const composed={...building,authored};
+  const composed={...building,authored,loadStagesV167:{...building.loadStagesV167,baseReadyMs,authoredMs:performance.now()-authoredStart}};
+  const architectureStart=performance.now();
   if(architectureCandidate&&authored.source==='published'){
    architecture=mountSharedArchitectureV164(composed,{stage:await Promise.resolve(openingStageReady)});
    // Film and game start from exactly the same pre-breaker state.
    architecture.setRuntimeCircuits([],chapter===1);
   }
+  composed.loadStagesV167.architectureMs=performance.now()-architectureStart;
+  composed.loadStagesV167.totalMs=performance.now()-loadStart;
   let disposed=false;
   composed.dispose=()=>{if(disposed)return;disposed=true;architecture?.dispose();authored.dispose();building.group.removeFromParent();building.dispose();};
   return composed;

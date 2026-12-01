@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three/build/three.module.js';
+import {mountGameplayBudgetV167} from '../mall/gameplay-budget-v167.js';
+test('stable light slots and render-only distant fixture hiding preserve original source state',()=>{
+ const scene=new THREE.Scene(),group=new THREE.Group();scene.add(group);
+ const camera=new THREE.PerspectiveCamera(60,1,.1,100);camera.updateMatrixWorld(true);
+ const make=(z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial());o.position.z=z;group.add(o);return o;};
+ const near=make(-5),far=make(-65),wall=make(-75),off=make(-5);off.visible=false;
+ const lamp=(z,intensity=1)=>{const l=new THREE.PointLight(0xffffff,intensity,8,2);l.position.z=z;group.add(l);return l;};
+ const a=lamp(-5,10),b=lamp(-8,6),c=lamp(-20,1),d=lamp(60,1),dark=lamp(-7,0),shadow=lamp(-5);shadow.castShadow=true;
+ const budget=mountGameplayBudgetV167({group,authored:{baseline:new Map([['near',near],['far',far],['off',off]])}},scene,{slots:2,fixtureDistance:45});
+ scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera);
+ assert.ok(near.visible&&!far.visible&&wall.visible&&!off.visible);assert.ok(a.visible&&b.visible&&!c.visible&&!d.visible&&!dark.visible&&shadow.visible);
+ assert.equal(budget.getState().kept+budget.getState().padded,2);
+ scene.onAfterRender({info:{render:{calls:12,triangles:99},programs:[]}},scene,camera);
+ assert.ok(far.visible&&c.visible&&d.visible&&dark.visible&&!off.visible);assert.equal(a.intensity,10);assert.equal(dark.intensity,0);
+ a.intensity=0;b.intensity=0;c.intensity=0;scene.onBeforeRender(null,scene,camera);
+ assert.equal(budget.getState().kept,0);assert.equal(budget.getState().padded,2);
+ scene.onAfterRender(null,scene,camera);assert.equal(a.intensity,0);
+ budget.setEnabled(false);scene.onBeforeRender(null,scene,camera);assert.ok(far.visible&&a.visible);
+ scene.onAfterRender(null,scene,camera);budget.dispose();
+ assert.equal(scene.children.filter(o=>o.name.startsWith('V167 zero')).length,0);
+ assert.ok(far.visible&&wall.visible&&!off.visible);
+});
