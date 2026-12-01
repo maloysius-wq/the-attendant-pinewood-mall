@@ -11,6 +11,7 @@ try{
  await page.goto(origin+'/review/architecture-v164/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>{const s=window.__PINEWOOD_ARCHITECTURE_V164__?.getState();return s&&(s.ready||s.errors.length)},null,{timeout:540000,polling:500});
  state=await page.evaluate(()=>window.__PINEWOOD_ARCHITECTURE_V164__.getState());assert.ok(state.ready,JSON.stringify(state.errors));
+ assert.equal(state.sky?.projection,'direct-equirectangular-v165');assert.equal(state.sky?.seam?.edgeDeltaAfter,0);
  const ext=state.manifest.exterior;assert.equal(ext.upgrade.version,165);assert.equal(ext.doorWidth,1.78);assert.equal(ext.parkingStalls,196);assert.equal(ext.upgrade.siteIslands,6);assert.ok(ext.upgrade.wetAsphalt&&ext.upgrade.frontParts>75&&ext.upgrade.sideParts>100);
  for(const view of ['frontOblique','serviceApproach','annexExterior']){await page.evaluate(view=>window.__PINEWOOD_ARCHITECTURE_V164__.setComparison({view,fill:false,enabled:true}),view);await page.screenshot({path:dir+'/'+view+'.png',timeout:240000});}
  assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);assert.deepEqual(failed,[]);

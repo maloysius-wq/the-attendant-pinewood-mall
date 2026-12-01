@@ -6,6 +6,31 @@ import {installParkingPropsV84} from './parking-props-v84.js';
 import {ENTRY_CODE,keypadCenter} from './keypad-spec-v72.mjs';
 import {localArchitectureCandidateV164} from '../mall/architecture-candidate-v164.mjs';
 import {featherStormSkyTextureV164} from './storm-sky-seam-v164.mjs';
+// Draw the original local panorama directly, camera-relative, without
+// equirectangular-to-cubemap conversion or a finite-world sky horizon.
+function installDirectStormSkyV165(scene,texture){
+ texture.mapping=THREE.UVMapping;
+ texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.ClampToEdgeWrapping;
+ texture.needsUpdate=true;
+ const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.BackSide,
+  depthWrite:false,depthTest:false,fog:false,toneMapped:false});
+ material.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 vStormDirection165;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   vStormDirection165=position;
+   gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.0);
+   gl_Position.z=gl_Position.w;
+  `);
+  s.fragmentShader='varying vec3 vStormDirection165;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   vec3 stormDir165=normalize(vStormDirection165);
+   vec2 stormUV165=vec2(atan(stormDir165.z,stormDir165.x)*.159154943091895+.5,
+    asin(clamp(stormDir165.y,-1.0,1.0))*.318309886183791+.5);
+   diffuseColor*=texture2D(map,stormUV165);
+  `);
+ };material.customProgramCacheKey=()=> 'v165_direct_storm_panorama';
+ const sky=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),material);
+ sky.name='V165 direct storm panorama';sky.frustumCulled=false;sky.renderOrder=-10000;
+ scene.add(sky);return sky;
+}
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const lit=(color,intensity=.4)=>new THREE.MeshStandardMaterial({color,roughness:.73,emissive:color,emissiveIntensity:intensity});
@@ -277,8 +302,11 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
  const exteriorReady=Promise.all([environmentReady,sidewalkReady,stormSkyReady]).then(([status,sidewalk,sky])=>{
   // The v37 atmosphere sets a fallback flat color while loading. Apply the
   // panoramic midnight cloud texture only AFTER it finishes to avoid a race.
-  if(sky.texture)scene.background=sky.texture;
-  status.sidewalk=sidewalk;status.sky={state:sky.state,file:sky.file||null,...(sky.seam?{seam:sky.seam}:{})};
+  if(sky.texture){
+   if(seamlessSky)installDirectStormSkyV165(scene,sky.texture);
+   else scene.background=sky.texture;
+  }
+  status.sidewalk=sidewalk;status.sky={state:sky.state,file:sky.file||null,...(sky.seam?{seam:sky.seam,projection:'direct-equirectangular-v165'}:{})};
   return status;
  });
  stage.assetReady=useImportedLandscape
