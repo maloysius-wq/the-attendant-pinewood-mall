@@ -9,7 +9,7 @@ test('production New Game starts the approved local cinematic, not a review-only
  assert.match(html,/<section id="pwm-opening" hidden role="dialog"/);
  assert.match(html,/data-intro-preload/);
  const intro=html.search(/src="\.\/opening\/intro-v65\.js\?v=\d+(?:-[a-z0-9]+)*"/);
- const game=html.indexOf('src="./game.js"');
+ const game=html.search(/src="\.\/game\.js(?:\?v=\d+)?"/);
  assert.ok(intro>=0&&game>intro,'approved cinematic must load ahead of the game module');
  const script=readFileSync(new URL('../opening/intro-v65.js',import.meta.url),'utf8');
  assert.match(script,/document\.addEventListener\('click',intercept,true\)/);

@@ -1,5 +1,6 @@
 import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
+import {mountFilmVisibilityV166,filmEntryVisibleV166} from './film-visibility-v166.js';
 import {makeOpeningScene} from './scene.js?v=83-door5-keypad85';
 import {installAbandonedFacadeV65} from './facade-v65.js?v=65';
 import {enlargeImportedLandscapeV64} from './landscape-scale-v64.js?v=64';
@@ -176,7 +177,11 @@ class Intro{
    const originalPos=this.camera.position.clone(),originalQuat=this.camera.quaternion.clone();
    this.camera.position.set(11.8,1.73,-25.2);
    this.camera.lookAt(5,2.4,-34);
+   // Compile only the real vestibule, not the other floors and stores.
+   this.filmVisibility=mountFilmVisibilityV166(interior);
+   this.filmVisibility.setEntryVisible(true);
    this.renderer.render(this.interiorScene,this.camera);
+   this.filmVisibility.setEntryVisible(false);
    // Compile the licensed keypad hand under the same opaque cover as the
    // real mall, so the physical contact animation cannot flash on first use.
    this.camera.position.set(13.25,1.63,-20.73);
@@ -309,21 +314,21 @@ class Intro{
  }
  frame(now){
   if(this.finished)return;
-  const delta=clamp((now-this.last)/1000,0,.12);this.last=now;
+  const clockDelta=Math.max(0,(now-this.last)/1000),delta=clamp(clockDelta,0,.12);this.last=now;
   if(!this.paused){
    if(this.scrubOverride!==null){
     this.elapsed=this.scrubOverride;
    }else if(this.audio&&!this.audioFailed){
     if(this.audio.ended){
-     this.postroll+=delta;
+     this.postroll+=clockDelta;
      this.elapsed=this.voiceSeconds+this.postroll;
     }else if(!this.audio.paused||this.audio.currentTime>.001){
      // Never pretend the voice has advanced while the browser is still
      // decoding or waiting for the first packet.
      if(this.audio.currentTime<.01){
-      this.startupWait+=delta;
+      this.startupWait+=clockDelta;
       if(this.startupWait>8){
-       this.audio.pause();this.audioFailed=true;this.elapsed+=delta;
+       this.audio.pause();this.audioFailed=true;this.elapsed+=clockDelta;
       }else this.elapsed=0;
      }else{
       this.startupWait=0;
@@ -331,10 +336,10 @@ class Intro{
      }
     }else{
      // If the browser blocks autoplay, keep the text-only cinematic moving.
-     this.startupWait+=delta;
-     if(this.startupWait>2){this.audioFailed=true;this.elapsed+=delta;}
+     this.startupWait+=clockDelta;
+     if(this.startupWait>2){this.audioFailed=true;this.elapsed+=clockDelta;}
     }
-   }else this.elapsed+=delta;
+   }else this.elapsed+=clockDelta;
    this.renderCaption();
    // The authored fixture animates on the actual cinematic frame clock, so
    // Pause freezes electrical flickers with the camera/audio timeline.
@@ -365,12 +370,14 @@ class Intro{
     this.keypadReach?.update(accessProgress,this.line.id==='lights',this.camera);
     if(!this.reduced){const a=this.stage.rain.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=delta*11.6;if(a[i]<.1)a[i]+=12.9;}this.stage.rain.geometry.attributes.position.needsUpdate=true;}
     const throughDoor=this.camera.position.z< -22.55;
+    this.filmVisibility?.setEntryVisible(filmEntryVisibleV166({cue:this.line.id,z:this.camera.position.z,doorOpen:pose.doorOpen}));
     this.root.dataset.renderWorld=throughDoor?'unified-mall':'exterior';
     // Keep the media clock and controls responsive; film needs at most 30 rendered frames/s.
     if(now-this.lastVisualAt>=1000/30-1){
      if(Number.isFinite(this.lastVisualAt))this.maxVisualGapMs=Math.max(this.maxVisualGapMs,now-this.lastVisualAt);
      this.lastVisualAt=now;this.visualFrames++;
      this.renderer.render(this.stage.scene,this.camera);
+     this.stageDrawCalls=this.renderer.info.render.calls;this.stageTriangles=this.renderer.info.render.triangles;
      if(this.handheld?.raised){
       this.renderer.autoClear=false;
       this.renderer.clearDepth();
@@ -386,7 +393,7 @@ class Intro{
   this.raf=requestAnimationFrame(this.frame);
  }
  togglePause(){
-  this.paused=!this.paused;if(this.audio){if(this.paused)this.audio.pause();else this.audio.play().catch(()=>{});}
+  this.paused=!this.paused;this.last=performance.now();if(this.audio){if(this.paused)this.audio.pause();else this.audio.play().catch(()=>{});}
   if(this.paused)this.ambience.pause();else this.ambience.resume();
   this.root.querySelector('[data-intro-pause]').textContent=this.paused?'Resume':'Pause';
   this.root.querySelector('[data-intro-pause]').setAttribute('aria-pressed',String(this.paused));
@@ -488,7 +495,7 @@ window.__PINEWOOD_OPENING_V34__={
  get startupStatus(){return active?{state:active.root.dataset.preloadState,
   firstFrameRendered:!!active.firstFrameRendered,preloading:active.preloading,
   voicedLineStarted:active.index>=0}:null;},
- get performanceV166(){return active?{recovery:active.recovery,bootMs:active.bootMs??null,visualFrames:active.visualFrames,maxVisualGapMs:active.maxVisualGapMs,pixelRatio:active.renderer?.getPixelRatio()??null,drawCalls:active.renderer?.info.render.calls??null,triangles:active.renderer?.info.render.triangles??null,programs:active.renderer?.info.programs?.length??null}:null;},
+ get performanceV166(){return active?{recovery:active.recovery,bootMs:active.bootMs??null,visualFrames:active.visualFrames,maxVisualGapMs:active.maxVisualGapMs,pixelRatio:active.renderer?.getPixelRatio()??null,drawCalls:active.stageDrawCalls??active.renderer?.info.render.calls??null,triangles:active.stageTriangles??active.renderer?.info.render.triangles??null,visibility:active.filmVisibility?.getState()??null,programs:active.renderer?.info.programs?.length??null}:null;},
  get serviceEntryGeometry(){
   const entry=active?.stage?.serviceEntry;
   if(!entry)return null;

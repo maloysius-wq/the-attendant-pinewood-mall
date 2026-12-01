@@ -17,10 +17,16 @@ try{
  const state=await page.evaluate(()=>({world:window.__PINEWOOD_OPENING_V34__.cinematicWorld,perf:window.__PINEWOOD_OPENING_V34__.performanceV166}));
  assert.equal(state.world.architectureVersion,null);assert.ok(state.world.interiorReady);assert.equal(state.perf.recovery,true);assert.ok(state.perf.pixelRatio<=.85);
  report.initial=state;
+ assert.ok(state.perf.visibility.excluded>1000,'unseen interior excluded');
+ assert.equal(state.perf.visibility.entryVisible,false);
  // Real uninterrupted media-driven opening, no seek, scrub, pause or skip.
  const filmStart=performance.now(),seen=new Set();
  while(performance.now()-filmStart<420000){
   const p=await page.evaluate(()=>{const q=window.__PINEWOOD_OPENING_V34__;return {active:q.active,index:q.index,total:q.total,cue:q.cue,perf:q.performanceV166};});
+  if(p.active&&p.perf?.drawCalls!=null&&p.index>=0&&p.index<=7){
+   report.maxExteriorCalls=Math.max(report.maxExteriorCalls||0,p.perf.drawCalls);
+   assert.ok(p.perf.drawCalls<1500,'exterior still submits too many hidden draws: '+p.perf.drawCalls);
+  }
   if(!seen.has(p.index)){seen.add(p.index);report.samples.push({elapsedMs:performance.now()-filmStart,...p});await writeFile(dir+'/report.json',JSON.stringify(report,null,2));}
   if(!p.active&&p.index>=p.total){report.filmFinished=true;break;}
   await page.waitForTimeout(750);
