@@ -72,9 +72,9 @@ function enamelPrint(s){
  c.fillStyle='#93785c';c.fillRect(0,0,2048,13);
  c.fillRect(0,282,2048,5);
  c.textAlign='center';c.textBaseline='middle';
- c.fillStyle='#d6cbb5';c.font='bold 126px Georgia,serif';
+ c.fillStyle='#e5dcc6';c.font='bold 151px Arial,sans-serif';
  c.fillText(s.name,1024,121,1870);
- c.fillStyle='#aaa18c';c.font='bold 45px Arial,sans-serif';
+ c.fillStyle='#d0c5aa';c.font='bold 61px Arial,sans-serif';
  c.fillText(s.subtitle,1024,237,1900);
  // Print distress is fixed to the wall-mounted original enamel itself.
  for(let i=0;i<90;i++){

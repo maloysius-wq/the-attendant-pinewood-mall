@@ -1,3 +1,5 @@
+import {detailProfileV178} from './storm-motion-v178.mjs';
+import {CinematicStepsV178} from './cinematic-steps-v178.js';
 import {graphicsProfileV175,styleAnalogCanvasV175,rendererStateV175} from '../mall/graphics-profile-v175.mjs';
 import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
@@ -51,7 +53,7 @@ class Intro{
    this.recovery=performanceModeV166();this.graphicsProfile=graphicsProfileV175();this.lastVisualAt=-Infinity;this.bootStarted=performance.now();this.maxVisualGapMs=0;this.visualFrames=0;
   this.ambience=new OpeningAmbience();
   this.eyeRig=new HumanCameraRig();this.lastCameraPose=null;
-  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setPixelRatio(renderPixelRatioV166(w,h,devicePixelRatio||1,this.recovery,this.graphicsProfile));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
+  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setPixelRatio(renderPixelRatioV166(w,h,devicePixelRatio||1,this.recovery,this.activeDetailProfile||this.graphicsProfile));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
   this.keydown=e=>{
    if(this.preloading){
     if(e.key==='Tab'){e.preventDefault();this.preloadSkip.focus();return;}
@@ -130,6 +132,7 @@ class Intro{
   // first voiced line and all scene animation wait until the first full frame.
   this.ambience.start();
   this.sfx=new OpeningCinematicSfx(this.ambience.ctx);
+  this.steps=new CinematicStepsV178(this.ambience.ctx);
   // Prime Renee's FIRST clip silently from the New Game gesture, so a slow
   // 3D load cannot turn voice playback into blocked post-gesture autoplay.
   this.primedVoice=this.lineAudio(this.lines[0].id);
@@ -143,7 +146,7 @@ class Intro{
  async prepareAssets(){
   try{
    const [environment,interior]=await Promise.all([
-    this.stage.assetReady,this.interiorReady,this.handheld.handLoad,this.keypadReach.ready,this.ambience.ready,this.sfx.ready
+    this.stage.assetReady,this.interiorReady,this.handheld.handLoad,this.keypadReach.ready,this.ambience.ready,this.sfx.ready,this.steps.ready
    ]);
    this.interiorBuilding=interior;
    if(this.finished){this.disposeScenes();return;}
@@ -371,8 +374,13 @@ class Intro{
      :this.index>7?1:0;
     this.stage.accessPad.update(accessProgress);
     this.keypadReach?.update(accessProgress,this.line.id==='lights',this.camera);
-    if(!this.reduced){const a=this.stage.rain.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]-=delta*11.6;if(a[i]<.1)a[i]+=12.9;}this.stage.rain.geometry.attributes.position.needsUpdate=true;}
     const throughDoor=this.camera.position.z< -22.55;
+    this.stage.storm.update(delta,{inside:throughDoor,reduced:this.reduced});
+    this.stage.surroundings.group.visible=!throughDoor;
+    if(this.stage.scene.fog?.isFogExp2)this.stage.scene.fog.density=throughDoor?.012:.021;
+    this.steps?.update(pose,{inside:throughDoor,scrubbing:this.scrubOverride!==null});
+    const detail=detailProfileV178(this.graphicsProfile,{phone:this.handheld?.raised,cue:this.line.id,phase:pose.phase});
+    if(detail!==(this.activeDetailProfile||this.graphicsProfile)){this.activeDetailProfile=detail;this.resize();}
     this.filmVisibility?.setEntryVisible(filmEntryVisibleV166({cue:this.line.id,z:this.camera.position.z,doorOpen:pose.doorOpen}));
     this.root.dataset.renderWorld=throughDoor?'unified-mall':'exterior';
     // Keep the media clock and controls responsive; film needs at most 30 rendered frames/s.
@@ -426,7 +434,7 @@ class Intro{
   try {
    if(this.audio){this.audio.pause();this.audio.removeAttribute('src');this.audio.load();}
    if(this.primedVoice){this.primedVoice.pause();this.primedVoice.removeAttribute('src');this.primedVoice.load();this.primedVoice=null;}
-   this.sfx?.destroy();this.ambience.destroy();
+   this.steps?.destroy();this.sfx?.destroy();this.ambience.destroy();
    this.handheld?.dispose();
    if(this.stage?.canonicalMall)this.stage.scene.remove(this.stage.canonicalMall);
    this.disposeScenes();
@@ -564,6 +572,7 @@ window.__PINEWOOD_OPENING_V34__={
    architectureCircuits:active.interiorBuilding?.architectureV164?.getRuntimeCircuits()??null
   }:null;},
  get handheldPhone(){return active?.handheld?.status||null;},
+ get atmosphereV178(){return active?.stage&&['localhost','127.0.0.1'].includes(location.hostname)?{storm:active.stage.storm.state(),surroundings:active.stage.surroundings.state(),fog:active.stage.scene.fog?.density,detail:active.activeDetailProfile||active.graphicsProfile,steps:active.steps?.status}:null;},
  get graphicsV175(){return active?.renderer&&['localhost','127.0.0.1'].includes(location.hostname)?rendererStateV175(active.renderer):null;},
  qaRenderNow(){
   if(!location.pathname.includes('/review/')||!active?.renderer)return false;
@@ -656,7 +665,7 @@ window.__PINEWOOD_OPENING_V34__={
   if(!active?.stage)return null;
   let meshes=0,signs=[];
   active.stage.scene.traverse(o=>{if(o.isMesh)meshes++;if(o.userData?.openingWallPaper)signs.push({text:o.userData.openingWallPaper,position:o.position.toArray()});});
-  return {meshCount:meshes,wallNotices:signs,rainParticles:active.stage.rain.geometry.attributes.position.count,doorAngle:active.stage.pivot.rotation.y};
+  return {meshCount:meshes,wallNotices:signs,rainParticles:active.stage.storm?.state().count??active.stage.rain.geometry.attributes.position.count,doorAngle:active.stage.pivot.rotation.y};
  },
  async preview(){if(active&&!active.finished)return;const [script,voices]=await loadResources();active=new Intro(script,voices,{preview:true});},
  seek(index){return active?.seek(index)||false;},

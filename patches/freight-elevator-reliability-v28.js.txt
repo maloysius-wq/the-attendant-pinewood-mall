@@ -12,13 +12,13 @@ function applyFreightElevatorReliabilityV28(source){
     "  attachElevatorPiece(left,'elevatorWall',new THREE.Vector3(.09,2.80,.92),new THREE.Vector3(0,1.40,0),new THREE.Euler(0,Math.PI/2,0));",
 `  const elevatorDoorSteelV28=new THREE.MeshStandardMaterial({color:0x444a50,roughness:.36,metalness:.68});
   const elevatorDoorInsetV28=new THREE.MeshStandardMaterial({color:0x20252a,roughness:.52,metalness:.48});
-  const leftDoorVisualV28=addBox(left,new THREE.Vector3(0,1.40,0),new THREE.Vector3(.10,2.80,.92),elevatorDoorSteelV28);leftDoorVisualV28.userData.freightDoorLeafV28='left';
+  const leftDoorVisualV28=addBox(left,new THREE.Vector3(0,1.40,0),new THREE.Vector3(.10,2.80,.93),elevatorDoorSteelV28);leftDoorVisualV28.userData.freightDoorLeafV28='left';
   addBox(left,new THREE.Vector3(-.056,1.40,0),new THREE.Vector3(.018,2.52,.72),elevatorDoorInsetV28);
   for(let y=.30;y<2.58;y+=.33)addBox(left,new THREE.Vector3(-.068,y,0),new THREE.Vector3(.012,.025,.68),elevatorDoorSteelV28);`
   );
   replaceOnce('right freight door leaf',
     "  attachElevatorPiece(right,'elevatorWall',new THREE.Vector3(.09,2.80,.92),new THREE.Vector3(0,1.40,0),new THREE.Euler(0,Math.PI/2,0));",
-`  const rightDoorVisualV28=addBox(right,new THREE.Vector3(0,1.40,0),new THREE.Vector3(.10,2.80,.92),elevatorDoorSteelV28);rightDoorVisualV28.userData.freightDoorLeafV28='right';
+`  const rightDoorVisualV28=addBox(right,new THREE.Vector3(0,1.40,0),new THREE.Vector3(.10,2.80,.93),elevatorDoorSteelV28);rightDoorVisualV28.userData.freightDoorLeafV28='right';
   addBox(right,new THREE.Vector3(-.056,1.40,0),new THREE.Vector3(.018,2.52,.72),elevatorDoorInsetV28);
   for(let y=.30;y<2.58;y+=.33)addBox(right,new THREE.Vector3(-.068,y,0),new THREE.Vector3(.012,.025,.68),elevatorDoorSteelV28);`
   );

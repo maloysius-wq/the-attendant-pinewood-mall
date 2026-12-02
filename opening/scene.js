@@ -1,3 +1,4 @@
+import {makeStormV178,installSurroundingsV178} from './atmosphere-v178.js';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {upgradeOpeningSceneV37} from './environment-v37.js?v=83-door5';
 import {installMallPlantersV63} from './landscape-v63.js?v=81';
@@ -54,9 +55,9 @@ function canvasText(title,lines,opt={}){
  for(let i=0;i<55;i++){c.fillStyle='rgba(25,20,19,.055)';c.fillRect((i*97)%cv.width,(i*173)%cv.height,i%3+1,1);}
  c.lineWidth=5;c.strokeStyle='rgba(43,39,34,.55)';c.strokeRect(28,28,cv.width-56,cv.height-56);
  c.fillStyle=opt.accent||'#7b3338';c.fillRect(48,55,cv.width-96,13);
- c.textAlign='left';c.fillStyle=opt.fg||'#242b30';c.font='bold '+Math.floor(cv.width*.052)+'px Arial';
- let yy=135;for(const t of title.split('\n')){c.fillText(t,58,yy);yy+=52;}
- c.font=Math.floor(cv.width*.032)+'px Arial';yy+=32;
+ c.textAlign='left';c.fillStyle=opt.fg||'#242b30';c.font='bold '+Math.floor(cv.width*.070)+'px Arial';
+ let yy=135;for(const t of title.split('\n')){c.fillText(t,58,yy);yy+=66;}
+ c.font='bold '+Math.floor(cv.width*.038)+'px Arial';yy+=32;
  for(const line of lines){const words=line.split(' ');let row='';for(const word of words){const next=row?row+' '+word:word;if(c.measureText(next).width>cv.width-110){c.fillText(row,58,yy);row=word;yy+=40;}else row=next;}c.fillText(row,58,yy);yy+=69;}
  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
 }
@@ -237,12 +238,9 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
  lamp(scene,-17,3,-17.4,0x93b6c0,1.4,24);
  lamp(scene,1,3.8,-33,0xd6d3c0,2.8,18);
  scene.add(new THREE.HemisphereLight(0xb8cad4,0x373631,2.4));scene.add(new THREE.AmbientLight(0x8ba19b,.58));
- // Atmospheric rain dots. No ambience audio yet.
- const rainCount=1500,positions=new Float32Array(rainCount*3);
- for(let i=0;i<rainCount;i++){positions[i*3]=((i*41.71)%108)-54;positions[i*3+1]=((i*17.23)%13)+.3;positions[i*3+2]=((i*29.31)%55)-11;}
- const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(positions,3));
- const rain=new THREE.Points(geom,new THREE.PointsMaterial({color:0x93aec0,size:.055,transparent:true,opacity:.52,depthWrite:false}));world.add(rain);
- const stage={scene,world,pivot,rain,car,parkingPaint,retiredInteriorMeshes:useAbandonedFacade?0:1,
+ const storm=makeStormV178(world),rain=storm.rain;
+ const surroundings=installSurroundingsV178(world);
+ const stage={scene,world,pivot,rain,storm,surroundings,car,parkingPaint,retiredInteriorMeshes:useAbandonedFacade?0:1,
    accessPad:{
     status:{pressed:0,entered:'',displayedCode:'',legibleDigits:accessKeys.length,granted:false,progress:0},
     update(progress){

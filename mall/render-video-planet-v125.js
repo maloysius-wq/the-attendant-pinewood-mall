@@ -45,20 +45,20 @@ function labelTexture(assets,label,{heading='',background='#303a49',ink='#e5d5bd
   ctx.strokeRect(35+i*11,45+i*15,width-70-i*22,height*.45-i*27);
  }
  ctx.globalAlpha=1;ctx.fillStyle=ink;ctx.textAlign='center';
- ctx.font='bold '+Math.floor(width*.11)+'px Georgia,serif';
+ ctx.font='bold '+Math.floor(width*.11)+'px Arial,sans-serif';
  if(width/height>1.5){
   // A long retail fascia requires ONE horizontal title. The former portrait
   // formatter placed a 225px-tall typeface on two 29px-spaced baselines:
   // real desktop screenshots caught overlapping words on the identity sign.
-  ctx.font='bold '+Math.floor(Math.min(height*.44,width*.1))+'px Georgia,serif';
+  ctx.font='bold '+Math.floor(Math.min(height*.51,width*.12))+'px Arial,sans-serif';
   ctx.fillText(label,width/2,height*.53,width*.9);
-  ctx.font='bold '+Math.floor(Math.min(height*.15,width*.027))+'px Arial,sans-serif';
+  ctx.font='bold '+Math.floor(Math.min(height*.20,width*.036))+'px Arial,sans-serif';
   ctx.fillText(heading,width/2,height*.82,width*.9);
  }else{
   const lines=label.split(' '),mid=Math.ceil(lines.length/2);
   ctx.fillText(lines.slice(0,mid).join(' '),width/2,height*.65,width*.88);
   ctx.fillText(lines.slice(mid).join(' '),width/2,height*.76,width*.88);
-  ctx.font='bold '+Math.floor(width*.051)+'px Arial,sans-serif';
+  ctx.font='bold '+Math.floor(width*.066)+'px Arial,sans-serif';
   ctx.fillText(heading,width/2,height*.87,width*.88);
  }
  ctx.fillStyle='#f5e8c4';ctx.fillRect(18,height*.93,width-36,5);

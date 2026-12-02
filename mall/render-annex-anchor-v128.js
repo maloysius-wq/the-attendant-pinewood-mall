@@ -36,9 +36,9 @@ function textTexture(assets,title,subtitle,{background='#273e3c',ink='#e0d9bd',w
  ctx.fillStyle=background;ctx.fillRect(0,0,width,height);
  ctx.fillStyle='#ad936f';ctx.fillRect(14,12,width-28,7);
  ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.font='bold '+Math.floor(height*.285)+'px Georgia,serif';
+ ctx.font='bold '+Math.floor(height*.34)+'px Arial,sans-serif';
  ctx.fillText(title,width/2,height*.40,width*.89);
- ctx.font='bold '+Math.floor(height*.122)+'px Arial,sans-serif';
+ ctx.font='bold '+Math.floor(height*.17)+'px Arial,sans-serif';
  ctx.fillText(subtitle,width/2,height*.76,width*.87);
  for(let i=0;i<50;i++){
   const x=(i*107+27)%(width-20),y=(i*79+17)%(height-10);

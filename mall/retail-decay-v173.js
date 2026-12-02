@@ -58,10 +58,10 @@ function noticeTexture(profile,i){
  const c=document.createElement('canvas');c.width=512;c.height=384;const ctx=c.getContext('2d');
  ctx.fillStyle='#bbb29a';ctx.fillRect(0,0,512,384);
  ctx.strokeStyle='#4f4638';ctx.lineWidth=6;ctx.strokeRect(18,18,476,348);
- ctx.textAlign='center';ctx.fillStyle='#682e27';ctx.font='bold 32px Arial';
+ ctx.textAlign='center';ctx.fillStyle='#682e27';ctx.font='bold 42px Arial';
  const words=profile.notice.split(' ');let row='',y=105;
- for(const w of words){const next=row?row+' '+w:w;if(ctx.measureText(next).width>430){ctx.fillText(row,256,y);row=w;y+=45;}else row=next;}
- ctx.fillText(row,256,y);ctx.fillStyle='#4b4437';ctx.font='bold 23px Arial';ctx.fillText(profile.sub,256,254);ctx.font='19px Arial';ctx.fillText('PINEWOOD PROPERTY MANAGEMENT',256,306);
+ for(const w of words){const next=row?row+' '+w:w;if(ctx.measureText(next).width>430){ctx.fillText(row,256,y);row=w;y+=49;}else row=next;}
+ ctx.fillText(row,256,y);ctx.fillStyle='#4b4437';ctx.font='bold 29px Arial';ctx.fillText(profile.sub,256,254,460);ctx.font='bold 23px Arial';ctx.fillText('PINEWOOD PROPERTY MANAGEMENT',256,306,460);
  for(let n=0;n<190;n++){ctx.fillStyle=n%3?'rgba(55,38,23,.065)':'rgba(224,215,190,.12)';ctx.fillRect((n*173+i*49)%512,(n*103+i*23)%384,2+n%15,2+n%7);}
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;return texture;
 }
