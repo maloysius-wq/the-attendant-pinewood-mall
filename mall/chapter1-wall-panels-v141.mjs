@@ -21,7 +21,7 @@ export const PANEL_BASE_Y_V141=1.05; // actual imported .68m cabinet, lamp +.48m
 // and on the rear service landing. Resolve against actual masonry, never place
 // on storefront glass, a shutter, or a fictional partition.
 const preferences={A:{room:'central_gallery',x:6,z:-49,site:'Public emergency feed near contractor arrival'},B:{room:'west_gallery',x:-26,z:-79,site:'West retail branch beside tenant service masonry'},C:{room:'freight_lobby',x:16,z:-116,site:'Freight branch beside the recessed landing'}};
-const eligible=w=>w.bottom===0&&w.top>=2.1&&w.thickness>=.19&&w.end-w.start>=1.2&&!/glass|lintel|header|spandrel|shutter|kick|counter|railing|gate/.test(w.role);
+const eligible=w=>w.bottom===0&&w.top>=2.1&&w.thickness>=.19&&w.end-w.start>=2.05&&!/glass|lintel|header|spandrel|shutter|kick|counter|railing|gate/.test(w.role);
 let canonicalSites;
 function chooseSites(){
  if(canonicalSites)return canonicalSites;
@@ -33,6 +33,7 @@ function chooseSites(){
    const nearest=Math.max(w.start+.65,Math.min(w.end-.65,u));
    for(const along of [...new Set([nearest,(w.start+w.end)/2,w.start+.65,w.end-.65])]){
     if(along<w.start+.55||along>w.end-.55)continue;
+    if(![along+.94,along-.94].some(n=>n>w.start+.47&&n<w.end-.47))continue;
     const offset=w.thickness/2+1.48;
     const approach=w.axis==='x'?{x:w.at+normal*offset,z:along}:{x:along,z:w.at+normal*offset};
     if(layout.roomAt(approach.x,approach.z)!==p.room||!layout.canStand(approach.x,approach.z))continue;
@@ -86,7 +87,7 @@ export function mountedPanelSitesV141(layout=buildGameplayLayoutV70({chapter:1})
   if(m.axis==='x'&&Math.abs(Math.sin(m.yaw)-m.normal)>1e-7||
      m.axis==='z'&&Math.abs(Math.cos(m.yaw)-m.normal)>1e-7)
    errors.push(id+' original front face does not point toward player');
-  panels.push({id,wall,site:m.site,room:m.room,wallFace,back,position:target,
+  panels.push({id,wall,site:m.site,room:m.room,wallFace,back,mount:{axis:m.axis,normal:m.normal,along:m.along,yaw:m.yaw},position:target,
    yaw:m.yaw,approach:stand,clearDistance:distance,geometry:'original imported breaker cabinet 0.56×0.68×0.19m'});
  }
  return {panels,errors};
