@@ -2,7 +2,7 @@
 import {FACADE_V68} from './facade-plan-v68.mjs';
 import {BENCH_ASSET_V120,BIN_ASSET_V163,PLANTER_ASSET_V163,publicAmenityBoundsV163,publicAmenitiesV163} from './gallery-amenities-v120.mjs';
 const b=FACADE_V68.boarded;
-export const ENTRY_V180=Object.freeze({x:b.x,x1:b.x-b.width/2,x2:b.x+b.width/2,frontZ:FACADE_V68.originalFrontZ,innerZ:-28.2,openingX1:-17,openingX2:7,height:b.height,ceilingY:5.95,wallTop:6.04,mallJunctionZ:-43});
+export const ENTRY_V180=Object.freeze({x:b.x,x1:b.x-b.width/2,x2:b.x+b.width/2,frontZ:FACADE_V68.originalFrontZ,innerZ:-28.2,openingX1:-17,openingX2:7,height:b.height,ceilingY:6.05,wallTop:6.14,mallJunctionZ:-43});
 const e=ENTRY_V180;
 const wall=(id,axis,at,start,end,bottom,top,thickness,role)=>({id:'v180_'+id,axis,at,start,end,bottom,top,thickness,material:role==='v180-entry-glass'?'glass':'concrete',role});
 export function entranceWallsV180(){return [
