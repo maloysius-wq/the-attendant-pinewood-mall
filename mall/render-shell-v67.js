@@ -1,3 +1,4 @@
+import {renderEntranceLobbyV180} from './render-entrance-lobby-v180.js';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {constructPhysicalShell,validatePhysicalShell} from './physical-shell-v67.mjs';
@@ -54,6 +55,8 @@ function wallMesh(group,w,mats){
     w.role==='food-court-shutter'?mats.shutter:
     w.role==='food-court-kick'?mats.shopKick:
     w.role==='food-court-pier'||w.role==='food-court-header'||w.role==='food-court-return'?mats.shopMasonry:
+    w.role==='v180-entry-boarded'?mats.gate:
+    w.role==='v180-entry-glass'?mats.checkpointGlass:
     w.role==='checkpoint-glass'?mats.checkpointGlass:
     w.role==='checkpoint-partition'||w.role==='checkpoint-header'?mats.checkpointMasonry:
     w.role==='staff-shutter'?mats.shutter:
@@ -273,7 +276,8 @@ export async function renderConstructionScene({scene,chapter=1}={}){
   shells.find(s=>s.level==='G').ceilings,shells.find(s=>s.level==='G').annexCorridor);
  const galleryColumnsVisuals=renderGalleryColumnsV118(geometryGroups.G,shells.find(s=>s.level==='G').galleryColumns,mats);
  const foodCourtVisuals=renderFoodCourtV119(geometryGroups.G,shells.find(s=>s.level==='G').foodCourt);
- const publicAmenitiesVisuals=await renderGalleryAmenitiesV120(geometryGroups.G,shells.find(s=>s.level==='G').galleryAmenities);
+ const publicAmenitiesVisuals=await renderGalleryAmenitiesV120(geometryGroups.G,shells.find(s=>s.level==='G').galleryAmenities,shells.find(s=>s.level==='G').lobbyV180.amenities);
+ const lobbyVisuals=renderEntranceLobbyV180(geometryGroups.G,shells.find(s=>s.level==='G').lobbyV180);
  const anchorRetailVisuals=await renderAnchorRetailV121(geometryGroups.G,shells.find(s=>s.level==='G').anchorRetail);
  const anchorIdentityVisuals=await renderAnchorIdentityV122(group,
   shells.find(s=>s.level==='G').anchorIdentity,shells.find(s=>s.level==='G').ceilings);
@@ -308,6 +312,7 @@ export async function renderConstructionScene({scene,chapter=1}={}){
   galleryColumnsV118:galleryColumnsVisuals.manifest,
   foodCourtV119:foodCourtVisuals.manifest,
   galleryAmenitiesV120:publicAmenitiesVisuals.manifest,
+  lobbyV180:{...lobbyVisuals.manifest,amenities:publicAmenitiesVisuals.lobbyManifest},
   anchorRetailV121:anchorRetailVisuals.manifest,
   anchorIdentityV122:anchorIdentityVisuals.manifest,
   anchorStockV123:anchorStockVisuals.manifest,
@@ -335,10 +340,10 @@ export async function renderConstructionScene({scene,chapter=1}={}){
   setChapter(next){
    for(const g of gates.children)g.visible=g.userData.closedOutsideChapterOne?next!==1:next<g.userData.minChapter;
   },
-  setRoofVisible(value){roofs.visible=!!value;ceilings.visible=!!value;annexCorridorVisuals.ceilingRoot.visible=!!value;anchorIdentityVisuals.root.visible=!!value;cassetteCastleVisuals.ceilingRoot.visible=!!value;videoPlanetVisuals.ceilingRoot.visible=!!value;sunburstArcadeVisuals.ceilingRoot.visible=!!value;annexAnchorVisuals.ceilingRoot.visible=!!value},
+  setRoofVisible(value){roofs.visible=!!value;ceilings.visible=!!value;lobbyVisuals.overhead.visible=!!value;annexCorridorVisuals.ceilingRoot.visible=!!value;anchorIdentityVisuals.root.visible=!!value;cassetteCastleVisuals.ceilingRoot.visible=!!value;videoPlanetVisuals.ceilingRoot.visible=!!value;sunburstArcadeVisuals.ceilingRoot.visible=!!value;annexAnchorVisuals.ceilingRoot.visible=!!value},
   dispose(){
    scene.remove(group);
-   retailRuns.dispose();storefrontVisuals.dispose();closedBayVisuals.dispose();checkpointVisuals.dispose();staffServiceVisuals.dispose();annexCorridorVisuals.dispose();foodCourtVisuals.dispose();publicAmenitiesVisuals.dispose();anchorRetailVisuals.dispose();anchorIdentityVisuals.dispose();anchorStockVisuals.dispose();cassetteCastleVisuals.dispose();videoPlanetVisuals.dispose();sunburstArcadeVisuals.dispose();annexAnchorVisuals.dispose();northFirebreakVisuals.dispose();
+   lobbyVisuals.dispose();retailRuns.dispose();storefrontVisuals.dispose();closedBayVisuals.dispose();checkpointVisuals.dispose();staffServiceVisuals.dispose();annexCorridorVisuals.dispose();foodCourtVisuals.dispose();publicAmenitiesVisuals.dispose();anchorRetailVisuals.dispose();anchorIdentityVisuals.dispose();anchorStockVisuals.dispose();cassetteCastleVisuals.dispose();videoPlanetVisuals.dispose();sunburstArcadeVisuals.dispose();annexAnchorVisuals.dispose();northFirebreakVisuals.dispose();
    group.traverse(o=>{if(o.geometry)o.geometry.dispose()});
    for(const texture of Object.values(t))texture.dispose();
    mats.sunburstCarpet.map.dispose();

@@ -60,7 +60,7 @@ function printDirectory(plan,face){
  }
  ctx.strokeStyle='#9a8c6e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(60,1149);ctx.lineTo(700,1149);ctx.stroke();
  label('EAST WING  ·  STAFF ACCESS ONLY',w/2,1191,27,'#c7b891');
- label(plan.id==='main_entrance_directory'?'SOUTH ATRIUM DIRECTORY':'NORTH ATRIUM DIRECTORY',w/2,1262,25);
+ label(plan.id==='v180_public_directory'?'MAIN ENTRY DIRECTORY':plan.id==='main_entrance_directory'?'SOUTH ATRIUM DIRECTORY':'NORTH ATRIUM DIRECTORY',w/2,1262,25);
  label('PINEWOOD PROPERTY MANAGEMENT',w/2,1348,20,'#a79b7e');
  ctx.fillStyle='#d4c6a512';for(let i=0;i<85;i++)ctx.fillRect((i*173+7)%w,(i*97+13)%h,2+(i%6),1+(i%3));
  return {texture:canvasTexture(canvas),layout};
@@ -208,7 +208,7 @@ function placeWayfinding(g,entry,mats,textures){
   x:c.x,z:c.z,height:2.59,period:'1989-wall-mounted-direction'};
 }
 
-export async function renderGalleryAmenitiesV120(ground,plan=GALLERY_AMENITIES_V120){
+export async function renderGalleryAmenitiesV120(ground,plan=GALLERY_AMENITIES_V120,lobby=null){
  if(!ground?.isObject3D)throw Error('V120 requires actual source ground-floor group');
  const issues=validateGalleryAmenitiesV120(plan);
  if(issues.length)throw Error('V120 source amenity layout failed: '+issues.join(' | '));
@@ -224,11 +224,12 @@ export async function renderGalleryAmenitiesV120(ground,plan=GALLERY_AMENITIES_V
  agePlantSources(potGLB,shrubGLB,mats.owned);
  const planterManifest=plan.planters.map(f=>fitPlanter(group,potGLB,shrubGLB,f,mats));
  const directoryManifest=plan.directories.map(d=>placeDirectory(group,d,mats,textures));
+ const lobbyManifest=lobby?{benches:lobby.benches.map(f=>fitActualFixture(group,benchGLB,f,BENCH_ASSET_V120,'bench')),bins:lobby.bins.map(f=>fitActualFixture(group,binGLB,f,BIN_ASSET_V163,'bin')),planters:lobby.planters.map(f=>fitPlanter(group,potGLB,shrubGLB,f,mats)),directories:lobby.directories.map(f=>placeDirectory(group,f,mats,textures))}:null;
  const signs=plan.wayfinding.map(s=>placeWayfinding(group,s,mats,textures));
  // No half-loaded objects may be visible before all source model and map
  // materials are validated and measured.
  ground.add(group);
- return {group,manifest:{benches:benchManifest,bins:binManifest,planters:planterManifest,directories:directoryManifest,wayfinding:signs},
+ return {group,lobbyManifest,manifest:{benches:benchManifest,bins:binManifest,planters:planterManifest,directories:directoryManifest,wayfinding:signs},
   dispose(){
    ground.remove(group);
    textures.forEach(t=>t.dispose());
