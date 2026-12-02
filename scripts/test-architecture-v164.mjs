@@ -76,7 +76,7 @@ import {architectureServiceV164,validateServiceV164} from '../mall/architecture-
 test('eight service rooms preserve all three real shaft apertures and five source service cells',()=>{
  const G=constructPhysicalShell({level:'G',chapter:6}),p=architectureServiceV164(G);
  assert.deepEqual(validateServiceV164(p,G),[]);
- assert.equal(p.area,1594);assert.equal(p.rooms.length,8);assert.ok(Math.abs(p.ceilingArea-1524.5)<.001);
+ assert.equal(p.area,1594);assert.equal(p.rooms.length,8);assert.ok(Math.abs(p.ceilingArea-(1594-52.248))<.001);
  assert.equal(p.sourceCells,5);assert.equal(p.sourceCabinets,5);
  assert.ok(p.parts.length>50);assert.ok(p.faces.length>15);
  const forced=[{x1:65,x2:85,z1:-108,z2:-97,y1:3.1,y2:3.4}];
@@ -90,7 +90,7 @@ test('measured section removes actual redundant slab and masonry volumes without
  const before=JSON.stringify(shells),q=architectureSectionV164(shells);
  assert.deepEqual(validateSectionV164(q,shells),[]);assert.equal(JSON.stringify(shells),before);
  assert.equal(q.overlapArea,387);assert.ok(Math.abs(q.removedSlabVolume-66.78)<.001);
- assert.equal(q.pairs.length,7);assert.equal(q.stairs.length,2);assert.equal(q.finishes.length,16);
+ assert.equal(q.pairs.length,7);assert.equal(q.stairs.length,2);assert.equal(q.finishes.length,shells.filter(s=>s.level!=='G').reduce((n,s)=>n+s.ceilings.length,0));
  assert.ok(q.parts.filter(b=>b.id.startsWith('freight_')).every(b=>b.x1>=18.5&&b.x2<=22.5&&b.z1>=-115.8&&b.z2<=-110.5));
  assert.ok(q.slabs.find(s=>s.room==='east_gallery').pieces.some(b=>Math.abs(b.top-b.bottom-.02)<.001));
 });

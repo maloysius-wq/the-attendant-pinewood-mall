@@ -1,3 +1,4 @@
+import {freightShaftOpeningV172,freightShaftWallsV172,freightLandingClosureV172} from './freight-shaft-v172.mjs';
 import {MALL} from './masterplan-v66.mjs';
 import {planStorefrontsV115,storefrontPhysicalWallsV115,validateStorefrontsV115} from './storefront-plan-v115.mjs';
 import {SEALED_BAYS_V116,sealedBayWallsV116,validateSealedBaysV116} from './sealed-bay-plan-v116.mjs';
@@ -232,7 +233,7 @@ function verticalTransitions(level){
  return MALL.links.filter(l=>l.type!=='passage'&&[room(l.from)?.level,room(l.to)?.level].includes(level))
   .map(l=>({id:l.from+'__'+l.to,from:l.from,to:l.to,type:l.type,at:l.at,
    levels:[room(l.from).level,room(l.to).level],minChapter:l.minChapter,
-   shaft:l.type==='elevator'?rect(18.5,22.5,-115.8,-110.5):undefined}));
+   shaft:l.type==='elevator'?freightShaftOpeningV172():undefined}));
 }
 function fixture(id,model,roomId,x,z,targetHeight){
  return {id,model,room:roomId,x,z,y:levelData(room(roomId).level).y,targetHeight};
@@ -247,7 +248,7 @@ export function employeeExitApronV164(){
 function floorPlates(level){
  const y=levelData(level).y;
  if(level==='G'){
-  const holeLift=rect(18.5,22.5,-115.8,-110.5),holeStair=rect(30.5,33.5,-115.5,-108);
+  const holeLift=freightShaftOpeningV172(),holeStair=rect(30.5,33.5,-115.5,-108);
   // V119 is a genuine original-floor MATERIAL CHANGE, not a second tiled
   // sheet on top of the public terrazzo. Subtract the measured food-court
   // footprint from the original slab, then replace that exact same y=0
@@ -297,13 +298,13 @@ function ceilingPlates(level){
   // Both previously exposed bare upper slabs. Fit real room undersides,
   // without capping the freight shaft, fire stairs, mezzanine overlook or
   // laying two coincident panels across intentionally overlapping corridors.
-  const skipped=level==='B1'?new Set(['freight_b1','b1_stair']):
+  const skipped=level==='B1'?new Set(['b1_stair']):
    new Set(['m1_stair','mezz_hall']);
   const covered=[],result=[];
   for(const r of MALL.rooms.filter(r=>r.level===level&&!skipped.has(r.id))){
    const bounds=rect(r.x1,r.x2,r.z1,r.z2);
    const y=levelData(level).y+(level==='B1'?3.35:2.9);
-   for(const [i,p] of pieces(bounds,covered).entries())
+   for(const [i,p] of pieces(bounds,level==='B1'?[...covered,freightShaftOpeningV172()]:covered).entries())
     result.push({...p,id:r.id+'_ceiling_'+i,room:r.id,
      y,thickness:.18,material:'plaster-ceiling'});
    covered.push(bounds);
@@ -312,7 +313,7 @@ function ceilingPlates(level){
  }
 
  const holes=[
-  rect(18.5,22.5,-115.8,-110.5), // freight lift
+  freightShaftOpeningV172(), // measured cab platform
   rect(30.5,33.5,-115.5,-108),   // basement fire stair
   rect(49.7,52.3,-114.5,-104.0) // administrative mezzanine stair
  ];
@@ -480,8 +481,10 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
  const v135Walls=level==='G'?westRearSourceWallsV135([...existingWalls,...v129Walls,...v131Walls,...v133Walls]):[];
  const v136Walls=level==='G'?[realWestFacadeReturnV136([...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls])]:[];
  shell.walls=[...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls,...v136Walls];
- shell.walls.push(...structuralClosuresV164(shell));
+ shell.walls.push(...structuralClosuresV164(shell),...freightShaftWallsV172(level,shell.y));
+ if(level==='B1')shell.walls.push(freightLandingClosureV172(level,shell.y));
  shell.gates=insertGates(shell);
+ if(level==='G'){shell.freightLandingClosureV172=freightLandingClosureV172(level,shell.y);if(chapter!==1)shell.gates.push(shell.freightLandingClosureV172);}
  return shell;
 }
 function crossLine(w,a,b){

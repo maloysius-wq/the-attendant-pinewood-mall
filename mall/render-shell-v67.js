@@ -262,6 +262,8 @@ export async function renderConstructionScene({scene,chapter=1}={}){
      (w.id==='gate_east_exit'?6:2);
   }
  }
+ const landing=wallMesh(gates,shells.find(s=>s.level==='G').freightLandingClosureV172,mats);
+ landing.userData.closedOutsideChapterOne=true;landing.visible=chapter!==1;
  const storefrontVisuals=renderStorefrontsV115(geometryGroups.G,shells.find(s=>s.level==='G').storefronts);
  const closedBayVisuals=renderSealedBaysV116(geometryGroups.G,shells.find(s=>s.level==='G').closedBays);
  const checkpointVisuals=renderVestibuleCheckpointV117(geometryGroups.G,shells.find(s=>s.level==='G').checkpoint);
@@ -328,7 +330,7 @@ export async function renderConstructionScene({scene,chapter=1}={}){
     ceilings:shells.find(s=>s.level==='G').ceilings.filter(c=>c.id.startsWith('v131_'))},
   geometryErrors:[],firstFrameFullyLoaded:true,
   setChapter(next){
-   for(const g of gates.children)g.visible=next<g.userData.minChapter;
+   for(const g of gates.children)g.visible=g.userData.closedOutsideChapterOne?next!==1:next<g.userData.minChapter;
   },
   setRoofVisible(value){roofs.visible=!!value;ceilings.visible=!!value;annexCorridorVisuals.ceilingRoot.visible=!!value;anchorIdentityVisuals.root.visible=!!value;cassetteCastleVisuals.ceilingRoot.visible=!!value;videoPlanetVisuals.ceilingRoot.visible=!!value;sunburstArcadeVisuals.ceilingRoot.visible=!!value;annexAnchorVisuals.ceilingRoot.visible=!!value},
   dispose(){
