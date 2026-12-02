@@ -1,3 +1,5 @@
+import {stairFloorOpeningV174,galleryWallJoinsV174} from './structural-joins-v174.mjs';
+import {planRetailRunsV174,retailRunBoundsV174} from './retail-runs-v174.mjs';
 import {freightShaftOpeningV172,freightShaftWallsV172,freightLandingClosureV172} from './freight-shaft-v172.mjs';
 import {MALL} from './masterplan-v66.mjs';
 import {planStorefrontsV115,storefrontPhysicalWallsV115,validateStorefrontsV115} from './storefront-plan-v115.mjs';
@@ -229,6 +231,11 @@ export function mezzStairFloorOpeningV164(){
  const stair=makeStairs(link),last=stair.steps.at(-1);
  return rect(last.x-1.3,last.x+1.3,-114.5,Math.round((last.z+last.depth/2)*10000)/10000);
 }
+export function basementStairFloorOpeningV174(){
+ const link=MALL.links.find(l=>l.type==='stairs'&&l.from==='b1_stair'&&l.to==='security');
+ if(!link)throw Error('Missing basement stair');
+ return stairFloorOpeningV174(makeStairs(link));
+}
 function verticalTransitions(level){
  return MALL.links.filter(l=>l.type!=='passage'&&[room(l.from)?.level,room(l.to)?.level].includes(level))
   .map(l=>({id:l.from+'__'+l.to,from:l.from,to:l.to,type:l.type,at:l.at,
@@ -248,7 +255,7 @@ export function employeeExitApronV164(){
 function floorPlates(level){
  const y=levelData(level).y;
  if(level==='G'){
-  const holeLift=freightShaftOpeningV172(),holeStair=rect(30.5,33.5,-115.5,-108);
+  const holeLift=freightShaftOpeningV172(),holeStair=basementStairFloorOpeningV174();
   // V119 is a genuine original-floor MATERIAL CHANGE, not a second tiled
   // sheet on top of the public terrazzo. Subtract the measured food-court
   // footprint from the original slab, then replace that exact same y=0
@@ -298,13 +305,12 @@ function ceilingPlates(level){
   // Both previously exposed bare upper slabs. Fit real room undersides,
   // without capping the freight shaft, fire stairs, mezzanine overlook or
   // laying two coincident panels across intentionally overlapping corridors.
-  const skipped=level==='B1'?new Set(['b1_stair']):
-   new Set(['m1_stair','mezz_hall']);
+  const skipped=level==='B1'?new Set():new Set(['mezz_hall']);
   const covered=[],result=[];
   for(const r of MALL.rooms.filter(r=>r.level===level&&!skipped.has(r.id))){
    const bounds=rect(r.x1,r.x2,r.z1,r.z2);
    const y=levelData(level).y+(level==='B1'?3.35:2.9);
-   for(const [i,p] of pieces(bounds,level==='B1'?[...covered,freightShaftOpeningV172()]:covered).entries())
+   for(const [i,p] of pieces(bounds,level==='B1'?[...covered,freightShaftOpeningV172(),rect(30.5,33.5,-115.5,-108)]:covered).entries())
     result.push({...p,id:r.id+'_ceiling_'+i,room:r.id,
      y,thickness:.18,material:'plaster-ceiling'});
    covered.push(bounds);
@@ -409,8 +415,8 @@ function fixtures(level){
  if(level==='G')return [
   fixture('dry_fountain_art','assets/vendor/runtime/8cefa5be6dbaf538/pavement-fountain.glb','central_gallery',0,-71,2.0),
   fixture('cassette_register','assets/vendor/runtime/6aeac44b7c9c0f17/cash-register.glb','cassette_castle',-38,-80,.3),
-  fixture('checkpoint_counter_desk','assets/vendor/runtime/47206cda3d12810c/desk.glb','service_vestibule',14.86,-30.85,.62),
-  fixture('checkpoint_office_chair','assets/vendor/runtime/47ff560e83dfc315/Chair.glb','service_vestibule',15.20,-32.85,.75),
+  fixture('checkpoint_counter_desk','assets/vendor/runtime/47206cda3d12810c/desk.glb','service_vestibule',14.86,-30.85,.74),
+  fixture('checkpoint_office_chair','assets/vendor/runtime/47ff560e83dfc315/Chair.glb','service_vestibule',15.20,-32.85,.88),
   fixture('security_desk','assets/vendor/runtime/47206cda3d12810c/desk.glb','security',37,-109,.76),
   fixture('breakroom_table','assets/vendor/runtime/a69293dc3a9140d3/table.glb','break_room',74,-93,.75),
   ...STAFF_SERVICE_FIXTURES_V127.map(f=>({...f,y:0})),
@@ -483,6 +489,8 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
  shell.walls=[...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls,...v136Walls];
  shell.walls.push(...structuralClosuresV164(shell),...freightShaftWallsV172(level,shell.y));
  if(level==='B1')shell.walls.push(freightLandingClosureV172(level,shell.y));
+ shell.walls.push(...galleryWallJoinsV174(shell));
+ shell.retailRunsV174=level==='G'?planRetailRunsV174(shell):[];
  shell.gates=insertGates(shell);
  if(level==='G'){shell.freightLandingClosureV172=freightLandingClosureV172(level,shell.y);if(chapter!==1)shell.gates.push(shell.freightLandingClosureV172);}
  return shell;
@@ -518,6 +526,7 @@ export function isSegmentBlocked(shell,from,to){
   // with the gameplay AABB colliders, including the open staff kitchen.
   (shell.staffFixtures||[]).some(f=>distanceToSegment2D(f,from,to)<f.collisionRadius)||
   (shell.anchorStock||[]).filter(f=>!f.support).some(f=>distanceToSegment2D(f,from,to)<f.collisionRadius)||
+  (shell.retailRunsV174||[]).some(f=>{const b=retailRunBoundsV174(f);let low=0,high=1;for(const [p,d,min,max] of [[from.x,to.x-from.x,b.minX,b.maxX],[from.z,to.z-from.z,b.minZ,b.maxZ]]){if(Math.abs(d)<EPS){if(p<=min||p>=max)return false;continue;}const a=(min-p)/d,c=(max-p)/d;low=Math.max(low,Math.min(a,c));high=Math.min(high,Math.max(a,c));if(low>=high)return false;}return low<high;})||
   (shell.cassetteCastle?.fixtures||[]).some(f=>distanceToSegment2D(f,from,to)<f.collisionRadius)||
    (shell.videoPlanet?.fixtures||[]).some(f=>distanceToSegment2D(f,from,to)<f.collisionRadius)||
    (shell.sunburstArcade?.fixtures||[]).some(f=>arcadeSegmentBlockedV159(f,from,to))||

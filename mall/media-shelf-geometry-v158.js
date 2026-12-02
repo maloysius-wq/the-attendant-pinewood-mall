@@ -110,6 +110,21 @@ export function makeMeasuredMediaRackV158(source,{id,targetHeight,yaw=0,radius,r
  if(d.y<.05)throw Error('Invalid original open shelf '+id);
  const scale=targetHeight/d.y;model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);
  b=box(model);d=size(b);
+ // Wider full-height retail bays, limited by the real reserved footprint.
+ // Scale along the normalized facing-frame width, then resample supports.
+ if(targetHeight>=2.0&&d.x<1.35){
+  const width=Math.min(1.35,2*Math.sqrt(Math.max(0,(radius+.005)**2-(d.z/2)**2)));
+  if(width>d.x+.01){
+   const frame=new THREE.Group();frame.add(model);frame.scale.x=width/d.x;
+   frame.updateMatrixWorld(true);
+   // Apply world-width through a parent, preserving source axes.
+   return finishMeasuredRackV174(frame,{id,yaw,radius,resources,front,scores});
+  }
+ }
+ return finishMeasuredRackV174(model,{id,yaw,radius,resources,front,scores});
+}
+function finishMeasuredRackV174(model,{id,yaw,radius,resources,front,scores}){
+ let b=box(model),d=size(b);
  if(Math.hypot(d.x/2,d.z/2)>radius+.015)throw Error('Full-size media rack exceeds its physical footprint '+id+' '+JSON.stringify(d.toArray()));
  const c=center(b);model.position.x-=c.x;model.position.y-=b.min.y;model.position.z-=c.z;model.updateMatrixWorld(true);
  b=box(model);

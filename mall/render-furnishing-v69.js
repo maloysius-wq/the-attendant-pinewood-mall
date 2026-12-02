@@ -81,7 +81,8 @@ function fitModel(scene,f,mediaResources){
  const widthCap=f.support?f.maxWidth:1.32*f.radius;
  const depthCap=f.support?f.maxDepth:1.32*f.radius;
  const byHeight=size.y>.00001?f.targetHeight/size.y:Number.POSITIVE_INFINITY;
- const scale=media?1:Math.min(byHeight,widthCap/Math.max(size.x,.00001),depthCap/Math.max(size.z,.00001));
+ const fullHeightFits=!f.support&&Number.isFinite(byHeight)&&Math.hypot(size.x,size.z)*byHeight/2<=f.radius+.015;
+  const scale=media?1:fullHeightFits?byHeight:Math.min(byHeight,widthCap/Math.max(size.x,.00001),depthCap/Math.max(size.z,.00001));
  if(!Number.isFinite(scale)||scale<=0)throw Error('Cannot fit '+f.id);
  // A mathematically valid footprint can still make a real cabinet or
  // machine look like a toy. Fail visibly instead of shrinking silently.

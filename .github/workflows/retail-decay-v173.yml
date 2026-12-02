@@ -1,18 +1,6 @@
 name: V173 retail abandonment and keypad contact
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/retail-decay-v173.js'
-      - 'mall/architecture-shared-v164.js'
-      - 'opening/keypad-spec-v72.mjs'
-      - 'opening/keypad-reach-v72.js'
-      - 'opening/scene.js'
-      - 'opening/parking-layout-v84.mjs'
-      - 'scripts/test-retail-decay-v173.mjs'
-      - 'scripts/smoke-retail-decay-v173.mjs'
-      - 'scripts/smoke-keypad-contact-v173.mjs'
-      - '.github/workflows/retail-decay-v173.yml'
+  # V173 is published; manual historical verification only.
   workflow_dispatch:
 permissions:
   contents: read
