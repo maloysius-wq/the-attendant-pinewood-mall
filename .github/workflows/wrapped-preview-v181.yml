@@ -1,7 +1,7 @@
-name: V181 Wrapped model acquisition and review verification
+name: V183 Wrapped darkness, skeletal jitter and corruption review
 on:
   push:
-    branches: ['review/v181-wrapped-attendant']
+    branches: ['review/v183-attendant-corruption']
     paths:
       - '.github/workflows/wrapped-preview-v181.yml'
       - 'review/attendant-v181/preview.js'
@@ -11,11 +11,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: wrapped-preview-v181
+  group: wrapped-preview-v183
   cancel-in-progress: true
 jobs:
   review:
-    if: github.ref == 'refs/heads/review/v181-wrapped-attendant'
+    if: github.ref == 'refs/heads/review/v183-attendant-corruption'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
@@ -45,7 +45,7 @@ jobs:
           git add review/attendant-v181/wrapped-source.zip review/attendant-v181/PROVENANCE.md
           if ! git diff --cached --quiet; then
             git commit -m 'V181: pin genuine creator CC0 Wrapped source archive'
-            git push origin HEAD:review/v181-wrapped-attendant
+            git push origin HEAD:review/v183-attendant-corruption
           fi
       - run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v181.log 2>&1 &
