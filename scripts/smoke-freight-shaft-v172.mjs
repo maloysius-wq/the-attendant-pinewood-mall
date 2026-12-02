@@ -28,7 +28,11 @@ try{
  await checkpoint('closed',initial);assert.deepEqual(initial.origin,[18.43,0,-113]);assert.ok(initial.platformReady&&!initial.shaftBlocked&&initial.doorBlocked&&initial.approachStandable);
  const power=await page.evaluate(()=>{const q=window.__PINEWOOD_CH1_V137_QA__;const circuits=Array.from({length:3},()=>q.operateNextActualCircuitForTest().current);const denied=q.attemptActualFreightForTest();q.collectActualServiceKeyForTest();return {circuits,denied,accepted:q.attemptActualFreightForTest()};});
  await checkpoint('power-and-key',power);assert.deepEqual(power.circuits,[1,2,3]);assert.equal(power.denied.result,false);assert.equal(power.accepted.result,true);
- await page.waitForFunction(()=>{const s=window.__PINEWOOD_V112_QA__.getFreightForTest();return s.doorState==='waiting'&&!s.doorBlocked;},null,{timeout:90000,polling:500});
+ // Advance the actual original elevator state machine using fixed simulation
+ // steps on localhost; software rendering can otherwise take minutes for
+ // one second of capped game time. No direct door state or collision edits.
+ const stepped=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.advanceFreightOpeningForTest());
+ await checkpoint('opening-stepped',stepped);assert.equal(stepped.doorState,'waiting');assert.ok(!stepped.doorBlocked&&stepped.openFraction>=.985);
  const open=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.getFreightForTest());await checkpoint('open',open);assert.ok(open.platformReady&&open.boardingStandable&&!open.shaftBlocked&&!open.doorBlocked);
  await page.screenshot({path:dir+'/open-freight.png',timeout:90000,animations:'disabled'});
  const boarded=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.boardFreightForTest());await checkpoint('boarded',boarded);assert.ok(boarded.x>19.08&&['closing','ride'].includes(boarded.state));
