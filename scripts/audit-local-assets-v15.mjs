@@ -113,3 +113,9 @@ for(const protectedMarker of [
 ])if(!source.includes(protectedMarker))fail('protected pre-v15 runtime marker missing: '+protectedMarker);
 await syntaxCheck(source);
 console.log(`Local Assets v15 PASS: ${entries.length} top-level assets plus dependencies are present and hash-verified; Three.js/Pako are local including the exact pinned Three.js r180 core dependency; final runtime model, PBR, music and authored asset loads contain no external media URL; protected v14/elevator/fountain/audio invariants survive; syntax is valid.`);
+
+// V184 uses the same previously approved local source archive, never remote runtime media.
+const wrappedBytes=await readFile('review/attendant-v181/wrapped-source.zip');if(sha256(wrappedBytes)!=='ae8e0203e6b887dcc072521ca5a04c96858280a25e4b4559f1fc1e3669c4ca92')fail('V184 Wrapped archive hash mismatch');
+const wrappedRuntime=await readFile('mall/attendant-runtime-v184.js','utf8');if(!wrappedRuntime.includes("new URL('../review/attendant-v181/wrapped-source.zip',import.meta.url)")||/https?:\/\//.test(wrappedRuntime))fail('V184 non-local creature dependency');
+for(const path of ['vendor/three/examples/jsm/loaders/FBXLoader.js','vendor/three/examples/jsm/utils/SkeletonUtils.js','vendor/three/examples/jsm/libs/fflate.module.js'])if(!(await readFile(path)).length)fail('V184 local loader missing '+path);
+console.log('V184 authentic local archive PASS');

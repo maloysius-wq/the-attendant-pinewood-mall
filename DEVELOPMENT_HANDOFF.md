@@ -1,5 +1,9 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
+## V184 actual Attendant replacement (2026-12-02)
+
+V182 corrected entrance and breaker A passed all five gates at d75be0a and merged 0edc480738aeb4eaa2e62c22099738809414ff25. V183 live Pages #46977277280; owner approved Wrapped preview at darkness multiplier 0.45. V184 uses exact pinned creator archive, original skinned 1200 triangles, white eyes fitted to actual head, physical jitter, black motes, restrained echoes. Keep existing AI root, navigation, decoy/grace, original audio and contact/LOS; source-bound sight scream hold, nervous walk, intermittent actual stationary watch, frantic run, lunge at valid contact, impact after .78s only if still physically valid. All six genuine clips remain loaded, wall slam reserved for future authored behavior. Local asset hash audit and focused desktop actual gameplay verification required. No story reinterpretation. Not live yet.
+
 ## V182 entrance revision (2026-12-02)
 
 V180 verified and live Pages #46971779893, V181 standalone Wrapped preview live Pages #46973157317 (main da2415e744dd848511cee0c350c73e5130416e3a). User likes new entrance, wants full 5.7m exterior boarded bank reproduced inside, matching panels, braces and fasteners, no intermediate or mall-facing doorway wall. V182 raises original lobby ceiling and side walls, removes redundant inner glass and opens rear edge to west walk and atrium, retains closed exterior, contractor entrance and furniture. Verify source and real browser geometry and navigation, plus V177 regressions before release. V181 unchanged. V182 full entrance browser test passed #46976372689; V177 regression discovered lost A mounting wall. Move A to actual boarded_lobby side masonry near x5.4 z-40.5 with source-bound route validation, preserve B/C and route span. V183 independent preview passed #46976531202 and merged d2d71a0952c4c9882918e383e244ff6b3e230e14.

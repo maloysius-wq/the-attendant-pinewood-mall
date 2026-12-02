@@ -1,0 +1,46 @@
+name: V184 actual Wrapped Attendant animation and contact
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/attendant-runtime-v184.js'
+      - 'mall/attendant-rules-v184.mjs'
+      - 'scripts/test-attendant-v184.mjs'
+      - 'scripts/smoke-attendant-v184.mjs'
+      - '.github/workflows/attendant-v184.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: attendant-v184-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  actor:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check mall/attendant-runtime-v184.js
+          node --check game.js
+          node --test scripts/test-attendant-v184.mjs
+          node scripts/audit-runtime.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v184.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-attendant-v184.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v184-attendant
+          path: artifacts/v184-attendant/
+          retention-days: 14

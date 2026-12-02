@@ -2,7 +2,7 @@
 
 ## V181 review-only Wrapped character
 
-- `review/attendant-v181/wrapped-source.zip` — **The Wrapped** by Codyanka, CC0 1.0 Universal as explicitly stated on the [creator's asset page](https://codyanka.itch.io/the-wrapped). Unmodified `TheWrapper V2.zip`, SHA-256 `ae8e0203e6b887dcc072521ca5a04c96858280a25e4b4559f1fc1e3669c4ca92`. Contains the original 1,200-triangle FBX, diffuse material texture and Blender file. All six actual embedded animation clips remain intact; review-only local runtime. No live enemy changes.
+- `review/attendant-v181/wrapped-source.zip` — **The Wrapped** by Codyanka, CC0 1.0 Universal as explicitly stated on the [creator's asset page](https://codyanka.itch.io/the-wrapped). Unmodified `TheWrapper V2.zip`, SHA-256 `ae8e0203e6b887dcc072521ca5a04c96858280a25e4b4559f1fc1e3669c4ca92`. Contains the original 1,200-triangle FBX, diffuse material texture and Blender file. All six actual embedded animation clips remain intact; locally served original archive. V184 also uses this same pinned archive for the actual gameplay Attendant; no external runtime fetch.
 
 All third-party visual and audio assets used by this build were selected because their source licensing could be verified as **Creative Commons Zero (CC0 1.0)** unless otherwise noted below.
 
