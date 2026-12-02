@@ -1,3 +1,4 @@
+import {graphicsProfileV175,styleAnalogCanvasV175,rendererStateV175} from '../mall/graphics-profile-v175.mjs';
 import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {mountFilmVisibilityV166,filmEntryVisibleV166} from './film-visibility-v166.js';
@@ -47,10 +48,10 @@ class Intro{
   this.scrubOverride=null;this.audioFailed=false;this.postroll=0;this.startupWait=0;
   this.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   this.canvasSlot=this.root.querySelector('.pwm-render');this.last=performance.now();
-   this.recovery=performanceModeV166();this.lastVisualAt=-Infinity;this.bootStarted=performance.now();this.maxVisualGapMs=0;this.visualFrames=0;
+   this.recovery=performanceModeV166();this.graphicsProfile=graphicsProfileV175();this.lastVisualAt=-Infinity;this.bootStarted=performance.now();this.maxVisualGapMs=0;this.visualFrames=0;
   this.ambience=new OpeningAmbience();
   this.eyeRig=new HumanCameraRig();this.lastCameraPose=null;
-  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setPixelRatio(renderPixelRatioV166(w,h,devicePixelRatio||1,this.recovery));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
+  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setPixelRatio(renderPixelRatioV166(w,h,devicePixelRatio||1,this.recovery,this.graphicsProfile));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
   this.keydown=e=>{
    if(this.preloading){
     if(e.key==='Tab'){e.preventDefault();this.preloadSkip.focus();return;}
@@ -118,9 +119,10 @@ class Intro{
    this.phoneScene.add(handsetKey);
    this.handheld=new HandheldCheckInPhone(this.phoneCamera);
    this.keypadReach=new KeypadReachHandV72(this.phoneCamera,this.handheld,this.stage.scene);
-   this.renderer=new THREE.WebGLRenderer({antialias:!this.recovery,alpha:false,powerPreference:'high-performance'});
+   this.renderer=new THREE.WebGLRenderer({antialias:!this.recovery&&this.graphicsProfile==='original',alpha:false,powerPreference:'high-performance'});
    this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
    this.renderer.toneMappingExposure=1.20;
+   styleAnalogCanvasV175(this.renderer.domElement,this.graphicsProfile);
    this.canvasSlot.append(this.renderer.domElement);this.resize();
   }catch(e){this.root.classList.add('pwm-no-webgl');this.initError=e;
    console.warn('Opening in accessible fallback:',e);}
@@ -562,6 +564,7 @@ window.__PINEWOOD_OPENING_V34__={
    architectureCircuits:active.interiorBuilding?.architectureV164?.getRuntimeCircuits()??null
   }:null;},
  get handheldPhone(){return active?.handheld?.status||null;},
+ get graphicsV175(){return active?.renderer&&['localhost','127.0.0.1'].includes(location.hostname)?rendererStateV175(active.renderer):null;},
  qaRenderNow(){
   if(!location.pathname.includes('/review/')||!active?.renderer)return false;
   const arm=active.keypadReach?.root,renderer=active.renderer,gl=renderer.getContext();
