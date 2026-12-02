@@ -1,13 +1,13 @@
 import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {mountFilmVisibilityV166,filmEntryVisibleV166} from './film-visibility-v166.js';
-import {makeOpeningScene} from './scene.js?v=83-door5-keypad85';
+import {makeOpeningScene} from './scene.js?v=173';
 import {installAbandonedFacadeV65} from './facade-v65.js?v=65';
 import {enlargeImportedLandscapeV64} from './landscape-scale-v64.js?v=64';
 import {renderAuthoredPinewoodV111} from '../mall/authored-scene-v111.js';
 import {getCinematicFrontWallV90} from '../builder/room-wall-layout-v90.mjs';
 import {installDashboardClockV71} from './dashboard-clock-v71.js?v=83-clockvent';
-import {KeypadReachHandV72} from './keypad-reach-v72.js?v=81-fist85';
+import {KeypadReachHandV72} from './keypad-reach-v72.js?v=173';
 import {HumanCameraRig} from './camera-v65.js?v=83-door5-approach85';
 import {OpeningAmbience} from './ambience-v62.js?v=62';
 import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
@@ -531,8 +531,8 @@ window.__PINEWOOD_OPENING_V34__={
   get accessPad(){return active?.stage?.accessPad?.status||null;},
   get keypadView(){
    if(!active?.stage||!active.camera)return null;
-   const bounds=[[13.41,.94,-21.65],[13.89,.94,-21.65],
-    [13.41,1.82,-21.65],[13.89,1.82,-21.65]]
+   const bounds=[[13.41,.94,-21.697],[13.89,.94,-21.697],
+    [13.41,1.82,-21.697],[13.89,1.82,-21.697]]
     .map(p=>new THREE.Vector3(...p).project(active.camera));
    const xs=bounds.map(p=>(p.x+1)/2),ys=bounds.map(p=>(1-p.y)/2);
    const pad=active.stage.accessPad.status,reach=active.keypadReach?.status;

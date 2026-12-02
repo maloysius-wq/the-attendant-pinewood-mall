@@ -144,7 +144,8 @@ function facadeConstruction(stage,texture){
  }
  const placard=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.99),
   new THREE.MeshStandardMaterial({map:placardTexture(),roughness:1,side:THREE.DoubleSide}));
- placard.name='public entry CLOSED sign';placard.position.set(entryX,3.45,-21.22);g.add(placard);
+ structure('closed notice timber mounting board',entryX,3.45,-21.34,3.58,1.06,.14,darkBoard);
+ placard.name='public entry CLOSED sign';placard.position.set(entryX,3.45,-21.267);g.add(placard);
  structure('public entry abandoned step',entryX,.07,-20.92,11,.15,1.8,stained);
  // Two high narrow clerestory openings only; no repeating ground-floor glass.
  const windows=[-35.7,32.0];
@@ -157,7 +158,7 @@ function facadeConstruction(stage,texture){
  }
  // Late-70s institutional sign on an architectural backplate, not a flat
  // poster: mounted high enough to read over the car from the arrival lot.
- const signX=-10.5,signY=13.13,signZ=-21.86;
+ const signX=-10.5,signY=13.13,signZ=-21.872;
  structure('large vintage Pinewood Mall sign backplate',signX,signY,-22.015,27.4,3.67,.28,steel);
  const face=new THREE.Mesh(new THREE.PlaneGeometry(27.1,3.4),
   new THREE.MeshStandardMaterial({map:signTexture(),roughness:.86,emissive:0x352e20,emissiveIntensity:.17}));

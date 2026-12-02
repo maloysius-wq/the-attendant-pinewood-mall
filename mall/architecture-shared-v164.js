@@ -10,6 +10,7 @@ import {mountArchitectureServiceV164} from './render-architecture-service-v164.j
 import {mountArchitectureSectionV164} from './render-architecture-section-v164.js';
 import {mountArchitectureExteriorV164} from './render-architecture-exterior-v164.js';
 import {mountArchitectureLightingV164} from './render-architecture-lighting-v164.js';
+import {mountRetailDecayV173} from './retail-decay-v173.js';
 import {mountArchitectureLightBudgetV164} from './render-architecture-light-budget-v164.js';
 import {localArchitectureCandidateV164,localBuilderArchitectureV164} from './architecture-candidate-v164.mjs';
 export {localArchitectureCandidateV164};
@@ -28,6 +29,7 @@ export function mountSharedArchitectureV164(building,{stage=null,editorObjects=n
   add('eastWing',mountArchitectureEastWingV164);add('service',b=>mountArchitectureServiceV164(b,{editorObjects}));
   add('section',mountArchitectureSectionV164);add('exterior',b=>mountArchitectureExteriorV164(b,stage,{editorObjects}));
   add('lighting',b=>mountArchitectureLightingV164(b,{editorObjects}));
+  if(!editing)add('retailDecay',mountRetailDecayV173);
   lightBudget=mountArchitectureLightBudgetV164(building,{stage});
  }catch(e){lightBudget?.dispose();for(const l of layers.reverse())l.dispose();throw e;}
  const manifest={...parts.bay.manifest,...Object.fromEntries(Object.entries(parts).filter(([id])=>id!=='bay').map(([id,l])=>[id,l.manifest]))};
