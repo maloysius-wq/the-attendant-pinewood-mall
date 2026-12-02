@@ -24,7 +24,7 @@ export function styleAnalogCanvasV175(canvas,profile){
 }
 export function rendererStateV175(renderer){
  const canvas=renderer.domElement,gl=renderer.getContext(),rect=canvas.getBoundingClientRect();
- return {profile:canvas.dataset.analogV175||'original',buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],css:[rect.width,rect.height],antialias:gl.getContextAttributes()?.antialias??null,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,pixelRatio:renderer.getPixelRatio()};
+ return {profile:canvas.dataset.analogV175||'original',buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],css:[rect.width,rect.height],antialias:gl.getContextAttributes()?.antialias??null,imageRendering:typeof getComputedStyle==='function'?getComputedStyle(canvas).imageRendering:null,connected:canvas.isConnected,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,pixelRatio:renderer.getPixelRatio()};
 }
 export function bindGraphicsMenuV175(doc=typeof document==='undefined'?null:document,loc=typeof location==='undefined'?null:location){
  const select=doc?.getElementById('graphicsProfileV175'),apply=doc?.getElementById('applyGraphicsV175');

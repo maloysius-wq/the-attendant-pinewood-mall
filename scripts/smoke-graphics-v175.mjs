@@ -27,14 +27,15 @@ try{
  assert.equal(m.version,164);assert.equal(m.manifest.exterior.upgrade.version,165);assert.equal(m.manifest.humanScaleV174.version,174);assert.equal(m.manifest.retailDecay.version,173);
  report.scene={meshes:m.meshes,loadMs:m.loadMs};log('scene',report.scene);
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
- await page.waitForFunction(()=>document.querySelector('canvas[data-analog-v175]')?.getBoundingClientRect().width>=1200,null,{timeout:120000});
+ const actual=await page.evaluate(()=>window.__PINEWOOD_GRAPHICS_V175_QA__.getState());
+ log('gameplay-initial',actual);assertRetro(actual);assert.equal(actual.imageRendering,'pixelated');assert.ok(actual.connected);
  // Matched camera, same scene, lights, culling and geometry. Only the framebuffer changes.
  for(const profile of ['deep-analog','original','deep-analog']){
   const sample=await page.evaluate(async profile=>{
    const qa=window.__PINEWOOD_GRAPHICS_V175_QA__;qa.setProfileForTest(profile);
    const stamps=[];for(let i=0;i<6;i++)stamps.push(await new Promise(requestAnimationFrame));
    const deltas=stamps.slice(2).map((v,i)=>v-stamps[i+1]).sort((a,b)=>a-b);
-   return {profile,medianFrameMs:(deltas[1]+deltas[2])/2,intervals:deltas,render:qa.getState(),css:getComputedStyle(document.querySelector('canvas[data-analog-v175]')||document.querySelector('canvas')).imageRendering};
+   return {profile,medianFrameMs:(deltas[1]+deltas[2])/2,intervals:deltas,render:qa.getState(),css:qa.getState().imageRendering};
   },profile);
   if(profile==='deep-analog'){assertRetro(sample.render);assert.equal(sample.css,'pixelated');}
   else assert.ok(sample.render.buffer[0]*sample.render.buffer[1]>480*270);
