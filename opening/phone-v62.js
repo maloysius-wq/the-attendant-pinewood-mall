@@ -27,32 +27,32 @@ function drawApp(canvas,state){
  c.fillStyle='#152e37';c.fillRect(0,0,w,150);
  c.fillStyle='#a3d2ca';c.font='bold 25px Arial';c.fillText('FIELD SERVICE',38,67);
  c.fillStyle='#eaf3f1';c.font='bold 37px Arial';c.fillText('Dispatch',38,120);
- c.fillStyle='#97aab0';c.font='23px Arial';c.fillText('AFTER-HOURS  /  WO-28417',36,203);
+ c.fillStyle='#97aab0';c.font='bold 30px Arial';c.fillText('AFTER-HOURS  /  WO-28417',36,203,528);
  c.fillStyle='#ffffff';c.font='bold 39px Arial';c.fillText('PINEWOOD MALL',36,278);
- c.fillStyle='#b3c2c6';c.font='24px Arial';c.fillText('EMERGENCY ELECTRICAL',36,325);
+ c.fillStyle='#b3c2c6';c.font='bold 32px Arial';c.fillText('EMERGENCY ELECTRICAL',36,325,528);
  c.strokeStyle='#315058';c.lineWidth=2;c.beginPath();c.moveTo(36,361);c.lineTo(w-36,361);c.stroke();
  if(state==='ticket'){
-  c.fillStyle='#a7d2c6';c.font='bold 27px Arial';c.fillText('ASSIGNED SERVICE WORK',36,420);
+  c.fillStyle='#a7d2c6';c.font='bold 33px Arial';c.fillText('ASSIGNED SERVICE WORK',36,420);
   [['A','CONCOURSE LIGHTS'],['B','RETAIL / PA BRANCH'],['C','SERVICE / FREIGHT']].forEach(([id,label],i)=>{
    const y=466+i*130;paintRound(c,32,y,w-64,112,14,'#193039');
    c.fillStyle='#fad18c';c.font='bold 42px Arial';c.fillText(id,54,y+69);
-   c.fillStyle='#eaf3f1';c.font='bold 24px Arial';c.fillText(label,116,y+66);
+   c.fillStyle='#eaf3f1';c.font='bold 34px Arial';c.fillText(label,116,y+66,425);
   });
-  c.fillStyle='#ccd8d7';c.font='bold 24px Arial';c.fillText('VERIFY EAST FREIGHT ELEVATOR',38,918);
+  c.fillStyle='#ccd8d7';c.font='bold 34px Arial';c.fillText('VERIFY EAST FREIGHT ELEVATOR',38,918,520);
   paintRound(c,32,970,w-64,91,16,'#315f59');c.fillStyle='#e8fff7';c.font='bold 27px Arial';
   c.textAlign='center';c.fillText('VIEW SERVICE NOTES',w/2,1027);c.textAlign='left';
  }else{
   paintRound(c,34,408,w-68,200,18,'#162d34');
   c.fillStyle='#aabdc0';c.font='25px Arial';c.fillText('WORK ORDER STATUS',61,467);
   c.font='bold 42px Arial';c.fillStyle=state==='confirmed'?'#aef4c6':'#f5d29b';
-  c.fillText(state==='confirmed'?'CHECKED IN':'AWAITING ARRIVAL',61,534);
-  c.fillStyle='#b3c7c8';c.font='26px Arial';c.fillText('Property access: authorized',39,685);
+  c.font='bold 48px Arial';c.fillText(state==='confirmed'?'CHECKED IN':'AWAITING ARRIVAL',61,534,480);
+  c.fillStyle='#b3c7c8';c.font='bold 32px Arial';c.fillText('Property access: authorized',39,685);
   c.fillText('After-hours rate: approved',39,733);
-  c.fillText('Dispatcher: Renee Ward',39,781);
+  c.fillText('Dispatcher: Renee Ward',39,781,522);
   paintRound(c,32,873,w-64,130,20,state==='confirmed'?'#336357':'#c4a36d');
   c.textAlign='center';
-  c.font='bold 35px Arial';c.fillStyle=state==='confirmed'?'#effff1':'#111c20';
-  c.fillText(state==='confirmed'?'✓  DISPATCH NOTIFIED':'CHECK IN',w/2,947);
+  c.font='bold 43px Arial';c.fillStyle=state==='confirmed'?'#effff1':'#111c20';
+  c.fillText(state==='confirmed'?'✓  DISPATCH NOTIFIED':'CHECK IN',w/2,947,498);
   c.textAlign='left';
  }
  c.fillStyle='#dce9e5';c.fillRect(246,1092,108,5);

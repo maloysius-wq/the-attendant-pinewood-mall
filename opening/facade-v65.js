@@ -44,8 +44,8 @@ function signTexture(){
  };
  pine(174,194,1.02);
  c.textAlign='left';c.fillStyle='#dfd6b3';
- c.font='bold 185px Georgia, serif';c.fillText('PINEWOOD',337,231,1595);
- c.font='bold 52px Arial, sans-serif';c.fillStyle='#c2b28d';
+ c.font='bold 210px Arial, sans-serif';c.fillText('PINEWOOD',337,231,1595);
+ c.font='bold 72px Arial, sans-serif';c.fillStyle='#c2b28d';
  c.fillText('M   A   L   L',1000,315,525);
  c.fillRect(355,294,580,3);c.fillRect(1555,294,330,3);
  // Repeatable weathering: dozens of small flakes, not arbitrary wall shapes.
@@ -63,9 +63,9 @@ function placardTexture(){
  c.fillStyle='#d6ceb5';c.fillRect(0,0,740,210);
  c.strokeStyle='#564e42';c.lineWidth=9;c.strokeRect(13,13,714,184);
  c.fillStyle='#342e29';c.textAlign='center';
- c.font='bold 72px Georgia';c.fillText('CLOSED',370,91);
- c.font='bold 29px Arial';c.fillText('NO PUBLIC ACCESS',370,148);
- c.font='20px Arial';c.fillText('AUTHORIZED PERSONNEL — USE SERVICE ENTRANCE',370,184);
+ c.font='bold 82px Arial';c.fillText('CLOSED',370,91);
+ c.font='bold 38px Arial';c.fillText('NO PUBLIC ACCESS',370,148);
+ c.font='bold 24px Arial';c.fillText('AUTHORIZED PERSONNEL — USE SERVICE ENTRANCE',370,184,690);
  const t=new THREE.CanvasTexture(canvas);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function facadeConstruction(stage,texture){

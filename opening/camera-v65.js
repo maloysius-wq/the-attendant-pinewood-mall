@@ -152,7 +152,9 @@ export class HumanCameraRig{
   if(id==='direction'&&phase>=.78){this.eye.copy(vec(E.handoff));this.focus.copy(vec(G.forward));}
   this.initialized=true;
   const horizontal=Math.hypot(this.eye.x-this.prevEye.x,this.eye.z-this.prevEye.z);
-  const locomotion=WALK_CUES.has(id)&&horizontal>.0003;
+  const locomotion=!jump&&WALK_CUES.has(id)&&horizontal>.0003&&!(id==='owner'&&this.eye.x>=-11.15)&&!(id==='direction'&&phase>=.78);
+  const stepDistance=locomotion?Math.min(horizontal,.32):0;
+  const walkSpeed=locomotion&&dt>.0001?Math.min(3.0,horizontal/dt):0;
   this.distance+=locomotion?Math.min(horizontal,.055):0;
   this.prevEye.copy(this.eye);this.lastCue=id;this.lastElapsed=elapsed;
   const at=this.eye.clone(),look=this.focus.clone();
@@ -192,7 +194,7 @@ export class HumanCameraRig{
   return{
    position:at,lookAt:look,doorOpen,
    rain:{car:clamp(carWeight,0,1),outside:clamp(exteriorWeight,0,1)},
-   isWalking:locomotion,
+   isWalking:locomotion,stepDistance,walkSpeed,
    cue:id,phase,
    gazeTarget:look.toArray()
   };

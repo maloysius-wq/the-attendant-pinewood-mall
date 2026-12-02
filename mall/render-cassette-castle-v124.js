@@ -187,8 +187,8 @@ function installAttachedIdentity(sign,assets){
  const ctx=canvas.getContext('2d');ctx.fillStyle='#1f2c2c';ctx.fillRect(0,0,2048,360);
  ctx.fillStyle='#947650';ctx.fillRect(0,0,2048,15);ctx.fillRect(0,347,2048,8);
  ctx.fillStyle='#dccbb3';ctx.textAlign='center';
- ctx.font='bold 146px Georgia,serif';ctx.fillText(sign.name,1024,177,1860);
- ctx.font='bold 52px Arial,sans-serif';ctx.fillText(sign.subtitle,1024,276,1760);
+ ctx.font='bold 170px Arial,sans-serif';ctx.fillText(sign.name,1024,177,1860);
+ ctx.font='bold 70px Arial,sans-serif';ctx.fillText(sign.subtitle,1024,276,1760);
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  assets.textures.push(tex);
  const print=new THREE.Mesh(new THREE.PlaneGeometry(sign.width-.12,sign.height-.08),
@@ -226,8 +226,8 @@ function installOriginalMusicPosters(assets){
    c.beginPath();c.arc(320,270,34+i*23,0,Math.PI*2);c.stroke();
   }
   c.globalAlpha=1;c.textAlign='center';c.fillStyle=ink;
-  c.font='bold 59px Georgia,serif';c.fillText(title,320,633,590);
-  c.font='bold 33px Arial,sans-serif';c.fillText(subtitle,320,703,585);
+  c.font='bold 76px Arial,sans-serif';c.fillText(title,320,633,590);
+  c.font='bold 42px Arial,sans-serif';c.fillText(subtitle,320,703,585);
   for(let i=0;i<68;i++){
    const xx=13+(i*89)%610,yy=7+(i*113)%737;
    c.fillStyle=i%4===0?'#eee4c326':'#16140b31';
