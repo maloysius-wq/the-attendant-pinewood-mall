@@ -429,10 +429,10 @@ try{
         if(!root||game.levelIndex!==0)return null;
         root.updateWorldMatrix(true,true);
         const machines=layer.manifest.machines.map(f=>{const o=root.getObjectByName(f.id);let meshes=0;o?.traverse(v=>{if(v.isMesh)meshes++});return {...f,meshes,collision:!game.world.canStand(o.position.x,o.position.z)};});
-        return {...layer.manifest,machines,outerBlocked:!game.world.canStand(-10.5,-22.5),innerOpen:game.world.canStand(-10.5,-28.2)};
+        return {...layer.manifest,machines,outerBlocked:!game.world.canStand(-10.5,-22.5),innerOpen:game.world.canStand(-10.5,-28.2),openMallSamples:[-15,-12,-9,-6,-3,0,3,6].map(x=>({x,open:game.world.canStand(x,-43)})),openInnerSamples:[-15,-13,-10,-8,-6].map(x=>({x,open:game.world.canStand(x,-28.2)})),boardMeshes:root.getObjectByName('v182_interior_boarded_face')?.children.map(o=>({name:o.name,x:o.position.x,y:o.position.y,z:o.position.z,w:o.geometry?.parameters?.width,h:o.geometry?.parameters?.height,rotation:o.rotation.z}))||[]};
        },
        setLobbyViewForTest(view){
-        const views={entry:[-10.5,-31,Math.PI],vestibule:[-10.5,-24,0],vending:[-13,-32,Math.PI/2],seating:[.8,-34.8,-Math.PI/2],lobby:[-2,-40,2.55]};
+        const views={entry:[-10.5,-33,Math.PI],vestibule:[-10.5,-24,0],vending:[-13,-32,Math.PI/2],seating:[.8,-34.8,-Math.PI/2],lobby:[-2,-40,2.55]};
         const v=views[view];if(!v||!game.world.canStand(v[0],v[1]))throw Error('Invalid actual lobby view '+view);
         game.controls.yaw.position.set(v[0],1.7,v[1]);game.controls.yaw.rotation.y=v[2];game.controls.pitch.rotation.x=-.025;return this.getLobbyForTest();
        },

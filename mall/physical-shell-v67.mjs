@@ -79,6 +79,7 @@ function openingFor(link,a,b){
    minChapter:link.minChapter,locked:false};
  }
 
+ if(link.from==='boarded_lobby'&&link.to==='central_gallery')return {id:link.from+'__'+link.to,from:a.id,to:b.id,level:a.level,type:'doorway',axis:c.axis,at:c.at,start:c.span[0],end:c.span[1],width:c.span[1]-c.span[0],height:ENTRY_V180.wallTop,minChapter:link.minChapter,locked:false};
  const shared=c.span[1]-c.span[0];
  const isRetail=a.kind==='retail'||b.kind==='retail';
  const isPublic=a.kind==='public'||b.kind==='public';
@@ -134,6 +135,7 @@ function roomHeight(r){
  if(r.level==='B1')return 3.45;
  if(r.level==='M1')return 3.0;
  if(r.id==='annex_anchor')return 7.8;
+ if(r.id==='boarded_lobby')return ENTRY_V180.wallTop;
  if(r.kind==='retail')return 5.4;
  return 3.55;
 }
@@ -141,6 +143,9 @@ function roomWalls(level,portals,storefronts=[]){
  const result=[],used=new Set();
  for(const r of MALL.rooms.filter(r=>r.level===level&&!CIRCULATION.has(r.id))){
   for(const side of roomSides(r)){
+   // V182: the entire public north edge meets the west walk and atrium.
+   // Do not leave a narrow doorway or a redundant interior divider.
+   if(r.id==='boarded_lobby'&&side.axis==='z'&&near(side.at,ENTRY_V180.mallJunctionZ))continue;
    // A 1979/1992 storefront is a physical glazed building envelope, not a
    // blank masonry wall concealing a translucent decorative overlay.
    if(storefronts.some(f=>f.room===r.id&&side.axis==='x'&&near(side.at,f.at)&&near(side.start,f.start)&&near(side.end,f.end)))continue;
@@ -326,7 +331,7 @@ function ceilingPlates(level){
  ];
  return MALL.rooms.filter(r=>r.level==='G'&&r.id!=='central_gallery')
   .flatMap(r=>{
-   const ceilingY=r.kind==='retail'?roomHeight(r)-.10:
+   const ceilingY=r.id==='boarded_lobby'?ENTRY_V180.ceilingY:r.kind==='retail'?roomHeight(r)-.10:
     (r.id==='west_gallery'||r.id==='east_gallery')?5.28:3.45;
    return pieces(rect(r.x1,r.x2,r.z1,r.z2),holes)
     .map((plate,i)=>({...plate,id:r.id+'_ceiling_'+i,room:r.id,

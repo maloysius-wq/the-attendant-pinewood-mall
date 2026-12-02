@@ -44,7 +44,7 @@ try{
  assert.equal(initial.shellBound,true);
  assert.ok(initial.panels.every(p=>p.mounted&&!p.on&&p.sceneParent));
  assert.deepEqual(initial.panels.map(p=>p.room),
-  ['central_gallery','west_gallery','freight_lobby']);
+  ['boarded_lobby','west_gallery','freight_lobby']);
  const results=[];
  for(const id of ['A','B','C']){
   const view=await page.evaluate(id=>

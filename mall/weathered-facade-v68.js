@@ -36,7 +36,7 @@ function agedSign(){
   }
  });
 }
-function agedPlywood(){
+export function agedPlywood(){
  return canvas(768,1024,(ctx,w,h)=>{
   const base=ctx.createLinearGradient(0,0,w,0);
   base.addColorStop(0,'#594739');base.addColorStop(.3,'#796149');

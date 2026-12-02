@@ -20,7 +20,7 @@ export const PANEL_BASE_Y_V141=1.05; // actual imported .68m cabinet, lamp +.48m
 // Deterministic preferred positions near the entrance, western retail branch,
 // and on the rear service landing. Resolve against actual masonry, never place
 // on storefront glass, a shutter, or a fictional partition.
-const preferences={A:{room:'central_gallery',x:6,z:-49,site:'Public emergency feed near contractor arrival'},B:{room:'west_gallery',x:-26,z:-79,site:'West retail branch beside tenant service masonry'},C:{room:'freight_lobby',x:16,z:-116,site:'Freight branch beside the recessed landing'}};
+const preferences={A:{room:'boarded_lobby',x:5.4,z:-40.5,site:'Public emergency feed on the entrance lobby side wall'},B:{room:'west_gallery',x:-26,z:-79,site:'West retail branch beside tenant service masonry'},C:{room:'freight_lobby',x:16,z:-116,site:'Freight branch beside the recessed landing'}};
 const eligible=w=>w.bottom===0&&w.top>=2.1&&w.thickness>=.19&&w.end-w.start>=2.05&&!/glass|lintel|header|spandrel|shutter|kick|counter|railing|gate/.test(w.role);
 let canonicalSites;
 function chooseSites(){
