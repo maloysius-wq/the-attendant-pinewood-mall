@@ -90,6 +90,11 @@ function fitModel(scene,f,mediaResources){
   throw Error('Model is too wide/deep for believable height: '+f.id+
    ' fitted '+(size.y*scale).toFixed(3)+'m of '+f.targetHeight+'m');
  object.scale.multiplyScalar(scale);
+ // Round dining table footprints already fit the collision radius; do not
+ // shrink their human-scale worktop just because the old uniform cap was tight.
+ if(/^food_table_\d+$/.test(f.id)&&!f.pitch&&!media){
+  object.scale.y*=f.targetHeight/(size.y*scale);
+ }
  object.updateMatrixWorld(true);
  object.name='furnished_'+f.id;
  object.userData={...object.userData,fixtureId:f.id,roomId:f.room,

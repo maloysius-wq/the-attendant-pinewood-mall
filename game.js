@@ -1,3 +1,4 @@
+import {findComposerV176,installComposerSyncV176,syncComposerV176} from './mall/analog-pipeline-v176.mjs';
 import {bindGraphicsMenuV175} from './mall/graphics-profile-v175.mjs';
 import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
 import {mountGameplayBudgetV167} from './mall/gameplay-budget-v167.js';
@@ -383,9 +384,11 @@ try{
    relocateStoryV70:args=>{
     const result=relocateStoryV70(args);
     applyGameRenderBudgetV166(args.game.renderer,{recovery:performanceModeV166()});
+    const composerV176=findComposerV176(args.game);
+    if(performanceModeV166())installComposerSyncV176(args.game.renderer,composerV176);
     if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA')){
      const profile=args.game.renderer.userData.analogV175;
-     window.__PINEWOOD_GRAPHICS_V175_QA__={getState:profile.getState,setProfileForTest:profile.setProfileForTest};
+     window.__PINEWOOD_GRAPHICS_V175_QA__={getState:()=>({...profile.getState(),composer:composerV176?{targets:[composerV176.renderTarget1,composerV176.renderTarget2].map(t=>[t.width,t.height]),ratio:composerV176._pixelRatio}:null,scene:window.__PINEWOOD_PERFORMANCE_V167_QA__?.getState()}),setProfileForTest:p=>{profile.setProfileForTest(p);syncComposerV176(args.game.renderer,composerV176);}};
     }
     installNorthstarTraversalV162(args.game,descendToExitV70);
     installVestibuleDoorGameplayV112(args.game);

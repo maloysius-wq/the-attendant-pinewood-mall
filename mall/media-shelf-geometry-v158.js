@@ -112,8 +112,8 @@ export function makeMeasuredMediaRackV158(source,{id,targetHeight,yaw=0,radius,r
  b=box(model);d=size(b);
  // Wider full-height retail bays, limited by the real reserved footprint.
  // Scale along the normalized facing-frame width, then resample supports.
- if(targetHeight>=2.0&&d.x<1.35){
-  const width=Math.min(1.35,2*Math.sqrt(Math.max(0,(radius+.005)**2-(d.z/2)**2)));
+ if(targetHeight>=2.0&&d.x<1.75){
+  const width=Math.min(1.75,2*Math.sqrt(Math.max(0,(radius+.005)**2-(d.z/2)**2)));
   if(width>d.x+.01){
    const frame=new THREE.Group();frame.add(model);frame.scale.x=width/d.x;
    frame.updateMatrixWorld(true);

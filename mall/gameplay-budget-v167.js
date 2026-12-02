@@ -64,7 +64,8 @@ export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=
  const onAfter=function(...args){
   const info=args[0]?.info;
   frames++;
-  stats={...stats,drawCalls:info?.render?.calls??null,triangles:info?.render?.triangles??null,programs:info?.programs?.length??null};
+  const target=args[0]?.getRenderTarget?.();
+  stats={...stats,drawCalls:info?.render?.calls??null,triangles:info?.render?.triangles??null,programs:info?.programs?.length??null,sceneTarget:target?[target.width,target.height]:[args[0]?.domElement?.width,args[0]?.domElement?.height]};
   restore();after?.apply(this,args);
   if(enabled&&!disposed&&args[2]?.isCamera)warmup?.update(args[0],eye,building.vestibuleDoorV112?.state,lastFrameMs);
  };

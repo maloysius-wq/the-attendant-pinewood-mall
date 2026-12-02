@@ -1,0 +1,50 @@
+name: V176 analog pipeline and scale
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/analog-pipeline-v176.mjs'
+      - 'mall/render-furnishing-v69.js'
+      - 'mall/media-shelf-geometry-v158.js'
+      - 'mall/gameplay-budget-v167.js'
+      - 'game.js'
+      - 'scripts/test-pipeline-v176.mjs'
+      - 'scripts/smoke-pipeline-v176.mjs'
+      - '.github/workflows/analog-pipeline-v176.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: analog-v176-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test scripts/test-pipeline-v176.mjs scripts/test-graphics-v175.mjs scripts/test-dimensional-continuity-v174.mjs
+          node --check game.js
+          node --check opening/intro-v65.js
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v175.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-pipeline-v176.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v176-analog-pipeline
+          path: artifacts/v176-pipeline/
+          retention-days: 14
