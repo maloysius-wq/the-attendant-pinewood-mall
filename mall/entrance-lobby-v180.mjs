@@ -2,17 +2,12 @@
 import {FACADE_V68} from './facade-plan-v68.mjs';
 import {BENCH_ASSET_V120,BIN_ASSET_V163,PLANTER_ASSET_V163,publicAmenityBoundsV163,publicAmenitiesV163} from './gallery-amenities-v120.mjs';
 const b=FACADE_V68.boarded;
-export const ENTRY_V180=Object.freeze({x:b.x,x1:b.x-b.width/2,x2:b.x+b.width/2,frontZ:FACADE_V68.originalFrontZ,innerZ:-28.2,openingX1:-12.8,openingX2:-8.2,height:3.36});
+export const ENTRY_V180=Object.freeze({x:b.x,x1:b.x-b.width/2,x2:b.x+b.width/2,frontZ:FACADE_V68.originalFrontZ,innerZ:-28.2,openingX1:-17,openingX2:7,height:b.height,ceilingY:5.95,wallTop:6.04,mallJunctionZ:-43});
 const e=ENTRY_V180;
 const wall=(id,axis,at,start,end,bottom,top,thickness,role)=>({id:'v180_'+id,axis,at,start,end,bottom,top,thickness,material:role==='v180-entry-glass'?'glass':'concrete',role});
 export function entranceWallsV180(){return [
  wall('boarded_outer_door_bank','z',e.frontZ,e.x1,e.x2,0,b.height,.46,'v180-entry-boarded'),
- wall('outer_transom_structure','z',e.frontZ,e.x1,e.x2,b.height,12.8,.46,'lintel'),
- wall('vestibule_west','x',e.x1,e.innerZ,e.frontZ-.23,0,3.55,.24,'partition'),
- wall('vestibule_east','x',e.x2,e.innerZ,e.frontZ-.23,0,3.55,.24,'partition'),
- wall('inner_west_glazing','z',e.innerZ,e.x1,e.openingX1,0,2.65,.10,'v180-entry-glass'),
- wall('inner_east_glazing','z',e.innerZ,e.openingX2,e.x2,0,2.65,.10,'v180-entry-glass'),
- wall('inner_header','z',e.innerZ,e.x1,e.x2,2.65,3.55,.24,'lintel')
+ wall('outer_transom_structure','z',e.frontZ,e.x1,e.x2,b.height,12.8,.46,'lintel')
 ];}
 const amenity=(id,x,z,yaw,asset)=>({id:'v180_'+id,room:'boarded_lobby',x,z,yaw,baseY:0,model:asset.path,sourceSize:asset.size,height:asset.size[1],collisionRadius:Math.hypot(asset.size[0],asset.size[2])/2+.10,station:'public_entry',period:'1989-common-gallery-refit'});
 export const LOBBY_V180=Object.freeze({
