@@ -18,7 +18,7 @@ test('original breaker boxes are mounted to real masonry with walkable E approac
   const chapter1=buildGameplayLayoutV70({chapter:1});
   const mounted=mountedPanelSitesV141(chapter1);
   assert.deepEqual(mounted.errors,[],'the actual 1979 wall and route audit must remain valid');
-  const expected={A:'central_gallery',B:'west_gallery',C:'freight_lobby'};
+  const expected={A:'boarded_lobby',B:'west_gallery',C:'freight_lobby'};
   for(const id of ['A','B','C']){
     const at=storyTargetV70({chapter:1,type:'breaker',id,index:0});
     const source=mounted.panels.find(p=>p.id===id);

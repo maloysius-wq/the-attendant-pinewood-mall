@@ -2,7 +2,7 @@
 
 ## V182 entrance revision (2026-12-02)
 
-V180 verified and live Pages #46971779893, V181 standalone Wrapped preview live Pages #46973157317 (main da2415e744dd848511cee0c350c73e5130416e3a). User likes new entrance, wants full 5.7m exterior boarded bank reproduced inside, matching panels, braces and fasteners, no intermediate or mall-facing doorway wall. V182 raises original lobby ceiling and side walls, removes redundant inner glass and opens rear edge to west walk and atrium, retains closed exterior, contractor entrance and furniture. Verify source and real browser geometry and navigation, plus V177 regressions before release. V181 unchanged.
+V180 verified and live Pages #46971779893, V181 standalone Wrapped preview live Pages #46973157317 (main da2415e744dd848511cee0c350c73e5130416e3a). User likes new entrance, wants full 5.7m exterior boarded bank reproduced inside, matching panels, braces and fasteners, no intermediate or mall-facing doorway wall. V182 raises original lobby ceiling and side walls, removes redundant inner glass and opens rear edge to west walk and atrium, retains closed exterior, contractor entrance and furniture. Verify source and real browser geometry and navigation, plus V177 regressions before release. V181 unchanged. V182 full entrance browser test passed #46976372689; V177 regression discovered lost A mounting wall. Move A to actual boarded_lobby side masonry near x5.4 z-40.5 with source-bound route validation, preserve B/C and route span. V183 independent preview passed #46976531202 and merged d2d71a0952c4c9882918e383e244ff6b3e230e14.
 
 ## V180 public entrance candidate (2026-12-02)
 
