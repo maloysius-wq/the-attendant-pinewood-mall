@@ -9,6 +9,7 @@ on:
       - 'mall/story-placement-v70.mjs'
       - 'patches/industrial-cc0-v1.js.txt'
       - 'patches/elevator-rebuild-v7.js.txt'
+      - 'patches/retail-geometry-v16.js.txt'
       - 'patches/freight-elevator-reliability-v28.js.txt'
       - 'mall/fit-freight-landing-v172.js'
       - 'mall/physical-shell-v67.mjs'
@@ -39,6 +40,7 @@ jobs:
       - run: |
           node --check game.js
           node --test scripts/test-freight-shaft-v172.mjs scripts/test-story-placement-v70.mjs scripts/test-chapter1-circuits-v138.mjs
+          node scripts/audit-runtime.mjs
           node scripts/audit-local-assets-v15.mjs
       - run: |
           npm install --no-save playwright@1.55.0

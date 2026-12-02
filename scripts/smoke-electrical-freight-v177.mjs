@@ -11,7 +11,7 @@ try{
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.remote.push(r.url());});
  page.on('requestfailed',r=>report.failed.push(r.url()+' '+r.failure()?.errorText));
  await page.goto(origin+'/?graphics=deep-analog&openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:230000,polling:500});
+ try{await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:230000,polling:500});}catch(error){await checkpoint('bridge-failed',{errors:report.errors,warnings:report.warnings,failed:report.failed});throw error;}
  await page.locator('#newBtn').click({timeout:120000});
  try{
   await page.waitForFunction(()=>window.__PINEWOOD_CH1_V137_QA__?.getState?.().chapter===1&&!!document.getElementById('chapterStartBtn')?.onclick&&!!window.__PINEWOOD_PERFORMANCE_V167_QA__,null,{timeout:150000,polling:500});
