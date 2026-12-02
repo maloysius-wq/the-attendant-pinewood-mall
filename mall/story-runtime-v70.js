@@ -1,3 +1,5 @@
+import {FREIGHT_V172} from './freight-shaft-v172.mjs';
+import {fitFreightLandingV172} from './fit-freight-landing-v172.js';
 import {storyTargetV70} from './story-placement-v70.mjs';
 import {buildGameplayLayoutV70} from './gameplay-layout-v70.mjs';
 import {applyAuthoredCollidersV111} from './authored-colliders-v111.mjs';
@@ -76,7 +78,8 @@ export function relocateStoryV70({game,layout,THREE}={}){
   const top=topChild(root,obj);
   if(!top)return;
   if(obj.parent!==root)root.attach(obj);
-  const at=nearestSafe(layout,target);
+  const exactFreight=chapter===1&&obj.userData?.type==='exit'&&obj.userData?.cab;
+  const at=exactFreight?FREIGHT_V172:nearestSafe(layout,target);
   obj.position.set(at.x,obj.position.y+layout.y,at.z);
   // The original pickup animator rewrites position.y from floatBase every
   // frame. Rebase its absolute floor-local origin together with the mesh.
@@ -194,6 +197,7 @@ export function relocateStoryV70({game,layout,THREE}={}){
  };
  world.bounds={minX:-47,maxX:86,minZ:-119,maxZ:-22};
  game.mallLevelYV70=layout.y;game.mallLayoutV70=layout;
+ game.freightLandingV172=fitFreightLandingV172(game,THREE,chapter);
  return {chapter,level:layout.level,kept:root.children.length,interactables:world.interactables.length,
   obstacles:world.colliders.length};
 }

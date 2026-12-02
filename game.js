@@ -415,6 +415,20 @@ try{
        }
       }:{}),
       ...(['127.0.0.1','localhost'].includes(location.hostname)?{
+       getFreightForTest(){return game.freightLandingV172?.state()??null;},
+       setFreightViewForTest(){game.controls.yaw.position.set(15.5,1.7,-113);game.controls.yaw.rotation.y=-Math.PI/2;game.controls.pitch.rotation.x=0;},
+       advanceFreightOpeningForTest(){
+        if(game.levelIndex!==0||game.exitObject?.userData?.state!=='opening')return game.freightLandingV172?.state();
+        for(let i=0;i<80&&game.exitObject.userData.state==='opening';i++)game.updateElevator(1/60);
+        return game.freightLandingV172?.state();
+       },
+       boardFreightForTest(){
+        const s=game.freightLandingV172?.state();if(!s?.platformReady||s.doorBlocked)throw Error('Actual freight platform not open');
+        game.controls.yaw.position.set(17,1.7,-113);
+        for(let i=0;i<19;i++)game.tryMove(.15,0);
+        const x=game.controls.yaw.position.x;game.updateElevator(.016);
+        return {x,state:game.exitObject.userData.state};
+       },
        getElevatorPiecesForTest(){
         const cab=game.exitObject?.userData?.cab;
         return (cab?.children||[]).filter(o=>o.userData?.elevatorPieceV170==='elevatorFloor').map(o=>({

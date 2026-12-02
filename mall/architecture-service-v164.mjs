@@ -1,3 +1,4 @@
+import {freightShaftOpeningV172} from './freight-shaft-v172.mjs';
 /** V164 Stage 7: ground-level staff/service interiors. All real shafts,
  * gates, source furnishings and service suites remain unchanged. */
 import {MALL} from './masterplan-v66.mjs';
@@ -15,7 +16,7 @@ const eps=1e-5;
 const area=r=>(r.x2-r.x1)*(r.z2-r.z1);
 const intersect=(a,b)=>Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1))*Math.max(0,Math.min(a.z2,b.z2)-Math.max(a.z1,b.z1));
 const box2=p=>({x1:p.x-p.w/2,x2:p.x+p.w/2,z1:p.z-p.d/2,z2:p.z+p.d/2});
-const shafts=[{room:'freight_lobby',x1:18.5,x2:22.5,z1:-115.8,z2:-110.5},{room:'security',x1:30.5,x2:33.5,z1:-115.5,z2:-108},{room:'receiving_r12',x1:49.7,x2:52.3,z1:-114.5,z2:-104}];
+const shafts=[{room:'freight_lobby',...freightShaftOpeningV172()},{room:'security',x1:30.5,x2:33.5,z1:-115.5,z2:-108},{room:'receiving_r12',x1:49.7,x2:52.3,z1:-114.5,z2:-104}];
 const fits=(p,c)=>p.x-p.w/2>=c.x1+.08-eps&&p.x+p.w/2<=c.x2-.08+eps&&p.z-p.d/2>=c.z1+.08-eps&&p.z+p.d/2<=c.z2-.08+eps;
 function subtractFace(a,b){
  const u1=Math.max(a.a,b.a),u2=Math.min(a.b,b.b),y1=Math.max(a.bottom,b.bottom),y2=Math.min(a.top,b.top);
@@ -93,6 +94,6 @@ export function validateServiceV164(plan,shell,keepouts=[]){
  for(const r of plan.rooms)if(Math.abs(r.area-r.ceilingArea-r.shaftArea)>eps)errors.push('source plate area mismatch '+r.id);
  for(const f of plan.faces){const w=shell.walls.find(w=>w.id===f.wallId);if(!w||f.a<w.start-eps||f.b>w.end+eps||f.bottom<w.bottom-eps||f.top>w.top+eps||Math.abs(f.plane-w.at)>w.thickness/2+.0041)errors.push('unsupported wall '+f.id);}
  for(const l of plan.lights)if(!plan.parts.some(p=>p.id===l.id&&p.mat==='lens'))errors.push('floating light '+l.id);
- if(plan.rooms.length!==8||plan.area!==1594||Math.abs(plan.shaftArea-69.5)>.001||plan.sourceCells!==5||plan.sourceCabinets!==5)errors.push('source room inventory changed');
+ if(plan.rooms.length!==8||plan.area!==1594||Math.abs(plan.shaftArea-shafts.reduce((sum,s)=>sum+intersect(MALL.rooms.find(r=>r.id===s.room),s),0))>.001||plan.sourceCells!==5||plan.sourceCabinets!==5)errors.push('source room inventory changed');
  return errors;
 }

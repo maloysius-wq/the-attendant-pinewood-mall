@@ -83,15 +83,16 @@ export function architectureSectionV164(shells){
   if(M.floorPlates.some(f=>Math.min(q.x2,f.x2)-Math.max(q.x1,f.x1)>E&&Math.min(q.z2,f.z2)-Math.max(q.z1,f.z1)>E))throw Error('M1 edge closure intrudes floor '+q.id);
   edgeClosures.push(q);
  }
- // Shaft lining is wholly inside the existing G void. Two open approach
- // faces retained (west/south); no floor or lid or B1 walkable wall.
+ // V172: ground and basement enclosure now comes from the real shell.
+ // Retain only the overhead shaft lining above that enclosure; the old
+ // decorative lining inside the cab footprint must not clip the cabin.
  const shaft=G.verticals.find(v=>v.type==='elevator')?.shaft;
  if(!shaft)throw Error('Actual freight shaft missing');
  const shaftRoof=G.roofs.find(r=>r.type==='original-atrium-roof'&&r.x1<=shaft.x1&&r.x2>=shaft.x2&&r.z1<=shaft.z1&&r.z2>=shaft.z2);
  if(!shaftRoof)throw Error('Freight shaft original roof bearing missing');
- add('freight_north','shaft',shaft.x1,shaft.x2,-.19,shaftRoof.y,shaft.z1,shaft.z1+.18);
- add('freight_east','shaft',shaft.x2-.18,shaft.x2,-.19,shaftRoof.y,shaft.z1+.18,shaft.z2);
- for(const x of [shaft.x1+.42,shaft.x2-.42])add('freight_guide_'+x,'trim',x-.055,x+.055,-.19,shaftRoof.y,shaft.z1+.18,shaft.z1+.29);
+ add('freight_north','shaft',shaft.x1,shaft.x2,3.55,shaftRoof.y,shaft.z1,shaft.z1+.18);
+ add('freight_east','shaft',shaft.x2-.18,shaft.x2,3.55,shaftRoof.y,shaft.z1+.18,shaft.z2);
+ for(const x of [shaft.x1+.42,shaft.x2-.42])add('freight_guide_'+x,'trim',x-.055,x+.055,3.55,shaftRoof.y,shaft.z1+.18,shaft.z1+.29);
  // Handrail posts follow original treads, inside actual shaft aperture.
  const stairs=[...B.stairs.filter(s=>s.bottomLevel==='B1'),...G.stairs.filter(s=>s.bottomLevel==='G')];
  for(const s of stairs)for(const [i,t] of s.steps.entries())if(i%4===0||i===s.steps.length-1)for(const sign of [-1,1]){
@@ -126,7 +127,7 @@ export function architectureSectionV164(shells){
 }
 export function validateSectionV164(p,shells){
  const errors=[],M=shells.find(s=>s.level==='M1'),G=shells.find(s=>s.level==='G');
- if(p.slabs.length!==2||Math.abs(p.overlapArea-387)>.001||Math.abs(p.removedSlabVolume-66.78)>.001||p.pairs.length!==7||p.stairs.length!==2||p.finishes.length!==16)errors.push('actual source section inventory changed');
+ if(p.slabs.length!==2||Math.abs(p.overlapArea-387)>.001||Math.abs(p.removedSlabVolume-66.78)>.001||p.pairs.length!==7||p.stairs.length!==2||p.finishes.length!==shells.filter(s=>s.level!=='G').reduce((n,s)=>n+s.ceilings.length,0))errors.push('actual source section inventory changed');
  for(const s of p.slabs){
   for(const a of s.pieces){if(!valid(a)||M.floorPlates.some(f=>overlaps(a,floorBox(f))))errors.push('remaining slab overlap '+s.id);}
   if(Math.abs(volume(s.source)-s.removedVolume-s.pieces.reduce((n,a)=>n+volume(a),0))>E)errors.push('lost slab volume '+s.id);
