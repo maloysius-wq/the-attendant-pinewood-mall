@@ -1,0 +1,60 @@
+name: V181 Wrapped model acquisition and review verification
+on:
+  push:
+    branches: ['review/v181-wrapped-attendant']
+    paths:
+      - '.github/workflows/wrapped-preview-v181.yml'
+      - 'review/attendant-v181/preview.js'
+      - 'scripts/acquire-wrapped-v181.mjs'
+      - 'scripts/smoke-wrapped-v181.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wrapped-preview-v181
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.ref == 'refs/heads/review/v181-wrapped-attendant'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          if [ ! -f review/attendant-v181/wrapped-source.zip ]; then
+            node scripts/acquire-wrapped-v181.mjs
+          fi
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('review/attendant-v181/wrapped-source.zip') as z:
+              for i in z.infolist():
+                  print(i.filename, i.file_size)
+                  if i.filename.lower().endswith(('.txt','.md','.csv')):
+                      print(z.read(i)[:16000].decode('utf-8','replace'))
+          PY
+      - name: Preserve verified CC0 archive on isolated review branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add review/attendant-v181/wrapped-source.zip review/attendant-v181/PROVENANCE.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'V181: pin genuine creator CC0 Wrapped source archive'
+            git push origin HEAD:review/v181-wrapped-attendant
+          fi
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v181.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-wrapped-v181.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wrapped-v181-review
+          path: artifacts/v181/
+          retention-days: 14
