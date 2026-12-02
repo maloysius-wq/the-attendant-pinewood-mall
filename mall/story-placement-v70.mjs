@@ -1,3 +1,4 @@
+import {panelApproachV177} from './chapter1-wall-panels-v141.mjs';
 import {MALL} from './masterplan-v66.mjs';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
 
@@ -71,6 +72,7 @@ const FALLBACK={
 
 export function storyTargetV70({chapter,type='',id='',label='',controlId='',index=0}={}){
  if(!Number.isInteger(chapter)||chapter<1||chapter>6)throw RangeError('Invalid chapter for story placement');
+ if(chapter===1&&type==='breaker'){const p=panelApproachV177(id);if(p)return p;}
  const evidence=LAST_SHIFT.get(label)||LAST_SHIFT.get(id);
  if(evidence)return {room:evidence.room,x:evidence.x,z:evidence.z,canonical:true};
  const keys=[type+':'+(controlId||id),id,label,type];

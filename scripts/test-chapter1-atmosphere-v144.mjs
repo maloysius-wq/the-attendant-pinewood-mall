@@ -13,7 +13,7 @@ test('three original full-height structural walls support physical notices',()=>
  assert.deepEqual(signs.map(s=>s.breaker),['A','B','C']);
  assert.deepEqual(signs.map(s=>s.id),['sound','sight','breath']);
  for(const s of signs){
-  const site=source.panels.find(x=>x.id===s.breaker),m=PANEL_MOUNTS_V141[s.breaker];
+  const site=source.panels.find(x=>x.id===s.breaker),m=site.mount;
   assert.equal(s.wallId,site.wall.id);
   assert.equal(s.y,layout.y+1.68);
   assert.equal(s.yaw,m.yaw);

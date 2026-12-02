@@ -13,14 +13,14 @@ test('all three original panel backs rest just 8mm from true solid masonry, with
  assert.deepEqual(result.errors,[]);
  assert.deepEqual(result.panels.map(p=>p.id),['A','B','C']);
  for(const site of result.panels){
-  const m=PANEL_MOUNTS_V141[site.id],w=site.wall;
+  const m=site.mount,w=site.wall;
   const center=w.axis==='x'?site.position.x:site.position.z;
   const actualBack=center-m.normal*.07;
   const expectedBack=w.at+m.normal*(w.thickness/2+.008);
   assert.ok(Math.abs(actualBack-expectedBack)<1e-8,site.id+' not flush with physical wall');
   assert.equal(w.bottom,0);
   assert.ok(w.top>=2.1);
-  assert.ok(!w.role.includes('storefront'));
+  assert.ok(!/glass|lintel|header|shutter/.test(w.role));
   assert.ok(m.along>=w.start+.55&&m.along<=w.end-.55);
   assert.equal(site.position.y,PANEL_BASE_Y_V141);
   assert.ok(site.clearDistance<2.45);
@@ -36,15 +36,16 @@ test('all three original panel backs rest just 8mm from true solid masonry, with
 });
 test('no glass or missing masonry support is ever accepted',()=>{
  const layout=buildGameplayLayoutV70({chapter:1});
- const broken={...layout,shell:{...layout.shell,walls:layout.shell.walls.filter(w=>w.id!==PANEL_MOUNTS_V141.A.wallId)}};
+ const sites=mountedPanelSitesV141(layout).panels;
+ const broken={...layout,shell:{...layout.shell,walls:layout.shell.walls.filter(w=>w.id!==sites[0].wall.id)}};
  assert.ok(mountedPanelSitesV141(broken).errors.some(x=>x.includes('missing actual solid wall')));
- const glass={...layout,shell:{...layout.shell,walls:layout.shell.walls.map(w=>w.id===PANEL_MOUNTS_V141.B.wallId?{...w,role:'storefront-glass'}:w)}};
+ const glass={...layout,shell:{...layout.shell,walls:layout.shell.walls.map(w=>w.id===sites[1].wall.id?{...w,role:'storefront-glass'}:w)}};
  assert.ok(mountedPanelSitesV141(glass).errors.some(x=>x.includes('not full-height')));
 });
 test('same actual original panel meshes get repositioned without clones and rebind on restart',()=>{
  const layout=buildGameplayLayoutV70({chapter:1}),scene=new THREE.Scene();
  const make=id=>{
-  const o=new THREE.Group(),mesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.5,.14)),lamp=new THREE.Mesh(new THREE.SphereGeometry(.025));
+  const o=new THREE.Group(),mesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.5,.14)),lamp=new THREE.Mesh(new THREE.SphereGeometry(.025),new THREE.MeshStandardMaterial());
   o.add(mesh,lamp);o.userData={type:'breaker',id,on:false,lamp};scene.add(o);return o;
  };
  let list=['A','B','C'].map(make);
@@ -64,7 +65,9 @@ test('same actual original panel meshes get repositioned without clones and rebi
   assert.equal(o.rotation.y,site.yaw);
   assert.equal(o.userData.lamp.isMesh,true);
   assert.equal(o.userData.physicalMasonryV141,site.wall.id);
+  assert.equal(o.userData.lamp.material.emissive.getHexString(),'e83b28');
   game.interactTarget=o;game.interact();assert.equal(o.userData.on,true);
+  assert.equal(o.userData.lamp.material.emissive.getHexString(),'39db65');
  }
  list=['A','B','C'].map(make);
  game.world.interactables=list;

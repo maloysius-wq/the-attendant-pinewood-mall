@@ -45,7 +45,7 @@ function applyElevatorRebuildV7(source){
   const g=new THREE.Group();g.position.copy(pos);
   const cab=new THREE.Group();g.add(cab);
   const left=new THREE.Group(),right=new THREE.Group();
-  const closedL=-.46,closedR=.46,openL=-1.22,openR=1.22;
+  const closedL=-.46,closedR=.46,openL=-1.43,openR=1.43;
   left.position.set(.06,0,closedL);right.position.set(.06,0,closedR);g.add(left,right);
   const cabLight=new THREE.PointLight(0xdde9df,.62,4.0,2);cabLight.position.set(1.18,2.25,0);cab.add(cabLight);
   const callPanel=new THREE.Group();g.add(callPanel);

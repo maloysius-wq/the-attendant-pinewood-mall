@@ -178,7 +178,11 @@ async function buildArcade(world){`
   replaceOnce(
     'elevator full-height frame',
     "  attachElevatorPiece(g,'elevatorFrame',new THREE.Vector3(.22,2.82,2.58),new THREE.Vector3(-.02,1.41,0),new THREE.Euler(0,Math.PI/2,0));",
-    "  attachElevatorPiece(g,'elevatorFrame',new THREE.Vector3(.22,2.84,2.64),new THREE.Vector3(-.02,1.42,0),new THREE.Euler(0,Math.PI/2,0));"
+    `  // The imported frame includes an opaque full-aperture surface. The actual
+  // moving leaves must be the only door; author the three open steel jambs.
+  const landingTrimV177=new THREE.MeshStandardMaterial({color:0x55594f,roughness:.81,metalness:.38});
+  for(const z of [-1.02,1.02]){const jamb=addBox(g,new THREE.Vector3(-.025,1.40,z),new THREE.Vector3(.24,2.80,.20),landingTrimV177);jamb.userData.freightJambV177=true;}
+  const header=addBox(g,new THREE.Vector3(-.025,2.90,0),new THREE.Vector3(.24,.20,2.24),landingTrimV177);header.userData.freightJambV177=true;`
   );
   replaceOnce(
     'elevator left door full height',

@@ -66,6 +66,10 @@ async function attachIndustrialModel(group,key,size,center,rotationY=0,fallback=
   try{
     const model=await assets.model(key);if(!model)return false;
     if(!fitIndustrialModel(model,size,center,rotationY))return false;
+    if(key==='breakerCabinet'){
+      const tones={A:0x817b69,B:0x74746a,C:0x777c72,D:0x6f7168,E:0x666b64},tone=new THREE.Color(tones[group.userData.id]||0x72756c);
+      model.traverse(o=>{if(!o.isMesh)return;const finish=m=>{const c=m.clone();if(c.color){const luminance=.2126*c.color.r+.7152*c.color.g+.0722*c.color.b;c.color.copy(tone).multiplyScalar(.55+.55*Math.min(1,luminance));}if(c.map)c.map=null;if(c.vertexColors)c.vertexColors=false;if('roughness' in c)c.roughness=.84;if('metalness' in c)c.metalness=.23;if(c.emissive)c.emissive.setHex(0x000000);c.needsUpdate=true;return c;};o.material=Array.isArray(o.material)?o.material.map(finish):finish(o.material);});
+    }
     group.add(model);if(fallback)fallback.visible=false;group.userData.assetModel=key;return true;
   }catch(err){console.warn('CC0 industrial model '+key+' failed; keeping procedural fallback.',err);return false;}
 }

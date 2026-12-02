@@ -29,6 +29,14 @@ export function fitFreightLandingV172(game,THREE,chapter=game.levelIndex+1){
   if(was!==shaft.disabled||previous!==!!u.doorBlocker.disabled)game.world.navCache.clear();
  };
  u.syncDoorCollision();
- return {state:()=>({origin:e.position.toArray(),opening:hole,platform,platformReady:support(),shaftBlocked:!shaft.disabled,doorBlocked:!u.doorBlocker.disabled,doorState:u.state,openFraction:u.doorOpenFraction??0,
+ const portalState=()=>{
+  e.updateWorldMatrix(true,true);const ray=new THREE.Raycaster(),hits=[];
+  for(const y of [.45,1.35,2.1])for(const z of [-.65,0,.65]){
+   ray.set(new THREE.Vector3(e.position.x-2,y,e.position.z+z),new THREE.Vector3(1,0,0));ray.near=0;ray.far=2.48;
+   hits.push({y,z,hit:ray.intersectObject(e,true).filter(h=>{for(let o=h.object;o;o=o.parent){if(!o.visible)return false;if(o===e)break;}return true;}).map(h=>h.object.name||h.object.uuid)});
+  }
+  return {rays:hits,blockedRays:hits.filter(h=>h.hit.length).length,left:u.left?.position.z??null,right:u.right?.position.z??null,sideWalls:[-116,-110.8].map(z=>({z,standable:game.world.canStand?.(18.5,z)??null}))};
+ };
+ return {state:()=>({portal:portalState(),origin:e.position.toArray(),opening:hole,platform,platformReady:support(),shaftBlocked:!shaft.disabled,doorBlocked:!u.doorBlocker.disabled,doorState:u.state,openFraction:u.doorOpenFraction??0,
   approachStandable:game.world.canStand?.(17,-113)??null,boardingStandable:game.world.canStand?.(FREIGHT_V172.x+1.3,FREIGHT_V172.z)??null})};
 }

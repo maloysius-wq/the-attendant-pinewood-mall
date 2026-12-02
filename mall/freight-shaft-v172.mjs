@@ -7,7 +7,7 @@ export function freightShaftWallsV172(level,y){
  if(!['G','B1'].includes(level))return [];
  const p=FREIGHT_V172,h=level==='G'?3.55:4.3;
  const w=(id,axis,at,start,end,bottom=y,top=y+h,role='freight-shaft-wall')=>({id:'v172_'+level+'_'+id,axis,at,start,end,bottom,top,thickness:.24,material:'concrete',role});
- return [w('west_south','x',p.face,p.z-p.wallHalf,p.z-p.openingHalf),
+ return [...(level==='G'?[w('landing_south_wing','x',p.face,-118,p.z-p.wallHalf),w('landing_north_wing','x',p.face,p.z+p.wallHalf,-110)]:[]),w('west_south','x',p.face,p.z-p.wallHalf,p.z-p.openingHalf),
   w('west_north','x',p.face,p.z+p.openingHalf,p.z+p.wallHalf),
   w('south','z',p.z-p.wallHalf,p.face,p.backWall),
   w('north','z',p.z+p.wallHalf,p.face,p.backWall),
