@@ -17,6 +17,7 @@ const rooms=MALL.rooms.filter(r=>RETAIL_DECAY_V173[r.id]);
 const num=v=>Number(v).toFixed(3);
 const masks=rooms.map(r=>`if(p.x>=${num(r.x1-.32)}&&p.x<=${num(r.x2+.32)}&&p.z>=${num(r.z1-.32)}&&p.z<=${num(r.z2+.32)}) amount=max(amount,${num(RETAIL_DECAY_V173[r.id].severity)});`).join('\n');
 const fragment=`
+ {
  vec3 p=vDecayWorld173;float amount=0.0;
  ${masks}
  if(p.y<-.06||p.y>8.0)amount=0.0;
@@ -34,6 +35,7 @@ const fragment=`
    diffuseColor.rgb=mix(faded,faded*vec3(.37,.32,.25),damage);
    float chipped=step(.965,fleck)*smoothstep(.32,.76,dampPattern173)*amount;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.205,.15),chipped*.85);
+ }
  }
 `;
 function installShader(mat,source){
