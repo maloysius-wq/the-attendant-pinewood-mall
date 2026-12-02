@@ -13,7 +13,14 @@ try{
  await page.goto(origin+'/?performance=1&openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:230000,polling:500});
  await page.locator('#newBtn').click({timeout:120000});
- await page.waitForFunction(()=>window.__PINEWOOD_CH1_V137_QA__?.getState?.().chapter===1&&window.__PINEWOOD_V112_QA__?.getFreightForTest?.()&&!!document.getElementById('chapterStartBtn')?.onclick,null,{timeout:540000,polling:500});
+ try{
+  await page.waitForFunction(()=>window.__PINEWOOD_CH1_V137_QA__?.getState?.().chapter===1&&!!document.getElementById('chapterStartBtn')?.onclick&&!!window.__PINEWOOD_PERFORMANCE_V167_QA__,null,{timeout:150000,polling:500});
+ }catch(error){
+  const diagnostic=await page.evaluate(()=>({assetStatus:document.getElementById('assetStatus')?.textContent,loadText:document.getElementById('loadText')?.textContent,loadFill:document.getElementById('loadFill')?.style.width,chapter:window.__PINEWOOD_CH1_V137_QA__?.getState?.(),freight:window.__PINEWOOD_V112_QA__?.getFreightForTest?.(),load:!!window.__PINEWOOD_V164_RUNTIME_QA__})).catch(e=>({error:String(e)}));
+  await checkpoint('startup-failed',{diagnostic,errors:report.errors,warnings:report.warnings,failed:report.failed});throw error;
+ }
+ const ready=await page.evaluate(()=>window.__PINEWOOD_V112_QA__?.getFreightForTest?.());
+ await checkpoint('scene-ready',{freight:ready});assert.ok(ready,'actual freight installation missing after scene ready');
  const load=await page.evaluate(()=>window.__PINEWOOD_V164_RUNTIME_QA__);assert.equal(load.version,164);assert.equal(load.manifest.exterior.upgrade.version,165);
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
  await page.waitForFunction(()=>window.__PINEWOOD_V112_QA__.getFreightForTest().platformReady,null,{timeout:90000,polling:500});

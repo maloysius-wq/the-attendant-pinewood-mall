@@ -197,7 +197,7 @@ export function relocateStoryV70({game,layout,THREE}={}){
  };
  world.bounds={minX:-47,maxX:86,minZ:-119,maxZ:-22};
  game.mallLevelYV70=layout.y;game.mallLayoutV70=layout;
- game.freightLandingV172=fitFreightLandingV172(game,THREE);
+ game.freightLandingV172=fitFreightLandingV172(game,THREE,chapter);
  return {chapter,level:layout.level,kept:root.children.length,interactables:world.interactables.length,
   obstacles:world.colliders.length};
 }
