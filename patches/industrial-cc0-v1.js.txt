@@ -80,7 +80,7 @@ function makeBreaker(pos,rot=0,id='A'){
   const steel=new THREE.MeshStandardMaterial({color:0x3b3f44,roughness:.62,metalness:.38});
   const dark=new THREE.MeshStandardMaterial({color:0x0b0d0f,roughness:.88,metalness:.12});
   const trim=new THREE.MeshStandardMaterial({color:0x676b70,roughness:.5,metalness:.46});
-  const led=new THREE.MeshStandardMaterial({color:0xe83b28,emissive:0xe83b28,emissiveIntensity:1.55});
+  const led=new THREE.MeshStandardMaterial({color:0x080808,emissive:0xa31d13,emissiveIntensity:1.15});
   addBox(fallback,new THREE.Vector3(0,.34,-.055),new THREE.Vector3(.58,.70,.05),back);
   addBox(fallback,new THREE.Vector3(0,.34,.035),new THREE.Vector3(.48,.60,.15),steel);
   addBox(fallback,new THREE.Vector3(0,.34,.118),new THREE.Vector3(.40,.50,.018),dark);

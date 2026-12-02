@@ -22,6 +22,7 @@ export function installChapter1WallPanelsV141(game){
   const lamp=panel.userData.lamp,active=!!panel.userData.on,color=active?0x39db65:0xe83b28;
   lamp.material.color.setHex(color);lamp.material.emissive.setHex(color);lamp.material.emissiveIntensity=1.55;
   lamp.material.roughness=.46;
+  if(panel.userData.lampGlow){panel.userData.lampGlow.color.setHex(color);panel.userData.lampGlow.intensity=.10;}
  }};
  const originalInteract=game.interact;game.interact=function(...args){const value=originalInteract.apply(this,args);if(this.levelIndex===0)syncIndicators();return value;};
  const bind=()=>{
