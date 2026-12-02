@@ -563,7 +563,8 @@ export function validatePhysicalShell(shell){
   errors.push(...validateRearServiceV131({
    walls:shell.walls.filter(w=>w.role==='v131-rear-service-partition'),
    existingWalls:shell.walls.filter(w=>w.role!=='v131-rear-service-partition'),
-   ceilings:shell.ceilings,floorPlates:shell.floorPlates,portals:shell.portals}));
+   ceilings:shell.ceilings,floorPlates:shell.floorPlates,portals:shell.portals,
+   floorStairOpening:basementStairFloorOpeningV174()}));
   errors.push(...validateFrontClosureV133({
    walls:shell.walls.filter(w=>w.role==='v133-front-service-partition'),
    existingWalls:shell.walls.filter(w=>w.role!=='v133-front-service-partition'),

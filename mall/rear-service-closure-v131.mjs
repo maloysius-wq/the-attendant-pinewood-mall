@@ -62,7 +62,7 @@ export function auditRearServiceClosureV131(){
  });
 }
 export function validateRearServiceV131({walls=[],existingWalls=[],ceilings=[],
- floorPlates=[],portals=[]}={}){
+ floorPlates=[],portals=[],floorStairOpening=REAR_NORTH_STAIR_OPENING_V131}={}){
  const errors=[],zone=REAR_SERVICE_ENVELOPE_V131,stat=auditRearServiceClosureV131();
  if(stat.immutableV128Baseline!==520||stat.afterV129!==435||
   stat.originalFootprintResolved!==63||stat.actualFloorResolved!==61.5||
@@ -95,7 +95,10 @@ export function validateRearServiceV131({walls=[],existingWalls=[],ceilings=[],
  }
  if(floorPlates.length){
   const floor=floorPlates.reduce((sum,p)=>sum+overlap(p,zone),0);
-  if(Math.abs(floor-61.5)>.001||floorPlates.some(p=>p.id.startsWith('v131_')))
+  // The original V131 survey remains immutable; V174 restores slab outside
+  // the measured tread footprint. Validate both area and the actual clear opening.
+  const expectedFloor=zone.grossFootprint-overlap(zone,floorStairOpening);
+  if(Math.abs(floor-expectedFloor)>.001||floorPlates.some(p=>p.id.startsWith('v131_')||overlap(p,floorStairOpening)>.001))
    errors.push('original floor/stair opening overlaid or replaced');
  }
  for(const p of portals.filter(p=>p.type==='doorway'))for(const w of walls)
