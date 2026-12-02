@@ -18,6 +18,12 @@ export function installChapter1WallPanelsV141(game){
   return game.__chapter1WallPanelsV141;
  }
  let bound=new Map(),lastShell=null;
+ const syncIndicators=()=>{for(const {panel} of bound.values()){
+  const lamp=panel.userData.lamp,active=!!panel.userData.on,color=active?0x39db65:0xe83b28;
+  lamp.material.color.setHex(color);lamp.material.emissive.setHex(color);lamp.material.emissiveIntensity=1.55;
+  lamp.material.roughness=.46;
+ }};
+ const originalInteract=game.interact;game.interact=function(...args){const value=originalInteract.apply(this,args);if(this.levelIndex===0)syncIndicators();return value;};
  const bind=()=>{
   if(game.levelIndex!==0)return;
   const layout=game.mallLayoutV70,report=mountedPanelSitesV141(layout);
@@ -38,7 +44,7 @@ export function installChapter1WallPanelsV141(game){
    panel.userData.originalGWallV141=true;
    next.set(site.id,{panel,site});
   }
-  bound=next;lastShell=layout.shell;
+  bound=next;lastShell=layout.shell;syncIndicators();
  };
  const getState=()=>({
   version:141,chapter:game.levelIndex+1,shellBound:lastShell===game.mallLayoutV70?.shell,
@@ -48,7 +54,7 @@ export function installChapter1WallPanelsV141(game){
    x:panel.position.x,y:panel.position.y,z:panel.position.z,yaw:panel.rotation.y,
    approach:{...site.approach},clearDistance:site.clearDistance,
    mounted:panel.userData.originalGWallV141===true,
-   on:!!panel.userData.on,sceneParent:!!panel.parent,site:site.site
+   on:!!panel.userData.on,indicator:panel.userData.lamp.material.emissive.getHexString(),sceneParent:!!panel.parent,site:site.site
   }))
  });
  const api=Object.freeze({version:141,bind,getState});
@@ -70,7 +76,7 @@ export function installChapter1WallPanelsV141(game){
     const d=Math.hypot(dx,dz);
     game.controls.yaw.rotation.y=Math.atan2(-dx,-dz);
     game.controls.pitch.rotation.x=-Math.atan2(
-     game.controls.yaw.position.y-(target.y+.26),d);
+     game.controls.yaw.position.y-(target.y+.34),d);
     game.camera.updateWorldMatrix(true,false);
     panel.updateWorldMatrix(true,true);
     game.updateInteraction();
