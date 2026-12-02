@@ -36,11 +36,11 @@ try{
    return {profile,medianFrameMs:(deltas[1]+deltas[2])/2,intervals:deltas,render:qa.getState(),css:qa.getState().imageRendering};
   },profile);
   if(profile==='deep-analog'){assertRetro(sample.render);assert.equal(sample.css,'pixelated');}
+  else assert.ok(sample.render.buffer[0]*sample.render.buffer[1]>480*270);
   assert.ok(sample.render.composer,'actual gameplay composer must be discovered');
   for(const t of sample.render.composer.targets)assert.deepEqual(t,sample.render.buffer);
   assert.deepEqual(sample.render.scene.sceneTarget,sample.render.buffer,'actual 3D scene render target must match framebuffer');
   assert.ok(sample.render.scene.drawCalls>10,'measure scene, not final fullscreen blit');
-  else assert.ok(sample.render.buffer[0]*sample.render.buffer[1]>480*270);
   report.samples.push(sample);log('matched',sample);
   await page.screenshot({path:dir+'/'+profile+'-'+report.samples.length+'.png',timeout:90000});
  }
