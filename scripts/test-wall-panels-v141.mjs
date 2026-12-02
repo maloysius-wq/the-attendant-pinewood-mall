@@ -45,7 +45,7 @@ test('no glass or missing masonry support is ever accepted',()=>{
 test('same actual original panel meshes get repositioned without clones and rebind on restart',()=>{
  const layout=buildGameplayLayoutV70({chapter:1}),scene=new THREE.Scene();
  const make=id=>{
-  const o=new THREE.Group(),mesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.5,.14)),lamp=new THREE.Mesh(new THREE.SphereGeometry(.025));
+  const o=new THREE.Group(),mesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.5,.14)),lamp=new THREE.Mesh(new THREE.SphereGeometry(.025),new THREE.MeshStandardMaterial());
   o.add(mesh,lamp);o.userData={type:'breaker',id,on:false,lamp};scene.add(o);return o;
  };
  let list=['A','B','C'].map(make);
@@ -65,7 +65,9 @@ test('same actual original panel meshes get repositioned without clones and rebi
   assert.equal(o.rotation.y,site.yaw);
   assert.equal(o.userData.lamp.isMesh,true);
   assert.equal(o.userData.physicalMasonryV141,site.wall.id);
+  assert.equal(o.userData.lamp.material.emissive.getHexString(),'e83b28');
   game.interactTarget=o;game.interact();assert.equal(o.userData.on,true);
+  assert.equal(o.userData.lamp.material.emissive.getHexString(),'39db65');
  }
  list=['A','B','C'].map(make);
  game.world.interactables=list;
