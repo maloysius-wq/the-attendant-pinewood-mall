@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three/build/three.module.js';
+import {architectureServiceV164,validateServiceV164} from '../mall/architecture-service-v164.mjs';
+import {architectureSectionV164,validateSectionV164} from '../mall/architecture-section-v164.mjs';
 import {FREIGHT_V172} from '../mall/freight-shaft-v172.mjs';
 import {constructPhysicalShell,validatePhysicalShell} from '../mall/physical-shell-v67.mjs';
 import {buildGameplayLayoutV70} from '../mall/gameplay-layout-v70.mjs';
@@ -24,4 +26,13 @@ test('measured source platform alone releases shaft, missing or undersized sourc
  floor.add(new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.88).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial()));cab.add(floor);
  e.userData.syncDoorCollision();assert.ok(shaft.disabled&&blocker.disabled);assert.ok(api.state().platformReady);
  open=false;e.userData.syncDoorCollision();assert.ok(shaft.disabled&&!blocker.disabled);
+});
+
+test('shared retail-era section and service ceilings agree with actual smaller hoistway',()=>{
+ const shells=['G','B1','M1'].map(level=>constructPhysicalShell({level,chapter:1}));
+ const ground=shells[0],service=architectureServiceV164(ground);
+ assert.deepEqual(validateServiceV164(service,ground),[]);
+ const section=architectureSectionV164(shells);
+ assert.deepEqual(validateSectionV164(section,shells),[]);
+ assert.ok(section.parts.filter(b=>b.id.startsWith('freight_')).every(b=>b.bottom>=3.55));
 });

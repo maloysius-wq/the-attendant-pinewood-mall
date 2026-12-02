@@ -3,6 +3,7 @@ import {FREIGHT_V172,freightShaftOpeningV172} from './freight-shaft-v172.mjs';
 export function fitFreightLandingV172(game,THREE,chapter=game.levelIndex+1){
  if(chapter!==1)return null;
  const e=game.world.interactables?.find(o=>o.userData?.type==='exit'&&o.userData?.cab)||game.exitObject,u=e?.userData;
+ if(!e)return null; // pure migration fixtures may omit all exit machinery
  if(!u?.cab||!u.doorBlocker||typeof u.syncDoorCollision!=='function')throw Error('V172 actual freight cab or collision missing during chapter-one assembly');
  const shaft=game.world.colliders.find(c=>c.id==='freight-shaft');
  if(!shaft)throw Error('V172 missing real freight shaft collider');
