@@ -1,3 +1,4 @@
+import {bindGraphicsMenuV175} from './mall/graphics-profile-v175.mjs';
 import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
 import {mountGameplayBudgetV167} from './mall/gameplay-budget-v167.js';
 import {assembleGameplayMallV168} from './mall/assemble-gameplay-mall-v168.js';
@@ -29,6 +30,7 @@ import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mj
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
 // Deployment loader for The Attendant: Pinewood Mall.
 // Runtime bundle stays immutable; authored room and world-prop overrides live in /patches.
+bindGraphicsMenuV175();
 const PARTS=[
   './bundle2/part-01.txt','./bundle2/part-02.txt','./bundle2/part-03.txt',
   './bundle2/p4-1.txt','./bundle2/p4-2.txt','./bundle2/p4-3.txt','./bundle2/p4-4.txt','./bundle2/p4-5.txt',
@@ -381,6 +383,10 @@ try{
    relocateStoryV70:args=>{
     const result=relocateStoryV70(args);
     applyGameRenderBudgetV166(args.game.renderer,{recovery:performanceModeV166()});
+    if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA')){
+     const profile=args.game.renderer.userData.analogV175;
+     window.__PINEWOOD_GRAPHICS_V175_QA__={getState:profile.getState,setProfileForTest:profile.setProfileForTest};
+    }
     installNorthstarTraversalV162(args.game,descendToExitV70);
     installVestibuleDoorGameplayV112(args.game);
     // This wraps only Chapter 1 objective/exit gameplay; chapter 2-6 remain unchanged.
