@@ -24,15 +24,15 @@ const fragment=`
    vec3 cell=floor(p*vec3(5.7,7.1,5.7));
    float grain=fract(sin(dot(floor(p*95.0),vec3(12.9898,78.233,37.719)))*43758.5453);
    float fleck=fract(sin(dot(cell,vec3(12.9898,78.233,37.719)))*43758.5453);
-   float patch=sin(p.x*1.47+sin(p.z*.74)*2.2)*sin(p.z*1.17+sin(p.y*.8));
-   float damp=smoothstep(.18,.79,patch);
+   float dampPattern173=sin(p.x*1.47+sin(p.z*.74)*2.2)*sin(p.z*1.17+sin(p.y*.8));
+   float damp=smoothstep(.18,.79,dampPattern173);
    float runoff=pow(.5+.5*sin((p.x+p.z)*4.3+sin((p.x-p.z)*.83)),12.0);
    float base=exp(-max(0.0,p.y)*1.8);
    float high=smoothstep(2.5,5.0,p.y);
    float damage=clamp(.22+.48*damp+.20*runoff*(.5+.5*high)+.30*base+.12*grain,0.0,1.0)*amount;
    vec3 faded=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.299,.587,.114))),.45*amount);
    diffuseColor.rgb=mix(faded,faded*vec3(.37,.32,.25),damage);
-   float chipped=step(.965,fleck)*smoothstep(.32,.76,patch)*amount;
+   float chipped=step(.965,fleck)*smoothstep(.32,.76,dampPattern173)*amount;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.205,.15),chipped*.85);
  }
 `;
