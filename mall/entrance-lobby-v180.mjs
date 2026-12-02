@@ -21,7 +21,7 @@ export const LOBBY_V180=Object.freeze({
  {id:'v180_snacks',kind:'snacks',condition:'broken',x:-16.20,z:-32.0,w:1.12,h:1.86,d:.82,yaw:Math.PI/2,label:'SNACKS',color:0x414d49},
  {id:'v180_fruit',kind:'soda',condition:'rusted',x:-16.20,z:-33.55,w:1.04,h:1.88,d:.82,yaw:Math.PI/2,label:'FRUIT DRINKS',color:0x8a7950},
  {id:'v180_water',kind:'soda',condition:'dirty',x:6.20,z:-29.6,w:1.02,h:1.92,d:.82,yaw:-Math.PI/2,label:'COLD WATER',color:0x3c6268}],
- amenities:{benches:[amenity('bench_north',4.5,-36.2,-Math.PI/2,BENCH_ASSET_V120),amenity('bench_south',4.5,-32.9,-Math.PI/2,BENCH_ASSET_V120)],bins:[amenity('litter',5.9,-34.55,0,BIN_ASSET_V163)],planters:[amenity('dead_planter',4.5,-34.55,Math.PI/2,PLANTER_ASSET_V163)],directories:[{id:'v180_public_directory',room:'boarded_lobby',x:-7.8,z:-36.5,baseY:0,facing:'south',yaw:0,height:2.25,width:1.18,depth:.58,sourceSize:[1.36,2.315,.8],collisionRadius:.89,title:'PINEWOOD MALL'}],wayfinding:[]},
+ amenities:{benches:[amenity('bench_north',4.5,-36.6,-Math.PI/2,BENCH_ASSET_V120),amenity('bench_south',4.5,-32.5,-Math.PI/2,BENCH_ASSET_V120)],bins:[amenity('litter',5.9,-34.55,0,BIN_ASSET_V163)],planters:[amenity('dead_planter',4.5,-34.55,0,PLANTER_ASSET_V163)],directories:[{id:'v180_public_directory',room:'boarded_lobby',x:-7.8,z:-36.5,baseY:0,facing:'south',yaw:0,height:2.25,width:1.18,depth:.58,sourceSize:[1.36,2.315,.8],collisionRadius:.89,title:'PINEWOOD MALL'}],wayfinding:[]},
  info:{id:'v180_information_counter',x:-14.3,z:-39.5,w:2.6,h:1.12,d:.9,yaw:0},
  route:[{x:-2,z:-44},{x:-2,z:-38},{x:-10.5,z:-30},{x:-10.5,z:-26},{x:-10.5,z:-24}]
 });

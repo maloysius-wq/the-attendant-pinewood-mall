@@ -15,7 +15,7 @@ export function renderEntranceLobbyV180(parent,plan=LOBBY_V180){
  };
  const e=ENTRY_V180;
  // Real door leaves, kick plates, mullions and inside-facing boarding follow the facade width.
- for(let i=0;i<6;i++){const x=e.x1+.8+i*1.6;part(root,wood,x,1.84,e.frontZ-.245,1.54,3.26,.025);part(root,steel,x,0.19,e.frontZ-.29,1.50,.30,.05);part(root,steel,x,2.97,e.frontZ-.29,1.54,.09,.07);part(root,steel,x+.76,1.65,e.frontZ-.30,.07,3.30,.09);part(root,trim,x,1.13,e.frontZ-.34,.65,.065,.11);part(root,wood,x,1.85,e.frontZ-.29,1.83,.12,.04,i%2?.44:-.44);}
+ for(let i=0;i<6;i++){const x=e.x1+.8+i*1.6;part(root,wood,x,1.84,e.frontZ-.245,1.54,3.26,.025);part(root,steel,x,0.19,e.frontZ-.29,1.50,.30,.05);part(root,steel,x,2.97,e.frontZ-.33,1.54,.09,.07);part(root,steel,x+.76,1.65,e.frontZ-.30,.07,3.30,.09);part(root,trim,x,1.13,e.frontZ-.34,.65,.065,.11);part(root,wood,x,1.85,e.frontZ-.32,1.83,.12,.04,i%2?.44:-.44);}
  for(const x of [e.x1,e.x2])part(root,steel,x,1.68,e.frontZ-.30,.14,3.36,.12);
  part(root,steel,e.x,3.30,e.frontZ-.30,9.6,.12,.12);
  sign(root,'public_entry_closed_notice',e.x,2.06,e.frontZ-.38,1.62,.68,['PUBLIC ENTRANCE','CLOSED'], '#554631','#e9d9b8',Math.PI);

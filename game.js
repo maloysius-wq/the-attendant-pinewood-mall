@@ -424,6 +424,25 @@ try{
        }
       }:{}),
       ...(['127.0.0.1','localhost'].includes(location.hostname)?{
+       getLobbyForTest(){
+        const layer=window.__PINEWOOD_LOBBY_V180__,root=layer?.root;
+        if(!root||game.levelIndex!==0)return null;
+        root.updateWorldMatrix(true,true);
+        const machines=layer.manifest.machines.map(f=>{const o=root.getObjectByName(f.id);let meshes=0;o?.traverse(v=>{if(v.isMesh)meshes++});return {...f,meshes,collision:!game.world.canStand(o.position.x,o.position.z)};});
+        return {...layer.manifest,machines,outerBlocked:!game.world.canStand(-10.5,-22.5),innerOpen:game.world.canStand(-10.5,-28.2)};
+       },
+       setLobbyViewForTest(view){
+        const views={entry:[-10.5,-31,Math.PI],vestibule:[-10.5,-24,0],vending:[-13,-32,Math.PI/2],seating:[.8,-34.8,-Math.PI/2],lobby:[-2,-40,2.55]};
+        const v=views[view];if(!v||!game.world.canStand(v[0],v[1]))throw Error('Invalid actual lobby view '+view);
+        game.controls.yaw.position.set(v[0],1.7,v[1]);game.controls.yaw.rotation.y=v[2];game.controls.pitch.rotation.x=-.025;return this.getLobbyForTest();
+       },
+       traverseLobbyForTest(){
+        game.controls.yaw.position.set(-10.5,1.7,-30);
+        for(let i=0;i<20;i++)game.tryMove(0,.15);
+        const inner=game.controls.yaw.position.z;
+        for(let i=0;i<40;i++)game.tryMove(0,.15);
+        return {inner,outer:game.controls.yaw.position.z};
+       },
        getFreightForTest(){return game.freightLandingV172?.state()??null;},
        setFreightViewForTest(){game.controls.yaw.position.set(15.5,1.7,-113);game.controls.yaw.rotation.y=-Math.PI/2;game.controls.pitch.rotation.x=0;},
        advanceFreightOpeningForTest(){
