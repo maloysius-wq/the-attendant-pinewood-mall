@@ -1,0 +1,54 @@
+name: V178 cinematic atmosphere and legibility
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'opening/intro-v65.js'
+      - 'opening/scene.js'
+      - 'opening/storm-motion-v178.mjs'
+      - 'opening/atmosphere-v178.js'
+      - 'opening/cinematic-steps-v178.js'
+      - 'opening/phone-v62.js'
+      - 'opening/dashboard-clock-v71.js'
+      - 'opening/camera-v65.js'
+      - 'opening/facade-v65.js'
+      - 'scripts/test-storm-motion-v178.mjs'
+      - 'scripts/smoke-opening-atmosphere-v178.mjs'
+      - '.github/workflows/opening-atmosphere-v178.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: opening-v178-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test scripts/test-storm-motion-v178.mjs scripts/test-graphics-v175.mjs
+          node --check game.js
+          node --check opening/intro-v65.js
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v175.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-opening-atmosphere-v178.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v178-opening-atmosphere
+          path: artifacts/v178-opening/
+          retention-days: 14

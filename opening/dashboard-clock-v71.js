@@ -31,10 +31,10 @@ export function installDashboardClockV71(car){
  const ctx=canvas.getContext('2d');
  ctx.fillStyle='#05090b';ctx.fillRect(0,0,600,218);
  ctx.strokeStyle='#323d41';ctx.lineWidth=7;ctx.strokeRect(7,7,586,204);
- ctx.fillStyle='#ef704e';ctx.shadowColor='#ef4d30';ctx.shadowBlur=18;
- ctx.font='bold 115px monospace';ctx.textAlign='center';
- ctx.fillText('12:47',278,149);
- ctx.font='bold 48px monospace';ctx.fillText('AM',522,156);
+ ctx.fillStyle='#ff9a67';ctx.shadowColor='#ef4d30';ctx.shadowBlur=5;
+ ctx.font='bold 145px monospace';ctx.textAlign='center';
+ ctx.fillText('12:47',252,157,460);
+ ctx.font='bold 68px monospace';ctx.fillText('AM',526,156,116);
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
  const face=new THREE.Mesh(new THREE.PlaneGeometry(.151,.060),
   new THREE.MeshBasicMaterial({map,toneMapped:false}));
