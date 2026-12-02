@@ -53,9 +53,10 @@ export function installWrappedAttendantV184(game){
  function select(key){if(active===key)return;restore();active=key;const clip=asset.clips[key];for(let i=0;i<mixers.length;i++){const m=mixers[i],old=actions[i],next=m.clipAction(clip);next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);const loop=key==='scream'||key==='attack'?THREE.LoopOnce:THREE.LoopRepeat;next.setLoop(loop,loop===THREE.LoopOnce?1:Infinity);next.clampWhenFinished=loop===THREE.LoopOnce;next.play();if(old&&old!==next)old.crossFadeTo(next,(key==='scream'||key==='attack')?.06:.12,false);actions[i]=next;}note('clip:'+key);}
  function reset(){restore();phase=null;phaseTime=0;seenEpisode=false;walkTime=0;oldVisible=false;events=[];active=null;elapsed=0;for(const m of mixers)m.stopAllAction();actions.length=0;moving.position.set(0,0,0);moving.rotation.set(0,0,0);holder.visible=false;}
  const validContact=p=>isPhysicalContactV140({player:p,attendant:a.root.position,levelY:a.root.position.y,hidden:!!game.playerHidden,enteringTime:game.hideTransition?.mode==='enter'?game.hideTransition.t:null,sight:(from,to)=>Math.abs(p.y-a.root.position.y-1.7)<.85&&game.world.hasLOS(from,to)});
- function beforeDecision(dt,p){
-  const seen=!game.playerHidden&&a.canSee(p);
-  if(phase==='attack'){phaseTime+=dt;if(phaseTime>=cfg.attackImpact&&validContact(p))return false;if(phaseTime<asset.clips.attack.duration)return true;phase=null;phaseTime=0;}
+ function beforeDecision(dt,p,elevatorSafe=false){
+  const seen=!elevatorSafe&&!game.playerHidden&&a.canSee(p);
+  if(elevatorSafe&&phase==='attack'){phase=null;phaseTime=0;}
+  if(phase==='attack'){phaseTime+=dt;if(phaseTime>=cfg.attackImpact&&!elevatorSafe&&validContact(p))return false;if(phaseTime<asset.clips.attack.duration)return true;phase=null;phaseTime=0;}
   if(phase==='scream'){phaseTime+=dt;if(seen){face(p);a.lastHeard.copy(p);a.timer=8;}if(phaseTime<asset.clips.scream.duration)return true;phase=null;phaseTime=0;a.repath=0;}
   if(a.state!=='hunt'&&!seen)seenEpisode=false;
   if(seen&&!seenEpisode){seenEpisode=true;phase='scream';phaseTime=0;walkTime=0;a.state='hunt';a.timer=8;a.lastHeard.copy(p);a.repath=0;face(p);note('sight-scream');return true;}

@@ -5,8 +5,8 @@ export function patchAttendantSourceV184(source){
  const start=source.indexOf('class Attendant{'),end=source.indexOf('\nclass ',start+20);if(start<0||end<0)throw Error('V184 original Attendant class missing');
  let actor=source.slice(start,end);
  const once=(before,after)=>{const i=actor.indexOf(before);if(i<0||actor.indexOf(before,i+before.length)>=0)throw Error('V184 source anchor missing/ambiguous: '+before);actor=actor.slice(0,i)+after+actor.slice(i+before.length);};
- const contact="if(!GAME.playerHidden&&Math.hypot(this.root.position.x-playerPos.x,this.root.position.z-playerPos.z)<.72){GAME.die('The Attendant reached you. Pinewood has converted you to store property.');return;}";
- once(contact,"if(this.visualV184?.beforeDecision(dt,playerPos))return;\n    if(!GAME.playerHidden&&Math.hypot(this.root.position.x-playerPos.x,this.root.position.z-playerPos.z)<.72&&(!this.visualV184||this.visualV184.validContact(playerPos))){if(!this.visualV184||this.visualV184.contact(playerPos))GAME.die('The Attendant reached you. Pinewood has converted you to store property.');return;}");
+ const contact="if(!GAME.playerHidden&&!elevatorSafe&&Math.hypot(this.root.position.x-playerPos.x,this.root.position.z-playerPos.z)<.72){GAME.die('The Attendant reached you. Pinewood has converted you to store property.');return;}";
+ once(contact,"if(this.visualV184?.beforeDecision(dt,playerPos,elevatorSafe))return;\n    if(!GAME.playerHidden&&!elevatorSafe&&Math.hypot(this.root.position.x-playerPos.x,this.root.position.z-playerPos.z)<.72&&(!this.visualV184||this.visualV184.validContact(playerPos))){if(!this.visualV184||this.visualV184.contact(playerPos))GAME.die('The Attendant reached you. Pinewood has converted you to store property.');return;}");
  actor=actor.replaceAll('this.root.lookAt(playerPos.x,0,playerPos.z)','this.root.lookAt(playerPos.x,this.root.position.y,playerPos.z)');
  return source.slice(0,start)+actor+source.slice(end);
 }
