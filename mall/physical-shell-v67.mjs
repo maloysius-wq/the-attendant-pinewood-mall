@@ -1,3 +1,4 @@
+import {ENTRY_V180,LOBBY_V180,entranceWallsV180,validateLobbyV180,lobbySegmentBlockedV180} from './entrance-lobby-v180.mjs';
 import {stairFloorOpeningV174,galleryWallJoinsV174} from './structural-joins-v174.mjs';
 import {planRetailRunsV174,retailRunBoundsV174} from './retail-runs-v174.mjs';
 import {freightShaftOpeningV172,freightShaftWallsV172,freightLandingClosureV172} from './freight-shaft-v172.mjs';
@@ -189,7 +190,7 @@ function exterior(level){
   }
  };
  if(level==='G'){
-  add('front_original','z',-22.5,-47,47,[[12-1.78/2,12+1.78/2]]);
+  add('front_original','z',-22.5,-47,47,[[ENTRY_V180.x1,ENTRY_V180.x2],[12-1.78/2,12+1.78/2]]);
   add('rear_original','z',f.original.z1,-47,47,[]);
   add('west_original','x',-47,f.original.z1,f.original.z2,[]);
   add('east_seam','x',47,f.original.z1,f.original.z2,[[-101.2,-96.8]]);
@@ -456,6 +457,7 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
   galleryColumns:level==='G'?GALLERY_COLUMNS_V118:[],
   foodCourt:level==='G'?FOOD_COURT_V119:null,
   galleryAmenities:level==='G'?GALLERY_AMENITIES_V120:null,
+  lobbyV180:level==='G'?LOBBY_V180:null,
   anchorRetail:level==='G'?ORIGINAL_ANCHOR_FIXTURES_V121:[],
   anchorIdentity:level==='G'?{lights:ANCHOR_LIGHTS_V122,signs:ANCHOR_SIGNS_V122}:null,
   anchorStock:level==='G'?ORIGINAL_ANCHOR_STOCK_V123:[],
@@ -489,7 +491,7 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
  shell.walls=[...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls,...v136Walls];
  shell.walls.push(...structuralClosuresV164(shell),...freightShaftWallsV172(level,shell.y));
  if(level==='B1')shell.walls.push(freightLandingClosureV172(level,shell.y));
- shell.walls.push(...galleryWallJoinsV174(shell));
+ shell.walls.push(...galleryWallJoinsV174(shell),...(level==='G'?entranceWallsV180():[]));
  shell.retailRunsV174=level==='G'?planRetailRunsV174(shell):[];
  shell.gates=insertGates(shell);
  if(level==='G'){shell.freightLandingClosureV172=freightLandingClosureV172(level,shell.y);if(chapter!==1)shell.gates.push(shell.freightLandingClosureV172);}
@@ -521,6 +523,7 @@ export function isSegmentBlocked(shell,from,to){
  return [...shell.walls,...shell.gates,...shell.railings].some(w=>!['lintel','storefront-spandrel','closed-bay-header','checkpoint-header','food-court-header','staff-header','v129-firebreak-spandrel'].includes(w.role)&&crossLine(w,from,to))||
   (shell.galleryColumns||[]).some(c=>distanceToSegment2D(c,from,to)<c.collisionRadius)||
   publicAmenitiesV163(shell.galleryAmenities).some(a=>publicAmenitySegmentBlockedV163(a,from,to))||
+  (!!shell.lobbyV180&&lobbySegmentBlockedV180(shell.lobbyV180,from,to))||
   (shell.anchorRetail||[]).some(f=>['west_anchor','east_original_anchor'].includes(f.room)?anchorSegmentBlockedV160(f,from,to):distanceToSegment2D(f,from,to)<f.collisionRadius)||
   // V127 cabinets occupy real floor; the source segment query must agree
   // with the gameplay AABB colliders, including the open staff kitchen.
@@ -536,7 +539,7 @@ export function isSegmentBlocked(shell,from,to){
 export function validatePhysicalShell(shell){
  const errors=shell.level==='G'?[...validateStorefrontsV115(shell.storefronts,shell.portals),...validateSealedBaysV116(shell.closedBays)]:[];
  if(shell.level==='G'){
-  errors.push(...validateCheckpointV117(shell.checkpoint));
+  errors.push(...validateCheckpointV117(shell.checkpoint),...validateLobbyV180(shell.lobbyV180));
   errors.push(...validateStaffServiceV127(shell.staffService,shell.staffFixtures));
   errors.push(...validateAnnexSpineV127B(shell.annexCorridor.plan,{
    lamps:shell.annexCorridor.lamps,cabinets:shell.annexCorridor.cabinets,
