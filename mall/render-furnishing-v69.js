@@ -65,7 +65,7 @@ function finishFallowRegister(object,owned){
 }
 function fitModel(scene,f,mediaResources){
  const media=mediaResources&&['empty_rack','low_empty_rack'].includes(f.role)&&['cassette_castle','video_planet'].includes(f.room);
- const object=media?makeMeasuredMediaRackV158(scene,{id:f.id,targetHeight:f.targetHeight,yaw:f.yaw||0,radius:f.radius,resources:mediaResources}):scene.clone(true);
+ let object=media?makeMeasuredMediaRackV158(scene,{id:f.id,targetHeight:f.targetHeight,yaw:f.yaw||0,radius:f.radius,resources:mediaResources}):scene.clone(true);
  if(!media){object.rotation.x=f.pitch||0;object.rotation.y=f.yaw||0;}
  if(f.face){
   const front=measuredChairFront(scene);
@@ -90,6 +90,18 @@ function fitModel(scene,f,mediaResources){
   throw Error('Model is too wide/deep for believable height: '+f.id+
    ' fitted '+(size.y*scale).toFixed(3)+'m of '+f.targetHeight+'m');
  object.scale.multiplyScalar(scale);
+ // Round dining table footprints already fit the collision radius; do not
+ // shrink their human-scale worktop just because the old uniform cap was tight.
+ if(/^food_table_\d+$/.test(f.id)&&!f.pitch&&!media){
+  // The published Builder pose stores one uniform scalar at the root.
+  // Keep that scalar and yaw unchanged; bake the vertical correction into
+  // an inner source-model node so applyPose cannot erase it.
+  const frame=new THREE.Group(),rootScale=object.scale.x;
+  frame.position.copy(object.position);frame.rotation.copy(object.rotation);frame.scale.setScalar(rootScale);
+  object.position.set(0,0,0);object.rotation.set(0,0,0);object.scale.divideScalar(rootScale);
+  object.scale.y*=f.targetHeight/(size.y*scale);
+  frame.add(object);object=frame;
+ }
  object.updateMatrixWorld(true);
  object.name='furnished_'+f.id;
  object.userData={...object.userData,fixtureId:f.id,roomId:f.room,
