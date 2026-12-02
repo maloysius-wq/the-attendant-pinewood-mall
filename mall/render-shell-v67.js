@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {constructPhysicalShell,validatePhysicalShell} from './physical-shell-v67.mjs';
+import {mountRetailRunsV174} from './render-retail-runs-v174.js';
 import {renderStorefrontsV115} from './render-storefronts-v115.js';
 import {renderSealedBaysV116} from './render-sealed-bays-v116.js';
 import {renderVestibuleCheckpointV117} from './render-vestibule-checkpoint-v117.js';
@@ -147,7 +148,7 @@ function placeModel(group,loaded,f,ownedMaterials=[]){
   }
  });
  group.add(model);
- return {id:f.id,model:f.model,scale:s,measuredHeight:size.y*s,groundY:f.y};
+ return {id:f.id,room:f.room,model:f.model,scale:s,requestedHeight:f.targetHeight,measuredHeight:size.y*s,width:scaled.max.x-scaled.min.x,depth:scaled.max.z-scaled.min.z,groundY:f.y};
 }
 function installLights(group){
  const hemi=new THREE.HemisphereLight(0x9fbbb8,0x283033,.98);group.add(hemi);
@@ -288,6 +289,7 @@ export async function renderConstructionScene({scene,chapter=1}={}){
   shells.find(s=>s.level==='G').ceilings,shells.find(s=>s.level==='G').annexAnchor);
  const northFirebreakVisuals=renderFirebreakPlateV129(geometryGroups.G,
   shells.find(s=>s.level==='G').nwFirebreak.plate,shells.find(s=>s.level==='G').walls);
+ const retailRuns=await mountRetailRunsV174(geometryGroups.G,shells.find(s=>s.level==='G').retailRunsV174);
  addFountainArchitecture(geometryGroups.G,mats);
  const ownedAnnexMaterials=[];
  const measured=fixtureList.map(f=>placeModel(geometryGroups[roomLevel(f.room)],loaded,f,ownedAnnexMaterials));
@@ -296,6 +298,7 @@ export async function renderConstructionScene({scene,chapter=1}={}){
  return {
   group,roofs,ceilings,gates,geometryGroups,shells,
   texturesLoaded:Object.keys(t).length,modelsLoaded:measured.length,modelManifest:measured,
+  retailRunsV174:retailRuns.manifest,
   storefrontsV115:storefrontVisuals.manifest,closedBaysV116:closedBayVisuals.manifest,
   checkpointV117:{cells:checkpointVisuals.cells,clearWidth:checkpointVisuals.clearWidth,window:checkpointVisuals.window},
   staffServiceV127:staffServiceVisuals.manifest,staffFixtureCountV127:shells.find(s=>s.level==='G').staffFixtures.length,
@@ -335,7 +338,7 @@ export async function renderConstructionScene({scene,chapter=1}={}){
   setRoofVisible(value){roofs.visible=!!value;ceilings.visible=!!value;annexCorridorVisuals.ceilingRoot.visible=!!value;anchorIdentityVisuals.root.visible=!!value;cassetteCastleVisuals.ceilingRoot.visible=!!value;videoPlanetVisuals.ceilingRoot.visible=!!value;sunburstArcadeVisuals.ceilingRoot.visible=!!value;annexAnchorVisuals.ceilingRoot.visible=!!value},
   dispose(){
    scene.remove(group);
-   storefrontVisuals.dispose();closedBayVisuals.dispose();checkpointVisuals.dispose();staffServiceVisuals.dispose();annexCorridorVisuals.dispose();foodCourtVisuals.dispose();publicAmenitiesVisuals.dispose();anchorRetailVisuals.dispose();anchorIdentityVisuals.dispose();anchorStockVisuals.dispose();cassetteCastleVisuals.dispose();videoPlanetVisuals.dispose();sunburstArcadeVisuals.dispose();annexAnchorVisuals.dispose();northFirebreakVisuals.dispose();
+   retailRuns.dispose();storefrontVisuals.dispose();closedBayVisuals.dispose();checkpointVisuals.dispose();staffServiceVisuals.dispose();annexCorridorVisuals.dispose();foodCourtVisuals.dispose();publicAmenitiesVisuals.dispose();anchorRetailVisuals.dispose();anchorIdentityVisuals.dispose();anchorStockVisuals.dispose();cassetteCastleVisuals.dispose();videoPlanetVisuals.dispose();sunburstArcadeVisuals.dispose();annexAnchorVisuals.dispose();northFirebreakVisuals.dispose();
    group.traverse(o=>{if(o.geometry)o.geometry.dispose()});
    for(const texture of Object.values(t))texture.dispose();
    mats.sunburstCarpet.map.dispose();

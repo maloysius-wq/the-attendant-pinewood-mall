@@ -1,0 +1,52 @@
+name: V174 dimensional continuity
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/structural-joins-v174.mjs'
+      - 'mall/retail-runs-v174.mjs'
+      - 'mall/render-retail-runs-v174.js'
+      - 'mall/human-scale-audit-v174.js'
+      - 'mall/physical-shell-v67.mjs'
+      - 'mall/gameplay-layout-v70.mjs'
+      - 'mall/media-shelf-geometry-v158.js'
+      - 'mall/render-furnishing-v69.js'
+      - 'scripts/test-dimensional-continuity-v174.mjs'
+      - 'scripts/smoke-dimensional-continuity-v174.mjs'
+      - '.github/workflows/dimensional-continuity-v174.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dimensional-continuity-v174-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --test scripts/test-dimensional-continuity-v174.mjs
+          node --check mall/media-shelf-geometry-v158.js
+          node scripts/audit-local-assets-v15.mjs
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v174.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-dimensional-continuity-v174.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v174-dimensional-continuity
+          path: artifacts/v174-*/
+          retention-days: 14
