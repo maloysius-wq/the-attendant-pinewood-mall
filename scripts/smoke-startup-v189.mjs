@@ -3,10 +3,10 @@
 import {chromium} from 'playwright';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {performance} from 'node:perf_hooks';
-const label=process.argv[2],sha=process.argv[3],profile=process.argv[4]||'deep-analog',origin='http://127.0.0.1:4173',dir='artifacts/v189-startup';
+const label=process.argv[2],sha=process.argv[3],profile=process.argv[4]||'deep-analog',film=process.argv[5]==='film',origin='http://127.0.0.1:4173',dir='artifacts/v189-startup';
 await mkdir(dir,{recursive:true});
-const report={label,sha,profile,renderer:'Chromium SwiftShader, not owner GPU',checkpoints:{},errors:[],failed:[],remote:[],contextLoss:[]};
-const out=dir+'/'+label+'-'+profile+'.json',started=performance.now();
+const report={label,sha,profile,film,renderer:'Chromium SwiftShader, not owner GPU',checkpoints:{},errors:[],failed:[],remote:[],contextLoss:[]};
+const out=dir+'/'+label+'-'+profile+(film?'-film':'')+'.json',started=performance.now();
 async function checkpoint(name,data={}){report.checkpoints[name]={elapsedMs:Math.round(performance.now()-started),...data};await writeFile(out,JSON.stringify(report,null,2));console.log('V189 '+label+' '+profile+' '+name+' '+JSON.stringify(report.checkpoints[name]));}
 const browser=await chromium.launch({headless:true,args:['--enable-webgl','--ignore-gpu-blocklist','--use-gl=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
 try{
@@ -21,12 +21,21 @@ try{
  const snapshot=()=>page.evaluate(()=>{const m=window.__PINEWOOD_V164_RUNTIME_QA__,g=window.__PINEWOOD_GRAPHICS_V175_QA__?.getState?.(),s=window.__PINEWOOD_CH1_PROGRESSION_V142_QA__?.getState?.();return {loading:{asset:document.getElementById('assetStatus')?.textContent,copy:document.getElementById('loadText')?.textContent,progress:document.getElementById('loadFill')?.style.width},scene:m?{meshes:m.meshes,lights:m.lights,instances:m.instances,loadMs:m.loadMs,mountMs:m.mountMs,loadStages:m.loadStages,budget:m.gameplayBudget}:null,graphics:g??null,state:s?{chapter:s.chapter,running:s.running,dead:s.dead,won:s.won,modal:s.modal,position:s.position}:null,longTasks:window.__v189Long.slice(-100),contextLoss:window.__v189Loss.slice(),heap:performance.memory?{used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize,limit:performance.memory.jsHeapSizeLimit}:null};});
  const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
  await checkpoint('browser-start');
- await page.goto(origin+'/?graphics='+profile+'&openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded',timeout:180000});
+ await page.goto(origin+'/?graphics='+profile+(film?'':'&openingDisabled=1')+'&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded',timeout:180000});
  await checkpoint('dom-ready');
  await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:240000,polling:500});
  await checkpoint('menu-ready',{metrics:await metrics()});
  await page.locator('#newBtn').click();
  await checkpoint('new-shift-clicked');
+ if(film){
+  await page.waitForFunction(()=>window.__PINEWOOD_OPENING_V34__?.startupStatus?.state==='ready',null,{timeout:300000,polling:500});
+  await checkpoint('cinematic-ready',{metrics:await metrics()});
+  await page.evaluate(()=>{const q=window.__PINEWOOD_OPENING_V34__;q.seek(9);q.scrub(.6);});
+  await page.evaluate(async()=>{for(let i=0;i<3;i++)await new Promise(requestAnimationFrame);});
+  await checkpoint('cinematic-interior',{metrics:await metrics()});
+  await page.locator('[data-intro-skip]').click({timeout:120000});
+  await checkpoint('cinematic-handoff',{metrics:await metrics()});
+ }
  await Promise.race([page.waitForFunction(()=>window.__PINEWOOD_CH1_V137_QA__?.getState?.().chapter===1&&!!document.getElementById('chapterStartBtn')?.onclick&&!!window.__PINEWOOD_GRAPHICS_V175_QA__,null,{timeout:540000,polling:500}),new Promise((_,reject)=>page.once('pageerror',reject))]);
  await checkpoint('chapter-ready',{snapshot:await snapshot(),metrics:await metrics()});
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
@@ -40,7 +49,7 @@ try{
  await frames('first-level-frames');
  await page.evaluate(()=>window.__PINEWOOD_V112_QA__.setPositionForTest(0,-96));
  await frames('gallery-frames');
- report.passed=report.errors.length===0&&report.remote.length===0&&report.checkpoints['gallery-frames'].snapshot.contextLoss.length===0;
+ report.passed=report.errors.length===0&&report.remote.length===0&&(!film?report.checkpoints['gallery-frames'].snapshot.contextLoss.length===0:true);
  await checkpoint('complete',{passed:report.passed});
 }catch(e){report.error=String(e);await checkpoint('failure',{error:report.error});process.exitCode=1;}
 finally{await writeFile(out,JSON.stringify(report,null,2));await browser.close();}

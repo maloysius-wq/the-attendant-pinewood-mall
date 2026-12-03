@@ -1,4 +1,4 @@
-name: V189 matched startup freeze isolation
+name: V189 cinematic-to-gameplay freeze isolation
 on:
   pull_request:
     branches: [main]
@@ -36,13 +36,13 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v189-http.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for version in 'V185 28a4f0c14f5766f03383b58d7dde69a145815ee4' 'V186 e58b14cb6df42dca7cec4064a006061963f5d966' 'V187A 8a197035c1390044b7a96275c1bfc21e3593283e' 'V188A f899181d1c0966db6d47255ede3f4af165151216'; do
+          for version in 'V187A 8a197035c1390044b7a96275c1bfc21e3593283e' 'V188A f899181d1c0966db6d47255ede3f4af165151216'; do
             read -r label sha <<< "$version"
             git fetch --no-tags --depth=1 origin "$sha" || exit 1
             git checkout --detach "$sha" || exit 1
             test "$(git rev-parse HEAD)" = "$sha" || exit 1
             echo "V189 EXACT RELEASE $label $sha"
-            timeout 12m node v189-probe.mjs "$label" "$sha" deep-analog || echo "V189 PROBE FAILED $label $?"
+            timeout 16m node v189-probe.mjs "$label" "$sha" deep-analog film || echo "V189 PROBE FAILED $label $?"
           done
           node -e 'const fs=require("fs");for(const f of fs.readdirSync("artifacts/v189-startup").filter(f=>f.endsWith(".json"))){const r=JSON.parse(fs.readFileSync("artifacts/v189-startup/"+f));const c=r.checkpoints;console.log("V189_SUMMARY",r.label,JSON.stringify({ready:c["chapter-ready"]?.elapsedMs,begin:c.running?.elapsedMs,first:c["first-level-frames"]?.sample,gallery:c["gallery-frames"]?.sample,error:r.error,errors:r.errors,passed:r.passed}));}'
       - uses: actions/upload-artifact@v4
