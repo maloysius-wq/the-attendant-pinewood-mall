@@ -1,3 +1,4 @@
+import {installHideCabinetsV185} from './mall/hide-cabinets-v185.js';
 import {preloadWrappedV184,installWrappedAttendantV184} from './mall/attendant-runtime-v184.js';
 import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
 import {findComposerV176,installComposerSyncV176,syncComposerV176} from './mall/analog-pipeline-v176.mjs';
@@ -414,6 +415,7 @@ try{
      installChapter1StaffBelongingsV150(args.game);
      installChapter1StaffInspectionV151(args.game);
     }
+    installHideCabinetsV185(args.game);
     installWrappedAttendantV184(args.game);
     // Read-only, opt-in automated desktop handoff probe. Not a game API.
     if(new URLSearchParams(location.search).has('vestibuleQA')){
