@@ -1,0 +1,45 @@
+name: V187 actual locked basement escape
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/chapter-handoff-voice-v152.mjs'
+      - 'mall/chapter1-progression-v142.js'
+      - 'mall/story-runtime-v70.js'
+      - 'mall/story-placement-v70.mjs'
+      - 'mall/physical-shell-v67.mjs'
+      - 'patches/chapter2-below-grade-v21.js.txt'
+      - 'scripts/smoke-chapter-handoff-voice-v152.mjs'
+      - '.github/workflows/basement-service-lift-v187.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: basement-service-lift-v187-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  escape:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v187.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-chapter-handoff-voice-v152.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v187-basement-escape
+          path: artifacts/v152-real-chapter-handoff/
+          retention-days: 14

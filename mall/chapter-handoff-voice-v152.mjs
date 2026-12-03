@@ -66,7 +66,7 @@ if(['127.0.0.1','localhost'].includes(location.hostname)&&
       if(g.levelIndex!==1||!g.running||g.modal||g.dead||g.won)
         throw Error('Original live B1 required');
       const o=g.world.interactables.find(o=>o.parent&&o.visible&&!o.userData.collected&&
-        o.userData.type===type&&(o.userData.label===id||o.userData.id===id||o.userData.controlId===id));
+        o.userData.type===type&&(o.userData.label===id||o.userData.id===id||o.userData.controlId===id||(type==='door'&&id==='north-service-lift'&&o===g.exitObject)));
       if(!o)throw Error('Missing visible original B1 target '+type+'/'+id);
       o.updateWorldMatrix(true,true);
       const t=o.getWorldPosition(new THREE.Vector3()),p=g.controls.yaw.position,
@@ -107,6 +107,7 @@ if(['127.0.0.1','localhost'].includes(location.hostname)&&
         gavinFound:!!s.gavinFound,keyVisible:!!s.securityKey?.visible,keys:g.keys,breakers:g.breakers,
         evidence:{...SAVE.story.evidence},people:{...SAVE.story.people},journal:{...SAVE.journal},
         objective:document.getElementById('objective')?.textContent,
+        lift:{open:!!g.exitObject?.userData?.open,locked:!!g.exitObject?.userData?.locked,position:g.exitObject?.position?.toArray()??null},won:!!g.won,dead:!!g.dead,
         pickups:inspect().pickups};
     },
     stepDrain(n=1,dt=.04){
@@ -180,5 +181,7 @@ if(['127.0.0.1','localhost'].includes(location.hostname)&&
   for(const marker of ['epochV152!==','activePcasSourcesV152','cancelChapterSpeechV152();this.resetState()',
     'voiceBusyUntilV27=0','this.storyVoiceUntilV27=0'])
     if(!source.includes(marker))throw Error('V152 required safeguard vanished: '+marker);
+  // Final patch stage: previous exact patch anchors still refer to the original stairwell.
+  source=source.replaceAll('The stairwell motor has no power. Restore both relays.','The north service lift has no power. Restore both relays.').replaceAll("'ambient_ch2_stairwell',",'').replaceAll(",'ambient_ch2_stairwell'",'');
   return source;
 }

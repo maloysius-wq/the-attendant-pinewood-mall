@@ -181,7 +181,7 @@ async function decorateLevel(world,idx){`
     if(!s.gavinSeen&&s.gavinRoot&&p.distanceTo(s.gavinRoot.position)<3.4){s.gavinSeen=true;this.storyV17.runOnce('ch2_gavin_seen',()=>this.storyV17.queueDialogue('ch2_gavin_body',.45));}
     window.__PINEWOOD_CH2_V21__.mask=Number(s.mask.toFixed(3));window.__PINEWOOD_CH2_V21__.drained=!!s.drained;window.__PINEWOOD_CH2_V21__.gavinFound=!!s.gavinFound;
   }
-  chapter2ObjectiveV21(){const s=this.ch2V21;if(!s)return'Restore service power';if(!s.feederIsolated)return'Find Loading • isolate Feeder 4';if(this.breakers<1)return'Restore Relay D';if(!s.pumpRunning)return'Find Sump 2 • drain east low corridor';if(!s.drained)return'Wait for east low corridor to drain';if(this.breakers<2)return'Cross east low corridor • restore Relay E';if(!s.gavinFound)return'Investigate the missing inspector near Security';if(this.keys<=0)return'Take Gavin’s Security Keycard';return'Open the north service gate into Security';}
+  chapter2ObjectiveV21(){const s=this.ch2V21;if(!s)return'Restore service power';if(!s.feederIsolated)return'Find Loading • isolate Feeder 4';if(this.breakers<1)return'Restore Relay D';if(!s.pumpRunning)return'Find Sump 2 • drain east low corridor';if(!s.drained)return'Wait for east low corridor to drain';if(this.breakers<2)return'Cross east low corridor • restore Relay E';if(!s.gavinFound)return'Investigate the missing inspector near Security';if(this.keys<=0)return'Take Gavin’s Security Keycard';return'Unlock the north service lift to Security';}
   updateHUD(){`
   );
 
@@ -224,7 +224,7 @@ async function decorateLevel(world,idx){`
 
   replaceOnce('Chapter 2 transition into Security',
     "You force the stairwell gate and climb toward the abandoned east wing. The Dispatcher’s signal returns in fragments.",
-    "The north service gate shudders open into Pinewood Security. Beyond the next fire door, a bank of dead CRT monitors clicks awake one screen at a time."
+    "The north service lift shudders awake and carries you back to ground level. In Pinewood Security, a bank of dead CRT monitors clicks awake one screen at a time."
   );
 
   replaceOnce('Below Grade visual views',

@@ -174,7 +174,7 @@ export function installChapter1ProgressionV142(game){
     p.set(16,1.7+(game.mallLevelYV70||0),-113);
     if(!game.world.canStand(p.x,p.z))throw Error('Original freight access not walkable at 16,-113');
     const path=[{x:p.x,z:p.z}];
-    for(let i=0;i<85&&u.state==='waiting';i++){
+    for(let i=0;i<135&&u.state==='waiting';i++){
      const old=p.x;game.tryMove(.035,0);
      path.push({x:p.x,z:p.z});
      if(p.x-old<.0001)break;
