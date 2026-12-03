@@ -82,7 +82,7 @@ test('actual floor cutouts cannot be walked over as if they are solid tiles',()=
  const ground=buildGameplayLayoutV70({chapter:3});
  const mezz=buildGameplayLayoutV70({chapter:5});
  assert.equal(ground.canStand(20.5,-113),false,'freight shaft is open air');
- assert.equal(ground.canStand(32,-112),false,'north staircase is not a floating floor');
+ assert.equal(ground.canStand(32,-112),true,'former stair floor restored');assert.equal(ground.canStand(32,-113.8),false,'enclosed lift shaft remains blocked');
  assert.equal(mezz.canStand(51,-109),false,'administrative stair aperture must be honored');
  assert.equal(ground.canStand(17,-113),true,'freight lobby approach is safe');
  assert.equal(mezz.canStand(51,-103),true,'upper stair landing is safe');

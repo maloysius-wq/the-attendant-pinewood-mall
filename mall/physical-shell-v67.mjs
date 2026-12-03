@@ -237,16 +237,25 @@ export function mezzStairFloorOpeningV164(){
  const stair=makeStairs(link),last=stair.steps.at(-1);
  return rect(last.x-1.3,last.x+1.3,-114.5,Math.round((last.z+last.depth/2)*10000)/10000);
 }
-export function basementStairFloorOpeningV174(){
- const link=MALL.links.find(l=>l.type==='stairs'&&l.from==='b1_stair'&&l.to==='security');
- if(!link)throw Error('Missing basement stair');
- return stairFloorOpeningV174(makeStairs(link));
+// Legacy export retained for historical auditors: only the NEW enclosed lift
+// aperture is returned. The old 6.24m open stair void is gone.
+export function northServiceLiftOpeningV187(){return rect(30.95,33.05,-114.8,-112.9);}
+export const basementStairFloorOpeningV174=northServiceLiftOpeningV187;
+function northServiceLiftWallsV187(level,y){
+ if(!['G','B1'].includes(level))return [];
+ const b=northServiceLiftOpeningV187(),h=level==='B1'?3.35:3.45;
+ const w=(id,axis,at,start,end,bottom=y,height=h,material='concrete',role='north-service-lift')=>wall('v187_'+level+'_lift_'+id,axis,at,start,end,bottom,height,material,role);
+ return [w('west','x',b.x1-.12,b.z1,b.z2+.12),w('east','x',b.x2+.12,b.z1,b.z2+.12),w('back','z',b.z1-.12,b.x1-.24,b.x2+.24),
+  // B1's original, objective-gated interactive service gate is the landing
+  // door. Ground remains a sealed industrial landing, never an open escape.
+  ...(level==='G'?[w('sealed_front','z',b.z2,b.x1-.24,b.x2+.24,y,h,'steel')]:
+    [w('left_jamb','z',b.z2,b.x1-.24,31.12),w('right_jamb','z',b.z2,32.88,b.x2+.24),w('header','z',b.z2,31.12,32.88,y+2.5,h-2.5,'steel','lintel')])];
 }
 function verticalTransitions(level){
  return MALL.links.filter(l=>l.type!=='passage'&&[room(l.from)?.level,room(l.to)?.level].includes(level))
   .map(l=>({id:l.from+'__'+l.to,from:l.from,to:l.to,type:l.type,at:l.at,
    levels:[room(l.from).level,room(l.to).level],minChapter:l.minChapter,
-   shaft:l.type==='elevator'?freightShaftOpeningV172():undefined}));
+   shaft:l.type==='elevator'?(l.from==='b1_stair'?northServiceLiftOpeningV187():freightShaftOpeningV172()):undefined}));
 }
 function fixture(id,model,roomId,x,z,targetHeight){
  return {id,model,room:roomId,x,z,y:levelData(room(roomId).level).y,targetHeight};
@@ -316,7 +325,7 @@ function ceilingPlates(level){
   for(const r of MALL.rooms.filter(r=>r.level===level&&!skipped.has(r.id))){
    const bounds=rect(r.x1,r.x2,r.z1,r.z2);
    const y=levelData(level).y+(level==='B1'?3.35:2.9);
-   for(const [i,p] of pieces(bounds,level==='B1'?[...covered,freightShaftOpeningV172(),rect(30.5,33.5,-115.5,-108)]:covered).entries())
+   for(const [i,p] of pieces(bounds,level==='B1'?[...covered,freightShaftOpeningV172(),northServiceLiftOpeningV187()]:covered).entries())
     result.push({...p,id:r.id+'_ceiling_'+i,room:r.id,
      y,thickness:.18,material:'plaster-ceiling'});
    covered.push(bounds);
@@ -326,7 +335,7 @@ function ceilingPlates(level){
 
  const holes=[
   freightShaftOpeningV172(), // measured cab platform
-  rect(30.5,33.5,-115.5,-108),   // basement fire stair
+  northServiceLiftOpeningV187(), // enclosed return lift only
   rect(49.7,52.3,-114.5,-104.0) // administrative mezzanine stair
  ];
  return MALL.rooms.filter(r=>r.level==='G'&&r.id!=='central_gallery')
@@ -475,7 +484,7 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
     originalFrontClosure:level==='G'?FRONT_ORIGINAL_CLOSURE_V133:null,
     originalWestRearV135:level==='G'?WEST_REAR_SERVICE_V135:null,
     originalPerimeterV136:level==='G'?{intentionalFacadeSqm:286}:null,
-  floorPlates:floorPlates(level),ceilings:[...ceilingPlates(level),...(level==='G'?checkpointCeilingsV117():[]),...(level==='G'?[FIREBREAK_CEILING_V129,...REAR_SERVICE_CEILINGS_V131,frontSourceCeilingV133(),westRearCeilingV135()]:[])],walls:[],portals:planar,doors:exposedDoors(level,chapter),
+  floorPlates:floorPlates(level),ceilings:[...ceilingPlates(level),...(level==='G'?checkpointCeilingsV117():[]),...(level==='G'?[FIREBREAK_CEILING_V129,...REAR_SERVICE_CEILINGS_V131,{id:'v187_rear_stair_cap',room:'v187_rear_stair_cap',x1:30.5,x2:33.5,z1:-115.5,z2:-115,y:3.45,thickness:.18,material:'plaster-ceiling'},frontSourceCeilingV133(),westRearCeilingV135()]:[])],walls:[],portals:planar,doors:exposedDoors(level,chapter),
   railings:level==='M1'?[{id:'atrium_overlook_guard',axis:'z',at:-94,start:-11,end:29,bottom:5.4,top:6.65,thickness:.12,material:'steel',role:'railing'}]:[],
   roofs:roofPlates(level),stairs:MALL.links.filter(l=>l.type==='stairs'&&[room(l.from).level,room(l.to).level].includes(level)).map(makeStairs),
   verticals:verticalTransitions(level),fixtures:fixtures(level),texturePaths:{...TEXTURES}};
@@ -494,7 +503,7 @@ export function constructPhysicalShell({level='G',chapter=1}={}){
  const v135Walls=level==='G'?westRearSourceWallsV135([...existingWalls,...v129Walls,...v131Walls,...v133Walls]):[];
  const v136Walls=level==='G'?[realWestFacadeReturnV136([...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls])]:[];
  shell.walls=[...existingWalls,...v129Walls,...v131Walls,...v133Walls,...v135Walls,...v136Walls];
- shell.walls.push(...structuralClosuresV164(shell),...freightShaftWallsV172(level,shell.y));
+ shell.walls.push(...structuralClosuresV164(shell),...freightShaftWallsV172(level,shell.y),...northServiceLiftWallsV187(level,shell.y));
  if(level==='B1')shell.walls.push(freightLandingClosureV172(level,shell.y));
  shell.walls.push(...galleryWallJoinsV174(shell),...(level==='G'?entranceWallsV180():[]));
  shell.retailRunsV174=level==='G'?planRetailRunsV174(shell):[];

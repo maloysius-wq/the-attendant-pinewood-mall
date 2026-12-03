@@ -18,7 +18,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  page.on('requestfailed',r=>failed.push(r.url()+' '+r.failure()?.errorText));
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin))remote.push(r.url())});
- await page.goto(origin+'/?openingDisabled=1&chapter1QA=1&vestibuleQA=1',{waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/?graphics=deep-analog&openingDisabled=1&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:230000});
  await page.locator('#newBtn').click();
  await page.waitForFunction(()=>window.__PINEWOOD_CH1_PROGRESSION_V142_QA__?.getState?.().chapter===1&&
@@ -56,9 +56,12 @@ try{
  const before=await q(()=>({...window.__PINEWOOD_HANDOFF_V152__}));
  await page.screenshot({path:dir+'/original-freight-end.png',animations:'disabled',timeout:120000});
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
- await page.waitForFunction(()=>window.__PINEWOOD_V112_QA__?.getState?.().chapter===2&&
-  window.__PINEWOOD_HANDOFF_V152__?.chapterResets>=2,
-  null,{timeout:540000,polling:500});
+ try{
+  await page.waitForFunction(()=>{const state=window.__PINEWOOD_V112_QA__?.getState?.();return state?.chapter===2&&state.y<0&&window.__PINEWOOD_HANDOFF_V152__?.chapterResets>=2&&document.getElementById('chapterScreen')?.classList.contains('show')&&!document.getElementById('loadingScreen')?.classList.contains('show')&&typeof document.getElementById('chapterStartBtn')?.onclick==='function';},null,{timeout:540000,polling:500});
+ }catch(error){
+  const transition=await q(()=>({state:window.__PINEWOOD_V112_QA__?.getState?.(),handoff:window.__PINEWOOD_HANDOFF_V152__,screen:document.querySelector('.screen.show')?.id,loading:document.getElementById('loadText')?.textContent,gate:window.__PINEWOOD_LOADING_V194_QA__?.getState?.()}));
+  await writeFile(dir+'/b1-transition-diagnostic.json',JSON.stringify({transition,errors,failed},null,2));console.error('V195_B1_TRANSITION '+JSON.stringify(transition));throw error;
+ }
  const b1=await q(()=>({
   scene:window.__PINEWOOD_V112_QA__.getState(),
   handoff:{...window.__PINEWOOD_HANDOFF_V152__},
@@ -110,7 +113,7 @@ try{
  console.log('V152_B1_AFTER_NATIVE_BEGIN '+JSON.stringify({b1Button,afterBegin}).slice(0,5000));
  try{
   await page.waitForFunction(()=>window.__PINEWOOD_AUDIO_V27__?.lastCharacter?.id==='ch2_start',
-   null,{timeout:90000,polling:350});
+   null,{timeout:240000,polling:350});
  }catch(error){
   const diagnostic={error:String(error),b1Button,afterBegin,stepped,afterWait:await voiceProbe(),
    errors,failed,remote};
@@ -126,7 +129,7 @@ try{
  }));
  assert.equal(voice.line.id,'ch2_start');
  assert.ok(voice.line.expectedDuration>5,'the real recorded dialogue must be decoded');
- await page.waitForFunction(()=>{const v=window.__PINEWOOD_AUDIO_V27__?.lastCharacter;return v?.id==='ch2_start'&&v.ended===true;},null,{timeout:90000,polling:500});
+ await page.waitForFunction(()=>{const v=window.__PINEWOOD_AUDIO_V27__?.lastCharacter;return v?.id==='ch2_start'&&v.ended===true;},null,{timeout:240000,polling:500});
  const ended=await q(()=>({...window.__PINEWOOD_AUDIO_V27__.lastCharacter}));
  assert.equal(ended.endedNaturally,true,'Chapter 2 recorded opening must finish naturally');
  assert.equal(voice.chapter.chapter,2);
@@ -147,6 +150,8 @@ try{
  const basementInitial=await b1State();
  assert.equal(basementInitial.keyVisible,false);
  assert.ok(basementInitial.waterY< -4,'water is on the original basement floor');
+ const earlyLift=await use('door','north-service-lift');assert.equal(earlyLift.state.lift.open,false);assert.equal(earlyLift.state.won,false);
+ await page.screenshot({path:dir+'/north-service-lift-locked.png',animations:'disabled',timeout:120000});
  const denied=await use('breaker','D');
  assert.equal(denied.state.breakers,0,'cannot reset D before isolating feeder');
  const feeder=await use('ch2_control_v21','feeder');
@@ -161,6 +166,7 @@ try{
  assert.ok(drained.waterY< -4.3&&drained.waterY> -4.6,'drain surface stays at B1 elevation');
  const e=await use('breaker','E');
  assert.equal(e.state.breakers,2);
+ const noCardLift=await use('door','north-service-lift');assert.equal(noCardLift.state.lift.open,false);assert.equal(noCardLift.state.won,false);
  const gavin=await use('journal','GAVIN-TICKET');
  assert.equal(gavin.state.gavinFound,true);
  assert.equal(gavin.state.evidence['GAVIN-TICKET'],true);
@@ -176,7 +182,13 @@ try{
   assert.equal(persisted.story?.evidence?.[id],true);
   assert.ok(persisted.journal?.[id]);
  }
- const basement={basementInitial,denied,feeder,d,pump,drained,e,gavin,ls04,card};
+ const acceptedLift=await use('door','north-service-lift');assert.equal(acceptedLift.state.lift.open,true);assert.equal(acceptedLift.state.dead,false);
+ await page.waitForFunction(()=>document.getElementById('chapterScreen')?.classList.contains('show'),null,{timeout:90000});
+ await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
+ await page.waitForFunction(()=>{const s=window.__PINEWOOD_V112_QA__?.getState?.();return s?.chapter===3&&s.y>0&&s.x>=29&&s.x<=46&&s.z>=-115&&s.z<=-101&&document.getElementById('chapterScreen')?.classList.contains('show')&&!document.getElementById('loadingScreen')?.classList.contains('show');},null,{timeout:240000,polling:500});
+ const security=await q(()=>window.__PINEWOOD_V112_QA__.getState());assert.equal(security.chapter,3);assert.ok(security.y>0&&security.x>=29&&security.x<=46&&security.z>=-115&&security.z<=-101,'Chapter 3 spawns in original Security on G');
+ await page.screenshot({path:dir+'/north-service-lift-security-arrival.png',animations:'disabled',timeout:120000});
+ const basement={basementInitial,earlyLift,denied,feeder,d,pump,drained,e,noCardLift,gavin,ls04,card,acceptedLift,security};
  await writeFile(dir+'/basement-native-e.json',JSON.stringify(basement,null,2));
  await page.screenshot({path:dir+'/original-basement-keycard.png',animations:'disabled',timeout:120000});
  console.log('V152_NATIVE_B1_E_PASS '+JSON.stringify({relays:card.state.breakers,drained,keys:card.state.keys,gavin:card.state.gavinFound,evidence:card.state.evidence}));

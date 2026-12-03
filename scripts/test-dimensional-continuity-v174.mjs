@@ -6,13 +6,13 @@ import {retailRunBoundsV174} from '../mall/retail-runs-v174.mjs';
 test('real stair landings are continuous and no new structural join blocks an actual portal',()=>{
  const shells=['G','B1','M1'].map(level=>constructPhysicalShell({level,chapter:6}));
  for(const s of shells)assert.deepEqual(validatePhysicalShell(s),[]);
- const joins=stairJoinAuditV174(shells);assert.equal(joins.length,2);assert.ok(joins.every(j=>j.continuousTreads&&j.landing&&Math.abs(j.verticalGap)<1e-6),JSON.stringify(joins));
+ const joins=stairJoinAuditV174(shells);assert.equal(joins.length,1);assert.ok(joins.every(j=>j.continuousTreads&&j.landing&&Math.abs(j.verticalGap)<1e-6),JSON.stringify(joins));
  const G=shells[0],B=shells[1],M=shells[2];
  const aperture=basementStairFloorOpeningV174();
  const blocked={...G,floorPlates:[...G.floorPlates,{...aperture,id:'test_bad_stair_overlay',y:0}]};
  assert.ok(validatePhysicalShell(blocked).includes('original floor/stair opening overlaid or replaced'),'validator must still reject slab over the true stair opening');assert.ok(B.ceilings.some(c=>c.room==='b1_stair'));assert.ok(M.ceilings.some(c=>c.room==='m1_stair'));
  assert.ok(G.walls.filter(w=>w.id.startsWith('v174_gallery_join_')).every(w=>w.bottom>=2.49&&w.role==='lintel'));
- const l=buildGameplayLayoutV70({chapter:3}),voidBox=l.colliders.find(c=>c.id==='north-stair-void'),hole=basementStairFloorOpeningV174();
+ const l=buildGameplayLayoutV70({chapter:3}),voidBox=l.colliders.find(c=>c.id==='north-service-lift-void'),hole=basementStairFloorOpeningV174();
  assert.deepEqual([voidBox.minX,voidBox.maxX,voidBox.minZ,voidBox.maxZ],[hole.x1,hole.x2,hole.z1,hole.z2]);
 });
 test('additional shelf rows use pinned human-scale source and exact physical blockers',()=>{

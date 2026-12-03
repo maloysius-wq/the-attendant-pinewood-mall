@@ -1,5 +1,5 @@
 import {lobbyCollidersV180} from './entrance-lobby-v180.mjs';
-import {basementStairFloorOpeningV174} from './physical-shell-v67.mjs';
+import {northServiceLiftOpeningV187} from './physical-shell-v67.mjs';
 import {retailRunBoundsV174} from './retail-runs-v174.mjs';
 import {freightShaftOpeningV172} from './freight-shaft-v172.mjs';
 import {publicAmenitiesV163,publicAmenityBoundsV163} from './gallery-amenities-v120.mjs';
@@ -127,7 +127,7 @@ export function buildGameplayLayoutV70({chapter,level}={}){
  for(const f of shell.retailRunsV174||[])colliders.push({...retailRunBoundsV174(f),kind:'licensed-retail-run-v174',id:f.id});
  const openings=activeLevel==='G'?
   [{id:'freight-shaft',...freightShaftOpeningV172()},
-   {id:'north-stair-void',...basementStairFloorOpeningV174()}]:
+   {id:'north-service-lift-void',...northServiceLiftOpeningV187()}]:
   activeLevel==='M1'?
   [{id:'mezz-stair-void',...mezzStairFloorOpeningV164()}]:[];
  for(const o of openings)colliders.push({minX:o.x1,maxX:o.x2,minZ:o.z1,maxZ:o.z2,kind:'open-shaft',id:o.id});
@@ -185,4 +185,25 @@ export function eyeHeightOnMezzStairV70(z){
  if(z>=topZ)return 7.1;
  const t=(z-bottomZ)/(topZ-bottomZ);
  return 1.7+rise*t;
+}
+
+/** Scoped route validation planner: reuse integer standability and incremental
+ * breadth-first search for repeated queries on ONE unchanged layout. Never
+ * retain across authored collision mutation or dynamic chapter transitions.
+ * Original endpoint checks, neighbor order, search limit and routes remain.
+ */
+export function createRoutePlannerV196(layout){
+ const stand=new Map(),trees=new Map(),dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ const ok=(x,z)=>{const k=cell(x,z);if(!stand.has(k))stand.set(k,layout.canStand(x,z));return stand.get(k);};
+ return (start,finish,{limit=12000}={})=>{
+  if(!layout.canStand(start.x,start.z)||!layout.canStand(finish.x,finish.z))return [];
+  const from={x:Math.round(start.x),z:Math.round(start.z)},goal=cell(Math.round(finish.x),Math.round(finish.z)),first=cell(from.x,from.z);
+  let t=trees.get(first);if(!t){t={queue:[{...from,k:first}],parents:new Map([[first,{parent:null,index:0}]]),cursor:0};trees.set(first,t);}
+  while(!t.parents.has(goal)&&t.cursor<t.queue.length&&t.cursor<limit){
+   const p=t.queue[t.cursor++];
+   for(const [dx,dz]of dirs){const x=p.x+dx,z=p.z+dz,k=cell(x,z);if(t.parents.has(k)||!ok(x,z))continue;t.parents.set(k,{parent:p.k,index:t.queue.length});t.queue.push({x,z,k});}
+  }
+  const hit=t.parents.get(goal);if(!hit||hit.index>=limit)return [];
+  const route=[];for(let k=goal;k!==null;k=t.parents.get(k).parent){const [x,z]=k.split(',').map(Number);route.push({x,z});}return route.reverse();
+ };
 }

@@ -1,3 +1,4 @@
+import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 import {renderEntranceLobbyV180} from './render-entrance-lobby-v180.js';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
@@ -229,7 +230,7 @@ function renderCeiling(group,p,mats){
 export async function renderConstructionScene({scene,chapter=1}={}){
  if(!scene)throw TypeError('Three.js scene required');
  // All loads finish before a single visible geometry frame is attached.
- const shells=['B1','G','M1'].map(level=>constructPhysicalShell({level,chapter}));
+ const checkpoint=loadingSlicerV194(),shells=[];for(const level of ['B1','G','M1']){shells.push(constructPhysicalShell({level,chapter}));await checkpoint();}
  const defects=shells.flatMap(s=>validatePhysicalShell(s).map(e=>s.level+': '+e));
  if(defects.length)throw Error('Physical geometry invalid: '+defects.join(' | '));
  const t=await preloadTextures(shells[0].texturePaths);
@@ -249,10 +250,10 @@ export async function renderConstructionScene({scene,chapter=1}={}){
  const geometryGroups={};
  for(const shell of shells){
   const layer=new THREE.Group();layer.name='floor_'+shell.level;group.add(layer);geometryGroups[shell.level]=layer;
-  for(const p of shell.floorPlates)renderFloor(layer,p,mats);
-   for(const c of shell.ceilings)renderCeiling(ceilings,c,mats);
-  for(const w of shell.walls)wallMesh(layer,w,mats);
-  for(const rail of shell.railings)wallMesh(layer,rail,mats);
+  for(const p of shell.floorPlates){renderFloor(layer,p,mats);await checkpoint();}
+   for(const c of shell.ceilings){renderCeiling(ceilings,c,mats);await checkpoint();}
+  for(const w of shell.walls){wallMesh(layer,w,mats);await checkpoint();}
+  for(const rail of shell.railings){wallMesh(layer,rail,mats);await checkpoint();}
   for(const stair of shell.stairs)if(stair.bottomLevel===shell.level)buildStairs(layer,stair,mats);
   for(const roof of shell.roofs)buildRoof(roofs,roof,mats);
  }
@@ -268,15 +269,22 @@ export async function renderConstructionScene({scene,chapter=1}={}){
  }
  const landing=wallMesh(gates,shells.find(s=>s.level==='G').freightLandingClosureV172,mats);
  landing.userData.closedOutsideChapterOne=true;landing.visible=chapter!==1;
+ await checkpoint();
  const storefrontVisuals=renderStorefrontsV115(geometryGroups.G,shells.find(s=>s.level==='G').storefronts);
+ await checkpoint();
  const closedBayVisuals=renderSealedBaysV116(geometryGroups.G,shells.find(s=>s.level==='G').closedBays);
+ await checkpoint();
  const checkpointVisuals=renderVestibuleCheckpointV117(geometryGroups.G,shells.find(s=>s.level==='G').checkpoint);
+ await checkpoint();
  const staffServiceVisuals=renderStaffServiceV127(geometryGroups.G,shells.find(s=>s.level==='G').staffService);
  const annexCorridorVisuals=await renderAnnexCorridorV127B(geometryGroups.G,
   shells.find(s=>s.level==='G').ceilings,shells.find(s=>s.level==='G').annexCorridor);
+ await checkpoint();
  const galleryColumnsVisuals=renderGalleryColumnsV118(geometryGroups.G,shells.find(s=>s.level==='G').galleryColumns,mats);
+ await checkpoint();
  const foodCourtVisuals=renderFoodCourtV119(geometryGroups.G,shells.find(s=>s.level==='G').foodCourt);
  const publicAmenitiesVisuals=await renderGalleryAmenitiesV120(geometryGroups.G,shells.find(s=>s.level==='G').galleryAmenities,shells.find(s=>s.level==='G').lobbyV180.amenities);
+ await checkpoint();
  const lobbyVisuals=renderEntranceLobbyV180(geometryGroups.G,shells.find(s=>s.level==='G').lobbyV180);
  const anchorRetailVisuals=await renderAnchorRetailV121(geometryGroups.G,shells.find(s=>s.level==='G').anchorRetail);
  const anchorIdentityVisuals=await renderAnchorIdentityV122(group,
@@ -291,12 +299,13 @@ export async function renderConstructionScene({scene,chapter=1}={}){
   shells.find(s=>s.level==='G').ceilings,shells.find(s=>s.level==='G').sunburstArcade);
  const annexAnchorVisuals=await renderAnnexAnchorV128(geometryGroups.G,
   shells.find(s=>s.level==='G').ceilings,shells.find(s=>s.level==='G').annexAnchor);
+ await checkpoint();
  const northFirebreakVisuals=renderFirebreakPlateV129(geometryGroups.G,
   shells.find(s=>s.level==='G').nwFirebreak.plate,shells.find(s=>s.level==='G').walls);
  const retailRuns=await mountRetailRunsV174(geometryGroups.G,shells.find(s=>s.level==='G').retailRunsV174);
  addFountainArchitecture(geometryGroups.G,mats);
  const ownedAnnexMaterials=[];
- const measured=fixtureList.map(f=>placeModel(geometryGroups[roomLevel(f.room)],loaded,f,ownedAnnexMaterials));
+ const measured=[];for(const f of fixtureList){measured.push(placeModel(geometryGroups[roomLevel(f.room)],loaded,f,ownedAnnexMaterials));await checkpoint();}await checkpoint(true);
  installLights(group);
  scene.add(group);
  return {

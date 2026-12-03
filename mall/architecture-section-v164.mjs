@@ -127,7 +127,7 @@ export function architectureSectionV164(shells){
 }
 export function validateSectionV164(p,shells){
  const errors=[],M=shells.find(s=>s.level==='M1'),G=shells.find(s=>s.level==='G');
- if(p.slabs.length!==2||Math.abs(p.overlapArea-387)>.001||Math.abs(p.removedSlabVolume-66.78)>.001||p.pairs.length!==7||p.stairs.length!==2||p.finishes.length!==shells.filter(s=>s.level!=='G').reduce((n,s)=>n+s.ceilings.length,0))errors.push('actual source section inventory changed');
+ if(p.slabs.length!==2||Math.abs(p.overlapArea-387)>.001||Math.abs(p.removedSlabVolume-66.78)>.001||p.pairs.length!==7||p.stairs.length!==1||p.finishes.length!==shells.filter(s=>s.level!=='G').reduce((n,s)=>n+s.ceilings.length,0))errors.push('actual source section inventory changed');
  for(const s of p.slabs){
   for(const a of s.pieces){if(!valid(a)||M.floorPlates.some(f=>overlaps(a,floorBox(f))))errors.push('remaining slab overlap '+s.id);}
   if(Math.abs(volume(s.source)-s.removedVolume-s.pieces.reduce((n,a)=>n+volume(a),0))>E)errors.push('lost slab volume '+s.id);

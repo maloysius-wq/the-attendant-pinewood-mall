@@ -2,7 +2,7 @@
  * No narrative reveal, LS evidence, new pickup, room, collision or quest.
  */
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
-import {buildGameplayLayoutV70,shortestRouteV70} from './gameplay-layout-v70.mjs';
+import {buildGameplayLayoutV70,createRoutePlannerV196} from './gameplay-layout-v70.mjs';
 
 export const STAFF_BELONGINGS_V150=Object.freeze([
  Object.freeze({id:'jo-close-clipboard',person:'Jo Alvarez',
@@ -37,6 +37,7 @@ const APPROACH_OFFSETS=Object.freeze([
  */
 export function planChapter1StaffBelongingsV150(layout=buildGameplayLayoutV70({chapter:1})){
  if(layout.chapter!==1||layout.level!=='G')throw Error('V150 requires original public G-floor Chapter 1');
+ const route=createRoutePlannerV196(layout);
  return STAFF_BELONGINGS_V150.map(spec=>{
   const fixture=FURNISHINGS_V69.fixtures.find(f=>f.id===spec.fixture);
   if(!fixture||fixture.room!==spec.room||
@@ -48,15 +49,12 @@ export function planChapter1StaffBelongingsV150(layout=buildGameplayLayoutV70({c
   if(layout.roomAt(x,z)!==spec.room||
     !(spec.width>.20&&spec.width<.6&&spec.depth>.18&&spec.depth<.45))
    throw Error('V150 original support/physical dimensions are invalid: '+spec.id);
-  const approaches=APPROACH_OFFSETS.map(([dx,dz])=>({x:fixture.x+dx,z:fixture.z+dz}))
-   .filter(p=>layout.roomAt(p.x,p.z)===spec.room&&layout.canStand(p.x,p.z))
-   .map(p=>({...p,route:shortestRouteV70(layout,layout.spawn,p).length}))
-   .filter(p=>p.route>0);
-  if(approaches.length<1)throw Error('V150 no real standable viewing approach: '+spec.id);
+  let best;
+  for(const [dx,dz]of APPROACH_OFFSETS){const p={x:fixture.x+dx,z:fixture.z+dz};if(layout.roomAt(p.x,p.z)!==spec.room||!layout.canStand(p.x,p.z))continue;const steps=route(layout.spawn,p).length;if(steps){best={...p,route:steps};break;}}
+  if(!best)throw Error('V150 no real standable viewing approach: '+spec.id);
   const evidence=FURNISHINGS_V69.storyAnchors.filter(anchor=>anchor.room===spec.room&&
    Math.hypot(anchor.x-x,anchor.z-z)<1.5);
   if(evidence.length)throw Error('V150 intrudes on original LS evidence: '+spec.id);
-  const best=approaches[0];
   return Object.freeze({...spec,x,z,originalSupportModel:fixture.model,
    originalSupportHeight:fixture.targetHeight,approach:Object.freeze({x:best.x,z:best.z}),
    originalApproachSteps:best.route});
