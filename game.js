@@ -1,3 +1,4 @@
+import {yieldToBrowserV194,installLoadingRenderGateV194} from './mall/responsive-loading-v194.mjs';
 import {preloadWrappedV184,installWrappedAttendantV184} from './mall/attendant-runtime-v184.js';
 import {mountRetailHidingV186} from './mall/retail-hiding-v186.js';
 import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
@@ -352,6 +353,8 @@ try{
   // publication or explicit same-browser Builder preview persists across
   // chapters without touching chapter events or the immutable game bundle.
   window.__PINEWOOD_V70_BRIDGE__={
+   yieldLoadingV194:yieldToBrowserV194,
+   prepareLoadingV194:game=>{const gate=installLoadingRenderGateV194(game,findComposerV176(game));if(gate&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_LOADING_V194_QA__=gate;},
    renderPinewoodV69:async args=>{
     const started=performance.now();
     const recovery=performanceModeV166();
