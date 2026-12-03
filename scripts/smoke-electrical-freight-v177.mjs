@@ -21,6 +21,7 @@ try{
  }
  const ready=await page.evaluate(()=>window.__PINEWOOD_V112_QA__?.getFreightForTest?.());
  await checkpoint('scene-ready',{freight:ready});assert.ok(ready,'actual freight installation missing after scene ready');
+ const checkout=await page.evaluate(()=>window.__PINEWOOD_CHECKOUT_V188_QA__);await checkpoint('checkout-stations',checkout);assert.equal(new Set(checkout.stations.map(s=>s.room)).size,7);assert.equal(checkout.stations.length,9);assert.ok(checkout.stations.every(s=>s.registerSupported&&s.width>=.8));assert.equal(checkout.extra.length,1);
  const load=await page.evaluate(()=>window.__PINEWOOD_V164_RUNTIME_QA__);assert.equal(load.version,164);assert.equal(load.manifest.exterior.upgrade.version,165);
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
  await page.waitForFunction(()=>window.__PINEWOOD_V112_QA__.getFreightForTest().platformReady,null,{timeout:90000,polling:500});

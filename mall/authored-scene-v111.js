@@ -8,6 +8,7 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {mountSharedArchitectureV164,localArchitectureCandidateV164} from './architecture-shared-v164.js';
 import {renderPinewoodV69} from './render-shell-v69.js';
+import {mountRetailCheckoutsV188} from './retail-checkout-v188.js';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
 import {MALL} from './masterplan-v66.mjs';
 import {EDITOR_EXTRA_FIXTURES_V1} from './editor-baseline-v1.mjs';
@@ -205,7 +206,7 @@ export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady
   renderPinewoodV69({scene,chapter}),loadSceneCatalogV111(),
   Promise.resolve(frontWallReady)
  ]);
- let authored=null,architecture=null;
+ let authored=null,architecture=null,checkout=null;
  const baseReadyMs=performance.now()-loadStart;
  try{
   const authoredStart=performance.now();
@@ -223,11 +224,13 @@ export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady
    // Film and game start from exactly the same pre-breaker state.
    architecture.setRuntimeCircuits([],chapter===1);
   }
+  const checkoutStart=performance.now();checkout=mountRetailCheckoutsV188(composed);composed.checkoutV188=checkout;composed.loadStagesV167.checkoutMs=performance.now()-checkoutStart;composed.loadStagesV167.checkoutResources=checkout?.resourceStats??null;
+  if(checkout&&typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_CHECKOUT_V188_QA__={stations:checkout.stations,extra:checkout.extra,resources:checkout.resourceStats};
   composed.loadStagesV167.architectureMs=performance.now()-architectureStart;
   composed.loadStagesV167.totalMs=performance.now()-loadStart;
   let disposed=false;
-  composed.dispose=()=>{if(disposed)return;disposed=true;architecture?.dispose();authored.dispose();building.group.removeFromParent();building.dispose();};
+  composed.dispose=()=>{if(disposed)return;disposed=true;checkout?.dispose();architecture?.dispose();authored.dispose();building.group.removeFromParent();building.dispose();};
   return composed;
- }catch(e){architecture?.dispose();authored?.dispose();building.dispose();throw e;}
+ }catch(e){checkout?.dispose();architecture?.dispose();authored?.dispose();building.dispose();throw e;}
 }
 
