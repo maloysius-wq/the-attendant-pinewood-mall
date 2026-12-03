@@ -161,7 +161,7 @@ function facadeConstruction(stage,texture){
  const signX=-10.5,signY=13.13,signZ=-21.872;
  structure('large vintage Pinewood Mall sign backplate',signX,signY,-22.015,27.4,3.67,.28,steel);
  const face=new THREE.Mesh(new THREE.PlaneGeometry(27.1,3.4),
-  new THREE.MeshStandardMaterial({map:signTexture(),roughness:.86,emissive:0x352e20,emissiveIntensity:.17}));
+  new THREE.MeshStandardMaterial({map:signTexture(),roughness:.86,emissive:0x000000,emissiveIntensity:0}));
  face.name='large weathered 1980s PINEWOOD MALL sign';face.userData.detailSurfaceV198='mall-sign';face.position.set(signX,signY,signZ);g.add(face);
  // Localized dark leaking below upper coping; all weathering follows
  // architectural edges rather than introducing invented frontage rectangles.
