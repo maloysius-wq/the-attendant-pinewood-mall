@@ -37,7 +37,7 @@ test('all enclosed ground-floor rooms have real underside ceilings without cover
   'central atrium must retain its tall glazed overhead rather than a low false ceiling');
  const at=(x,z)=>ceilings.some(p=>contains(p,x,z));
  assert.equal(at(20,-113),false,'no ceiling plate across the freight lift shaft');
- assert.equal(at(32,-112),false,'no ceiling plate across ground-level fire stair');
+ assert.equal(at(32,-112),true,'former fire stair has a real ceiling');assert.equal(at(32,-113.8),false,'enclosed service lift shaft is clear');
  assert.equal(at(51,-109),false,'no ceiling plate across the mezzanine stair');
 });
 
@@ -64,9 +64,9 @@ test('ground freight shaft contains no false floor and stair positions remain ph
  assert.ok(groundLift);assert.deepEqual(groundLift.at,{x:20,z:-113});
  assert.equal(ground.floorPlates.some(p=>contains(p,20,-113)),false,'solid floor across lift shaft');
  const b1=ground.stairs.find(s=>s.from==='b1_stair'),admin=ground.stairs.find(s=>s.from==='receiving_r12');
- assert.equal(b1.steps.length,24);assert.ok(near(b1.rise,4.3));assert.equal(b1.topY,0);
+ assert.equal(b1,undefined);assert.ok(ground.verticals.some(v=>v.from==='b1_stair'&&v.type==='elevator'));assert.ok(ground.floorPlates.some(p=>contains(p,32,-112)),'old stair opening restored');
  assert.equal(admin.steps.length,30);assert.ok(near(admin.rise,5.4));assert.equal(admin.topY,5.4);
- assert.ok(b1.steps.every(s=>s.w>=1.8&&s.depth>=.21),'stair usable tread and width');
+ assert.ok(admin.steps.every(s=>s.w>=1.8&&s.depth>=.21),'remaining admin stair usable tread and width');
 });
 
 test('basement relay corridor and security access are open at their authored portals',()=>{

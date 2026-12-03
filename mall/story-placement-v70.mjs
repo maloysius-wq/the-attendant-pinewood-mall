@@ -25,7 +25,7 @@ const FIXED={
     'ch2_control_v21:pump':['sump_pit',-29,-75],
     'Security Keycard':['freight_b1',23,-110],
     'GAVIN-TICKET':['gavin_niche',23,-78],
-    'door':['b1_stair',31,-111]
+    'door':['b1_stair',32,-112.55]
   },
   3:{
     'ch3_console_v22:cctv':['security',36,-111],
