@@ -1,0 +1,3 @@
+# V190 staged feature restoration
+
+Same-host cold-start diagnostics #47177959751 measured playable startup V185 51.656s, V186 51.574s, V187A 52.091s, V188A 71.144s. Cinematic-handoff diagnostics #47184519690 V187A 58.628s to chapter ready, V188A 73.892s. Both builds ran; complete owner freeze not reproduced, hardware GPU not tested. V190 restores exactly the V187A runtime/test files on top of recovery V189; no V188A furniture or checkout changes, no pending basement candidate. Requires fresh focused verification. Retain V189 until release decision. Do not characterize V188A as proven root cause. Next compare isolated furniture vs checkout changes, and include sustained interaction/cinematic and original graphics mode as appropriate.
