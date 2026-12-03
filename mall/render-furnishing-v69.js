@@ -1,3 +1,4 @@
+import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 /** Deterministic, local-only 3D model furniture adapter for v69 review.
  * Never touches the live six-chapter game or models owned by its old scene.
  */
@@ -148,6 +149,7 @@ function measurePlaced(f,object){
   colliderRadius:f.radius,...(object.userData.mediaShelfV158?{mediaShelf:object.userData.mediaShelfV158}:{}),...(f.face?{facing:f.face,sourceFront:object.userData.measuredSourceFront,yaw:object.rotation.y}:{})};
 }
 export async function attachLicensedInteriorsV69(building){
+ const checkpoint=loadingSlicerV194();
  const defects=validateFurnishingPlan(FURNISHINGS_V69);
  if(defects.length)throw Error('Interior layout invalid: '+defects.join(' | '));
  const gltfLoader=new GLTFLoader();
@@ -173,6 +175,7 @@ export async function attachLicensedInteriorsV69(building){
  // Furniture first, floor level, then props. This means a loose VHS/cup
  // can never be rendered until its physical counter/table is measured.
  for(const f of FURNISHINGS_V69.fixtures.filter(f=>!f.support)){
+  await checkpoint();
   const room=ROOM_BY_ID.get(f.room),level=FLOOR_Y.get(room.level);
   const object=fitModel(loaded.get(f.model).scene,f,mediaResources[f.room]);
   const b=ground(object,f.x,f.z,level);
@@ -198,6 +201,7 @@ export async function attachLicensedInteriorsV69(building){
    bottom:b.min.y,surface:support.top,supported});
  }
  for(const f of FURNISHINGS_V69.fixtures.filter(f=>!!f.support)){
+  await checkpoint();
   const support=supports.get(f.support);
   if(!support||support.room!==f.room)throw Error('Invalid model support for '+f.id);
   const object=fitModel(loaded.get(f.model).scene,f);

@@ -1,3 +1,4 @@
+import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 /** V111 shared authored mall layer.
  * The Builder, opening film and playable 3D chapters use the exact same v69
  * physical property, pinned 638-item catalog, source-model fitting, finishes,
@@ -44,7 +45,7 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
  const templates=createSceneTemplatesV111({decalFactory,materialEnhancer});
  const created=new THREE.Group();created.name='V111 published / private preview Builder placements';
  building.group.add(created);
- const baseline=new Map(),basePoses=new Map(),authored=new Map();
+ const baseline=new Map(),basePoses=new Map(),authored=new Map(),checkpoint=loadingSlicerV194();
  const phaseTimesV168={};let phaseStartV168=performance.now();
  const markPhaseV168=name=>{const now=performance.now();phaseTimesV168[name]=now-phaseStartV168;phaseStartV168=now;};
  let sculpture=null,oldSculptureVisible=false;
@@ -59,9 +60,8 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
   // Keep original licensed fixtures visually identical to the Builder.
   // Its v91 physical-material enhancement runs on ALL baseline objects,
   // not just newly dragged catalog props.
-  await Promise.all([...baseline].map(([id,object])=>
-   materialEnhancer.enhance(object,id)
-  ));
+  // Keep concurrency bounded while allowing input and paint between batches.
+  const entries=[...baseline];for(let i=0;i<entries.length;i+=8){await Promise.all(entries.slice(i,i+8).map(([id,object])=>materialEnhancer.enhance(object,id)));await checkpoint();}
   markPhaseV168('baselineMaterialMs');
   // The Builder has one fitted source-pinned dry fountain. It hides ONLY
   // the old centre art, never the canonical basin, drain or floor opening.
@@ -74,7 +74,7 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
   created.add(fountain);baseline.set('atrium_dry_fountain',fountain);
   basePoses.set('atrium_dry_fountain',pose(fountain));
   for(const [id,object] of baseline){
-   const initial=basePoses.get(id),override=draft.overrides[id]||{};
+   await checkpoint();const initial=basePoses.get(id),override=draft.overrides[id]||{};
    applyPose(object,{
     position:override.position||initial.position,
     rotation:override.rotation||initial.rotation,
