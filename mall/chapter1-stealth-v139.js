@@ -34,11 +34,11 @@ export function installChapter1StealthV139(game){
   throw Error('V139 requires original Game, Attendant and authored mall');
  if(game.__chapter1StealthV139){game.__chapter1StealthV139.bind();return game.__chapter1StealthV139;}
  let sourceModel=null,logical=null,doorLeft=null,doorRight=null;
+ const cabinetBindings=new Map();
  const phase={firstCircuitAt:null,revealAt:null,revealed:false,graceUntil:0,tutorialUntil:0};
  const resetPhase=()=>{
   Object.assign(phase,{firstCircuitAt:null,revealAt:null,revealed:false,graceUntil:0,tutorialUntil:0});
-  if(doorLeft)doorLeft.rotation.y=0;
-  if(doorRight)doorRight.rotation.y=0;
+  for(const {left,right,logical:proxy} of cabinetBindings.values()){left.rotation.y=0;right.rotation.y=0;proxy.userData.open=0;}
  };
  const bind=()=>{
   if(game.levelIndex!==0)return;
@@ -61,13 +61,38 @@ export function installChapter1StealthV139(game){
   model.userData.type='cabinet';
   if(!game.world.interactables.includes(model))game.world.interactables.push(model);
   left.rotation.y=0;right.rotation.y=0;logical.userData.open=0;
+  // Bind the original measured closed-door cabinets, not every storage prop.
+  // Current scene visibility and genuine door nodes are required; never revive
+  // retired geometry or manufacture a second collider.
+  cabinetBindings.clear();
+  cabinetBindings.set(model,{left,right,logical});
+  for(const fixture of FURNISHINGS_V69.fixtures){
+   if(fixture.id===SOURCE.id||fixture.role!=='cabinet'||fixture.model!==SOURCE.model)continue;
+   const candidate=game.mallV70.group.getObjectByName('furnished_'+fixture.id,true);
+   if(!candidate||candidate.userData?.fixtureId!==fixture.id||candidate.userData?.modelSource!==fixture.model||candidate.userData?.role!=='cabinet')continue;
+   let visible=true;for(let parent=candidate;parent;parent=parent.parent)if(!parent.visible){visible=false;break;}
+   if(!visible)continue;
+   const l=candidate.getObjectByName('doorLeft',true),r=candidate.getObjectByName('doorRight',true);
+   if(!l?.isObject3D||!r?.isObject3D||l===r)continue;
+   candidate.updateWorldMatrix(true,true);
+   const p=candidate.getWorldPosition(new THREE.Vector3());
+   if(![p.x,p.y,p.z].every(Number.isFinite))continue;
+   const proxy=new THREE.Group();proxy.name='v185_logical_cabinet_'+fixture.id;
+   proxy.position.set(p.x,game.mallLevelYV70??0,p.z);
+   proxy.rotation.y=fixture.yaw||0;
+   proxy.userData={type:'cabinet',hingeL:l,hingeR:r,open:0,sourceId:fixture.id};
+   candidate.userData.type='cabinet';
+   if(!game.world.interactables.includes(candidate))game.world.interactables.push(candidate);
+   l.rotation.y=0;r.rotation.y=0;
+   cabinetBindings.set(candidate,{left:l,right:r,logical:proxy});
+  }
  };
  const origEnter=game.enterCabinet;
  game.enterCabinet=function(cab){
   // Its GLB root has a source-scale transform; the original hide camera
   // expects metre-space localToWorld at y=1.7. Supply a separate invisible
   // logical transform, while animating the ACTUAL doorLeft/doorRight meshes.
-  return origEnter.call(this,cab===sourceModel?logical:cab);
+  return origEnter.call(this,cabinetBindings.get(cab)?.logical??cab);
  };
  const origAwaken=game.attendant.awaken;
  game.attendant.awaken=function(...args){
@@ -140,6 +165,7 @@ export function installChapter1StealthV139(game){
  game.resetState=function(...args){const result=origReset.apply(this,args);resetPhase();return result;};
  const snapshot=()=>({
   version:139,chapter:game.levelIndex+1,attached:!!sourceModel,
+  cabinets:[...cabinetBindings].map(([model,binding])=>({id:binding.logical.userData.sourceId,interactive:game.world.interactables.includes(model),position:binding.logical.position.toArray()})),
   cabinet:{id:SOURCE.id,source:SOURCE.model,
    interactive:!!sourceModel&&game.world.interactables.includes(sourceModel),
    leftDoorY:doorLeft?.rotation.y??null,rightDoorY:doorRight?.rotation.y??null},
