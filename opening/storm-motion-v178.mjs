@@ -10,10 +10,8 @@ export function rainFieldV178(count=1500,seed=178){
   for(const d of drops){d.y-=d.speed*dt;d.x+=d.drift*gust*dt;d.z+=d.drift*.25*dt;if(d.y<.06||d.x>57||d.z>70)respawn(d);}
  },get time(){return time;}};
 }
-export function detailProfileV178(base,{phone=false,cue='',phase=0}={}){
- if(base==='original'||base==='retro')return base;
- return phone||(cue==='clock'&&phase>.18&&phase<.68)||(cue==='lights'&&phase>.79)?'retro':base;
-}
+// Retained compatibility for previous review tools; world resolution never changes by cue.
+export function detailProfileV178(base){return base;}
 export class StepCadenceV178{
  constructor(){this.distance=0;this.count=0;}
  update({distance=0,speed=0,walking=false,inside=false,scrubbing=false}={}){

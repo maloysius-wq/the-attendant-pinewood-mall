@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'opening/intro-v65.js'
+      - 'opening/selective-detail-v198.js'
       - 'opening/scene.js'
       - 'opening/storm-motion-v178.mjs'
       - 'opening/atmosphere-v178.js'
