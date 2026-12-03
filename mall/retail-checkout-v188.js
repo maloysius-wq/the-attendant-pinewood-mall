@@ -65,7 +65,7 @@ export function mountRetailCheckoutsV188(building){
  clad(['sunburst_arcade',null,null,'SUNBURST ARCADE','TOKENS  /  PRIZE REDEMPTION',0x584b60,1,1],candidate,null);
  // Food court has three genuine architectural concession counters already.
  for(const booth of building.shells.find(s=>s.level==='G').foodCourt.booths){
-  const source=root.getObjectByName('v119_stall_'+booth.id+'_fixed_counter_worktop',true);
+  const source=root.getObjectByName('v119_'+booth.id+'_fixed_counter_worktop',true);
   if(!source)continue;const b=box(source),c=center(b),reg=addRegister(null,c.x,b.max.y+.006,c.z+.65);
   stations.push({room:'food_court',title:booth.name,worktop:b.max.y,width:b.max.z-b.min.z,depth:b.max.x-b.min.x,registerBottom:box(reg).min.y,registerSupported:Math.abs(box(reg).min.y-b.max.y-.006)<.015});
  }
