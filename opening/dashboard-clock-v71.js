@@ -38,7 +38,7 @@ export function installDashboardClockV71(car){
  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
  const face=new THREE.Mesh(new THREE.PlaneGeometry(.151,.060),
   new THREE.MeshBasicMaterial({map,toneMapped:false}));
- face.name='12:47 AM inset display';
+ face.name='12:47 AM inset display';face.userData.detailSurfaceV198='dashboard-clock';
  face.position.z=.040;clock.add(face);
  car.add(clock);
 

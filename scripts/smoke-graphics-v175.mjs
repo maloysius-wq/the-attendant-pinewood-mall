@@ -18,7 +18,7 @@ try{
  await page.locator('#newBtn').click({timeout:120000});
  await page.waitForFunction(()=>window.__PINEWOOD_OPENING_V34__?.startupStatus?.state==='ready',null,{timeout:300000,polling:500});
  report.opening=await page.evaluate(()=>({render:window.__PINEWOOD_OPENING_V34__.graphicsV175,world:window.__PINEWOOD_OPENING_V34__.cinematicWorld?.architectureVersion,css:getComputedStyle(document.querySelector('#pwm-opening canvas')).imageRendering}));
- assertRetro(report.opening.render);assert.equal(report.opening.render.antialias,false);assert.equal(report.opening.css,'pixelated');assert.equal(report.opening.world,164);
+ assert.deepEqual(report.opening.render.worldBuffer,[480,270]);assert.deepEqual(report.opening.render.buffer,[960,540]);assert.equal(report.opening.render.profile,'deep-analog');assert.equal(report.opening.render.antialias,false);assert.equal(report.opening.css,'pixelated');assert.equal(report.opening.world,164);
  log('opening',report.opening);
  await page.screenshot({path:dir+'/opening.png',timeout:90000});
  await page.locator('[data-intro-skip]').click({timeout:90000});

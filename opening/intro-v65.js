@@ -1,4 +1,4 @@
-import {detailProfileV178} from './storm-motion-v178.mjs';
+import {createSelectiveDetailV198} from './selective-detail-v198.js';
 import {CinematicStepsV178} from './cinematic-steps-v178.js';
 import {graphicsProfileV175,styleAnalogCanvasV175,rendererStateV175} from '../mall/graphics-profile-v175.mjs';
 import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
@@ -53,7 +53,7 @@ class Intro{
    this.recovery=performanceModeV166();this.graphicsProfile=graphicsProfileV175();this.lastVisualAt=-Infinity;this.bootStarted=performance.now();this.maxVisualGapMs=0;this.visualFrames=0;
   this.ambience=new OpeningAmbience();
   this.eyeRig=new HumanCameraRig();this.lastCameraPose=null;
-  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.renderer.setPixelRatio(renderPixelRatioV166(w,h,devicePixelRatio||1,this.recovery,this.activeDetailProfile||this.graphicsProfile));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
+  this.resize=()=>{if(!this.renderer)return;const w=this.root.clientWidth||innerWidth,h=this.root.clientHeight||innerHeight;this.selectiveDetail.resize(w,h,devicePixelRatio||1);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();if(this.phoneCamera){this.phoneCamera.aspect=w/h;this.phoneCamera.updateProjectionMatrix()}};
   this.keydown=e=>{
    if(this.preloading){
     if(e.key==='Tab'){e.preventDefault();this.preloadSkip.focus();return;}
@@ -125,6 +125,7 @@ class Intro{
    this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;
    this.renderer.toneMappingExposure=1.20;
    styleAnalogCanvasV175(this.renderer.domElement,this.graphicsProfile);
+   this.selectiveDetail=createSelectiveDetailV198(this.renderer,this.graphicsProfile,this.recovery);
    this.canvasSlot.append(this.renderer.domElement);this.resize();
   }catch(e){this.root.classList.add('pwm-no-webgl');this.initError=e;
    console.warn('Opening in accessible fallback:',e);}
@@ -155,6 +156,7 @@ class Intro{
    if(!interior?.firstFrameFullyLoaded||interior.uniqueModels<10)
     throw Error('Canonical licensed interior did not finish preloading');
    this.dashboardClock=installDashboardClockV71(this.stage.car);
+   this.selectiveDetail.register(this.stage.scene,this.phoneScene,this.interiorScene);
    if(this.handheld.playerHand.state!=='ready')
     throw Error('Connected source hand did not load: '+this.handheld.playerHand.error);
    if(this.keypadReach.hand.state!=='ready')
@@ -170,13 +172,11 @@ class Intro{
    // vendor seat, roof and dashboard geometry remains intact.
    this.camera.near=.18;this.camera.updateProjectionMatrix();
    this.stage.pivot.rotation.y=0;
-   this.renderer.render(this.stage.scene,this.camera);
+   this.selectiveDetail.draw(this.stage.scene,this.camera);
    // Prime the same real CC0 arm/hand, phone app CanvasTexture and lighting
    // before it appears later at check-in; restore the first camera frame.
    this.handheld.update(openingLine.id,seconds*.44,seconds,{reducedMotion:this.reduced});
-   this.renderer.autoClear=false;this.renderer.clearDepth();
-   this.renderer.render(this.phoneScene,this.phoneCamera);
-   this.renderer.autoClear=true;
+   this.selectiveDetail.draw(this.stage.scene,this.camera,this.phoneScene,this.phoneCamera);
    this.handheld.update(openingLine.id,0,seconds,{reducedMotion:this.reduced});
    // Prewarm all indoor model shaders before any scene is visible.
    const originalPos=this.camera.position.clone(),originalQuat=this.camera.quaternion.clone();
@@ -196,21 +196,21 @@ class Intro{
    if(hiddenFrontWalls<2)throw Error('Could not retire duplicate canonical front elevation');
    this.filmVisibility=mountFilmVisibilityV166(interior);
    this.filmVisibility.setEntryVisible(true);
-   this.renderer.render(this.interiorScene,this.camera);
+   this.selectiveDetail.draw(this.interiorScene,this.camera);
    this.filmVisibility.setEntryVisible(false);
    // Compile the licensed keypad hand under the same opaque cover as the
    // real mall, so the physical contact animation cannot flash on first use.
    this.camera.position.set(13.25,1.63,-20.73);
    this.camera.lookAt(13.65,1.37,-21.68);
    this.keypadReach.update(.375,true,this.camera);
-   this.renderer.render(this.stage.scene,this.camera);
+   this.selectiveDetail.draw(this.stage.scene,this.camera);
    this.keypadReach.update(0,false,this.camera);
    // One continuous 3D world: transfer the measured, already prepared mall.
    this.stage.scene.add(canonical);
    this.stage.canonicalMall=canonical;
    this.stage.hiddenCanonicalFrontWalls=hiddenFrontWalls;
    this.camera.position.copy(originalPos);this.camera.quaternion.copy(originalQuat);
-   this.renderer.render(this.stage.scene,this.camera);
+   this.selectiveDetail.draw(this.stage.scene,this.camera);
    this.firstFrameRendered=true;this.eyeRig=new HumanCameraRig();
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    if(this.finished){this.disposeScenes();return;}
@@ -243,6 +243,7 @@ class Intro{
   this.preloadSkip.focus({preventScroll:true});
  }
  disposeScenes(){
+  this.selectiveDetail?.dispose();
   if(this.interiorBuilding){this.interiorBuilding.dispose();this.interiorBuilding=null;}
   for(const scene of [this.stage?.scene,this.phoneScene])scene?.traverse(o=>{
    o.geometry?.dispose?.();
@@ -379,22 +380,14 @@ class Intro{
     this.stage.surroundings.group.visible=!throughDoor;
     if(this.stage.scene.fog?.isFogExp2)this.stage.scene.fog.density=throughDoor?.012:.021;
     this.steps?.update(pose,{inside:throughDoor,scrubbing:this.scrubOverride!==null});
-    const detail=detailProfileV178(this.graphicsProfile,{phone:this.handheld?.raised,cue:this.line.id,phase:pose.phase});
-    if(detail!==(this.activeDetailProfile||this.graphicsProfile)){this.activeDetailProfile=detail;this.resize();}
     this.filmVisibility?.setEntryVisible(filmEntryVisibleV166({cue:this.line.id,z:this.camera.position.z,doorOpen:pose.doorOpen}));
     this.root.dataset.renderWorld=throughDoor?'unified-mall':'exterior';
     // Keep the media clock and controls responsive; film needs at most 30 rendered frames/s.
     if(now-this.lastVisualAt>=1000/30-1){
      if(Number.isFinite(this.lastVisualAt))this.maxVisualGapMs=Math.max(this.maxVisualGapMs,now-this.lastVisualAt);
      this.lastVisualAt=now;this.visualFrames++;
-     this.renderer.render(this.stage.scene,this.camera);
-     this.stageDrawCalls=this.renderer.info.render.calls;this.stageTriangles=this.renderer.info.render.triangles;
-     if(this.handheld?.raised){
-      this.renderer.autoClear=false;
-      this.renderer.clearDepth();
-      this.renderer.render(this.phoneScene,this.phoneCamera);
-      this.renderer.autoClear=true;
-     }
+     const rendered=this.selectiveDetail.draw(this.stage.scene,this.camera,this.handheld?.raised?this.phoneScene:null,this.phoneCamera);
+     this.stageDrawCalls=rendered.worldCalls;this.stageTriangles=rendered.worldTriangles;
     }
    }
    const filled=(this.index+clamp(this.elapsed/Math.max(this.wait,.1),0,1))/this.lines.length;
@@ -572,8 +565,8 @@ window.__PINEWOOD_OPENING_V34__={
    architectureCircuits:active.interiorBuilding?.architectureV164?.getRuntimeCircuits()??null
   }:null;},
  get handheldPhone(){return active?.handheld?.status||null;},
- get atmosphereV178(){return active?.stage&&['localhost','127.0.0.1'].includes(location.hostname)?{storm:active.stage.storm.state(),surroundings:active.stage.surroundings.state(),fog:active.stage.scene.fog?.density,detail:active.activeDetailProfile||active.graphicsProfile,steps:active.steps?.status}:null;},
- get graphicsV175(){return active?.renderer&&['localhost','127.0.0.1'].includes(location.hostname)?rendererStateV175(active.renderer):null;},
+ get atmosphereV178(){return active?.stage&&['localhost','127.0.0.1'].includes(location.hostname)?{storm:active.stage.storm.state(),surroundings:active.stage.surroundings.state(),fog:active.stage.scene.fog?.density,detail:active.graphicsProfile,selectiveDetail:active.selectiveDetail?.getState(),steps:active.steps?.status}:null;},
+ get graphicsV175(){return active?.renderer&&['localhost','127.0.0.1'].includes(location.hostname)?{...rendererStateV175(active.renderer),...active.selectiveDetail?.getState()}:null;},
  qaRenderNow(){
   if(!location.pathname.includes('/review/')||!active?.renderer)return false;
   const arm=active.keypadReach?.root,renderer=active.renderer,gl=renderer.getContext();

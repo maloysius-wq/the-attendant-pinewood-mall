@@ -145,7 +145,7 @@ function facadeConstruction(stage,texture){
  const placard=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.99),
   new THREE.MeshStandardMaterial({map:placardTexture(),roughness:1,side:THREE.DoubleSide}));
  structure('closed notice timber mounting board',entryX,3.45,-21.34,3.58,1.06,.14,darkBoard);
- placard.name='public entry CLOSED sign';placard.position.set(entryX,3.45,-21.267);g.add(placard);
+ placard.name='public entry CLOSED sign';placard.userData.detailSurfaceV198='closed-sign';placard.position.set(entryX,3.45,-21.267);g.add(placard);
  structure('public entry abandoned step',entryX,.07,-20.92,11,.15,1.8,stained);
  // Two high narrow clerestory openings only; no repeating ground-floor glass.
  const windows=[-35.7,32.0];
@@ -162,7 +162,7 @@ function facadeConstruction(stage,texture){
  structure('large vintage Pinewood Mall sign backplate',signX,signY,-22.015,27.4,3.67,.28,steel);
  const face=new THREE.Mesh(new THREE.PlaneGeometry(27.1,3.4),
   new THREE.MeshStandardMaterial({map:signTexture(),roughness:.86,emissive:0x352e20,emissiveIntensity:.17}));
- face.name='large weathered 1980s PINEWOOD MALL sign';face.position.set(signX,signY,signZ);g.add(face);
+ face.name='large weathered 1980s PINEWOOD MALL sign';face.userData.detailSurfaceV198='mall-sign';face.position.set(signX,signY,signZ);g.add(face);
  // Localized dark leaking below upper coping; all weathering follows
  // architectural edges rather than introducing invented frontage rectangles.
  structure('tower rain staining beneath coping',-10.5,16.71,-21.965,29.4,.32,.035,

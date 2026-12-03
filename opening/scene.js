@@ -65,7 +65,7 @@ function notice(g,title,lines,x,y,z,w=.9,h=1.15,options={}){
  // The backplate embeds in the solid wall, paper and fasteners sit on its exposed face.
  const b=box(g,x,y,z-.035,w+.06,h+.06,.055,mat(0x554c45));
  const tx=canvasText(title,lines,options);const face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tx,roughness:.93,side:THREE.DoubleSide}));
- face.position.set(x,y,z+.004);face.userData.openingWallPaper=title;g.add(face);
+ face.position.set(x,y,z+.004);face.userData.openingWallPaper=title;face.userData.detailSurfaceV198='notice:'+title;g.add(face);
  const nail=mat(0xaaa59d,.25,.6);
  for(const dx of[-w*.4,w*.4]){const p=cyl(g,x+dx,y+h*.43,z+.02,.018,.025,nail);p.rotation.x=Math.PI/2;}
  return face;
@@ -73,7 +73,7 @@ function notice(g,title,lines,x,y,z,w=.9,h=1.15,options={}){
 function sign(g,words,x,y,z,w,h){
  const tx=canvasText(words,[],{w:1024,h:180,bg:'#293e43',fg:'#dfd8b9',accent:'#94856c'});
  const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tx,emissive:0x3b3228,emissiveIntensity:.13,roughness:.67}));
- o.position.set(x,y,z);g.add(o);return o;
+ o.position.set(x,y,z);o.userData.detailSurfaceV198='sign:'+words;g.add(o);return o;
 }
 function glass(){return new THREE.MeshPhysicalMaterial({color:0x354d5c,roughness:.13,metalness:0,transparent:true,opacity:.30,depthWrite:false,side:THREE.DoubleSide});}
 export const shots={
@@ -167,7 +167,7 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
  const codeTexture=new THREE.CanvasTexture(codeCanvas);codeTexture.colorSpace=THREE.SRGBColorSpace;
  const codeFace=new THREE.Mesh(new THREE.PlaneGeometry(.394,.195),
   new THREE.MeshBasicMaterial({map:codeTexture,toneMapped:false}));
- codeFace.name='Live illuminated contractor entry digits';codeFace.position.set(13.65,1.53,pad.screenZ);
+ codeFace.name='Live illuminated contractor entry digits';codeFace.userData.detailSurfaceV198='keypad-display';codeFace.position.set(13.65,1.53,pad.screenZ);
  world.add(codeFace);
  const drawCode=(entered,granted)=>{
   codeCtx.fillStyle='#061316';codeCtx.fillRect(0,0,512,256);
@@ -197,7 +197,7 @@ export function makeOpeningScene({useImportedLandscape=false,useAbandonedFacade=
   const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
   const label=new THREE.Mesh(new THREE.PlaneGeometry(.079,.069),
    new THREE.MeshBasicMaterial({map:tx,side:THREE.DoubleSide,toneMapped:false}));
-  label.name='Readable physical digit '+digit;label.position.z=pad.labelOffset;key.add(label);
+  label.name='Readable physical digit '+digit;label.userData.detailSurfaceV198='keypad-digit-'+digit;label.position.z=pad.labelOffset;key.add(label);
   accessKeys.push(key);
  }
   const accessIndicator=box(world,13.79,1.73,-21.713,.038,.034,.018,

@@ -79,7 +79,7 @@ export class HandheldCheckInPhone {
   const {canvas,texture}=makePhoneFace();this.canvas=canvas;this.texture=texture;
   this.screen=new THREE.Mesh(new THREE.PlaneGeometry(.218,.386),
     new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false}));
-  this.screen.position.set(0,-.005,.024);this.screen.name='Lit field service app screen';this.root.add(this.screen);
+  this.screen.position.set(0,-.005,.024);this.screen.name='Lit field service app screen';this.screen.userData.detailSurfaceV198='phone-display';this.root.add(this.screen);
   const speaker=new THREE.Mesh(new THREE.BoxGeometry(.052,.003,.002),
     new THREE.MeshBasicMaterial({color:0x061115}));
   speaker.position.set(0,.208,.029);this.root.add(speaker);
