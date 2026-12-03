@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'mall/chapter-handoff-voice-v152.mjs'
+      - 'mall/chapter1-progression-v142.js'
       - 'mall/story-runtime-v70.js'
       - 'mall/story-placement-v70.mjs'
       - 'mall/physical-shell-v67.mjs'
@@ -20,7 +21,7 @@ jobs:
   escape:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:

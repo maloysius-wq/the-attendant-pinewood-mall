@@ -60,6 +60,8 @@ test('all nine narrative evidence locations remain in canonical authored rooms',
  }
 });
 
+test('purpose-specific main-floor staff stations have physical source furniture',()=>{const additions=FURNISHINGS_V69.fixtures.filter(f=>f.id.startsWith('v188_'));assert.equal(additions.length,18);assert.equal(new Set(additions.map(f=>f.room)).size,7);for(const f of additions){assert.ok(f.radius>0&&legal.has(f.model));assert.ok(!FURNISHINGS_V69.storyAnchors.some(a=>a.room===f.room&&Math.hypot(a.x-f.x,a.z-f.z)<f.radius+.75));}});
+
 test('real model footprints stay inside rooms and off every usable doorway',()=>{
  assert.deepEqual(validateFurnishingPlan(FURNISHINGS_V69),[]);
  const ground=constructPhysicalShell({level:'G',chapter:6});

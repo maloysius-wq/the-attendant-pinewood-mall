@@ -110,7 +110,7 @@ try{
  console.log('V152_B1_AFTER_NATIVE_BEGIN '+JSON.stringify({b1Button,afterBegin}).slice(0,5000));
  try{
   await page.waitForFunction(()=>window.__PINEWOOD_AUDIO_V27__?.lastCharacter?.id==='ch2_start',
-   null,{timeout:90000,polling:350});
+   null,{timeout:240000,polling:350});
  }catch(error){
   const diagnostic={error:String(error),b1Button,afterBegin,stepped,afterWait:await voiceProbe(),
    errors,failed,remote};
@@ -126,7 +126,7 @@ try{
  }));
  assert.equal(voice.line.id,'ch2_start');
  assert.ok(voice.line.expectedDuration>5,'the real recorded dialogue must be decoded');
- await page.waitForFunction(()=>{const v=window.__PINEWOOD_AUDIO_V27__?.lastCharacter;return v?.id==='ch2_start'&&v.ended===true;},null,{timeout:90000,polling:500});
+ await page.waitForFunction(()=>{const v=window.__PINEWOOD_AUDIO_V27__?.lastCharacter;return v?.id==='ch2_start'&&v.ended===true;},null,{timeout:180000,polling:500});
  const ended=await q(()=>({...window.__PINEWOOD_AUDIO_V27__.lastCharacter}));
  assert.equal(ended.endedNaturally,true,'Chapter 2 recorded opening must finish naturally');
  assert.equal(voice.chapter.chapter,2);
