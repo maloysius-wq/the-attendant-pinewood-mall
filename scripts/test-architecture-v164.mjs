@@ -90,7 +90,7 @@ test('measured section removes actual redundant slab and masonry volumes without
  const before=JSON.stringify(shells),q=architectureSectionV164(shells);
  assert.deepEqual(validateSectionV164(q,shells),[]);assert.equal(JSON.stringify(shells),before);
  assert.equal(q.overlapArea,387);assert.ok(Math.abs(q.removedSlabVolume-66.78)<.001);
- assert.equal(q.pairs.length,7);assert.equal(q.stairs.length,2);assert.equal(q.finishes.length,shells.filter(s=>s.level!=='G').reduce((n,s)=>n+s.ceilings.length,0));
+ assert.equal(q.pairs.length,7);assert.equal(q.stairs.length,1);assert.equal(q.finishes.length,shells.filter(s=>s.level!=='G').reduce((n,s)=>n+s.ceilings.length,0));
  assert.ok(q.parts.filter(b=>b.id.startsWith('freight_')).every(b=>b.x1>=18.5&&b.x2<=22.5&&b.z1>=-115.8&&b.z2<=-110.5));
  assert.ok(q.slabs.find(s=>s.room==='east_gallery').pieces.some(b=>Math.abs(b.top-b.bottom-.02)<.001));
 });

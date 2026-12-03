@@ -48,7 +48,7 @@ export const MALL={
       "y": -4.3,
       "publicRetail": false,
       "atriumHeight": 0,
-      "description": "Deep service level; real freight and fire stair vertical transitions."
+      "description": "Deep service level; freight arrival and locked north service lift."
     },
     {
       "id": "M1",
@@ -226,7 +226,7 @@ export const MALL={
       "z2": -101,
       "chapter": 3,
       "kind": "staff",
-      "story": "North stair returns from B1 into Luis's surveillance territory."
+      "story": "Locked service lift returns from B1 into Luis's surveillance territory."
     },
     {
       "id": "annex_threshold",
@@ -358,7 +358,7 @@ export const MALL={
       "z2": -102,
       "chapter": 2,
       "kind": "plant",
-      "story": "Clear transverse circulation connecting switchgear and the northern stair."
+      "story": "Clear transverse circulation connecting switchgear and the locked north service lift."
     },
     {
       "id": "relay_d",
@@ -434,15 +434,15 @@ export const MALL={
     },
     {
       "id": "b1_stair",
-      "label": "North Fire Stair / B1 Landing",
+      "label": "North Service Lift / B1 Landing",
       "level": "B1",
       "x1": 26,
       "x2": 35,
       "z1": -116,
       "z2": -108,
       "chapter": 2,
-      "kind": "stairs",
-      "story": "Physical stair to security level, opening Chapter 3."
+      "kind": "plant",
+      "story": "Power- and keycard-gated service lift to Security, opening Chapter 3."
     },
     {
       "id": "m1_stair",
@@ -825,10 +825,10 @@ export const MALL={
     {
       "from": "b1_stair",
       "to": "security",
-      "type": "stairs",
+      "type": "elevator",
       "at": {
         "x": 32,
-        "z": -111
+        "z": -113.8
       },
       "minChapter": 3
     },
@@ -1042,7 +1042,7 @@ export const MALL={
         "b1_cross",
         "b1_stair"
       ],
-      "beats": "Recover the emergency ring, discover Gavin, and climb a real stair."
+      "beats": "Recover the emergency ring, discover Gavin, and unlock the service lift."
     },
     {
       "chapter": 3,
