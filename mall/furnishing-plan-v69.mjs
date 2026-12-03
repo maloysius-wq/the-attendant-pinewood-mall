@@ -24,7 +24,7 @@ export const FURNISHINGS_V69=Object.freeze({
 {"id":"v188_break_second_seat","room":"break_room","model":"assets/vendor/runtime/4f24ab1a44c14f48/chair.glb","x":70,"z":-89.5,"targetHeight":0.88,"radius":0.52,"yaw":1.5707963267948966,"role":"seat"},
 {"id":"v188_uniform_storage_a","room":"staff_lockers","model":"assets/vendor/runtime/3d7dfedf514e5c4e/bookcaseClosedDoors.glb","x":69,"z":-85.5,"targetHeight":2.05,"radius":1,"yaw":0,"role":"storage"},
 {"id":"v188_uniform_storage_b","room":"staff_lockers","model":"assets/vendor/runtime/3d7dfedf514e5c4e/bookcaseClosedDoors.glb","x":71.5,"z":-85.5,"targetHeight":2.05,"radius":1,"yaw":0,"role":"storage"},
-{"id":"v188_receiving_sort_rack","room":"receiving_r12","model":"assets/vendor/runtime/14aeb77ecb6cacff/bookcaseOpen.glb","x":54.4,"z":-102.5,"targetHeight":1.85,"radius":1,"yaw":3.141592653589793,"role":"storage"},
+{"id":"v188_receiving_sort_rack","room":"receiving_r12","model":"assets/vendor/runtime/14aeb77ecb6cacff/bookcaseOpen.glb","x":54.4,"z":-110.3,"targetHeight":1.85,"radius":1,"yaw":3.141592653589793,"role":"storage"},
 {"id":"v188_receiving_hold_rack","room":"receiving_r12","model":"assets/vendor/runtime/14aeb77ecb6cacff/bookcaseOpen.glb","x":48.5,"z":-112.7,"targetHeight":1.85,"radius":1,"yaw":1.5707963267948966,"role":"storage"},
     {
       "id": "cassette_counter",
