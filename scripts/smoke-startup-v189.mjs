@@ -17,7 +17,7 @@ try{
  page.on('console',m=>{if(m.type()==='error'){report.errors.push(m.text());console.error('V189_CONSOLE_ERROR '+label+' '+m.text());}});
  page.on('requestfailed',r=>report.failed.push(r.url()+' '+r.failure()?.errorText));
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.remote.push(r.url());});
- const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
+ const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:2000});await cdp.send('Profiler.start');
  const snapshot=()=>page.evaluate(()=>{const m=window.__PINEWOOD_V164_RUNTIME_QA__,g=window.__PINEWOOD_GRAPHICS_V175_QA__?.getState?.(),s=window.__PINEWOOD_CH1_PROGRESSION_V142_QA__?.getState?.();return {loading:{asset:document.getElementById('assetStatus')?.textContent,copy:document.getElementById('loadText')?.textContent,progress:document.getElementById('loadFill')?.style.width},scene:m?{meshes:m.meshes,lights:m.lights,instances:m.instances,loadMs:m.loadMs,mountMs:m.mountMs,loadStages:m.loadStages,budget:m.gameplayBudget}:null,graphics:g??null,state:s?{chapter:s.chapter,running:s.running,dead:s.dead,won:s.won,modal:s.modal,position:s.position}:null,longTasks:window.__v189Long.slice(),heartbeat:window.__v194Gaps.slice(),renderGate:window.__PINEWOOD_LOADING_V194_QA__?.getState?.()??null,checkout:window.__PINEWOOD_CHECKOUT_V188_QA__??null,contextLoss:window.__v189Loss.slice(),heap:performance.memory?{used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize,limit:performance.memory.jsHeapSizeLimit}:null};});
  const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
  await checkpoint('browser-start');
@@ -54,7 +54,12 @@ try{
  const start=report.checkpoints['chapter-ready'].snapshot;
  const gaps=end.heartbeat||[],loadGaps=start.heartbeat||[];
  const summary={maxLoadGapMs:Math.max(0,...loadGaps.map(g=>g.gap)),maxGapMs:Math.max(0,...gaps.map(g=>g.gap)),over5s:gaps.filter(g=>g.gap>=5000),maxLongTaskMs:Math.max(0,...end.longTasks.map(g=>g.duration)),gate:end.renderGate,stations:end.checkout?.stations?.length??0,supported:end.checkout?.stations?.every(s=>s.registerSupported)??null};
- if(label.startsWith('V194'))report.passed=report.passed&&summary.stations===9&&summary.supported===true&&summary.gate?.skipped>0&&summary.gate?.rendered>0;
+ if(label.startsWith('V195')||label.startsWith('V194'))report.passed=report.passed&&summary.stations===9&&summary.supported===true&&summary.gate?.skipped>0&&summary.gate?.rendered>0;
+ const {profile:cpu}=await cdp.send('Profiler.stop');
+ const nodes=new Map(cpu.nodes.map(n=>[n.id,n])),times=new Map();
+ for(let i=0;i<cpu.samples.length;i++){const n=nodes.get(cpu.samples[i]);if(!n)continue;const f=n.callFrame,k=f.functionName+' @ '+f.url+':'+(f.lineNumber+1);times.set(k,(times.get(k)||0)+(cpu.timeDeltas[i]||0)/1000);}
+ summary.cpuTop=[...times].sort((a,b)=>b[1]-a[1]).slice(0,25);
+ await writeFile(dir+'/'+label+'-'+profile+(film?'-film':'')+'.cpuprofile',JSON.stringify(cpu));
  await checkpoint('responsiveness',summary);
  await checkpoint('complete',{passed:report.passed});
  if(!report.passed)process.exitCode=1;
