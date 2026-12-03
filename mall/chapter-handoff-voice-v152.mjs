@@ -182,6 +182,6 @@ if(['127.0.0.1','localhost'].includes(location.hostname)&&
     'voiceBusyUntilV27=0','this.storyVoiceUntilV27=0'])
     if(!source.includes(marker))throw Error('V152 required safeguard vanished: '+marker);
   // Final patch stage: previous exact patch anchors still refer to the original stairwell.
-  source=source.replaceAll('The stairwell motor has no power. Restore both relays.','The north service lift has no power. Restore both relays.').replaceAll("'ambient_ch2_stairwell',",'').replaceAll(",'ambient_ch2_stairwell'",'');
+  source=source.replaceAll('North Stairwell Gate','North Service Lift').replaceAll('The stairwell motor has no power. Restore both relays.','The north service lift has no power. Restore both relays.').replaceAll("'ambient_ch2_stairwell',",'').replaceAll(",'ambient_ch2_stairwell'",'');
   return source;
 }
