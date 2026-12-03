@@ -1,4 +1,4 @@
-name: V193 optimized checkout matched startup
+name: V194 browser responsiveness and full restoration
 on:
   pull_request:
     branches: [main]
@@ -36,18 +36,21 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v189-http.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for version in 'V190 d2f1e36e65d4f624a768dc7ce96756cd98d20c1b' 'CheckoutOriginal 3af97f605b35372cea0543063fcbceff52089bd5' 'CheckoutOptimized aaf1dac1c8b036294d1c7eb708ddde2b0d5765db' 'V190Repeat d2f1e36e65d4f624a768dc7ce96756cd98d20c1b'; do
+          for version in 'V193 628def0182563bcb3ad0e1f48a7febf7d023ce78' 'V194 50808c0800d7f3bafae35db136c29e6c82f97acd'; do
             read -r label sha <<< "$version"
             git fetch --no-tags --depth=1 origin "$sha" || exit 1
             git checkout --detach "$sha" || exit 1
             test "$(git rev-parse HEAD)" = "$sha" || exit 1
             echo "V189 EXACT RELEASE $label $sha"
-            timeout 12m node v189-probe.mjs "$label" "$sha" deep-analog || echo "V189 PROBE FAILED $label $?"
+            if [[ "$label" == V194 ]]; then node --test scripts/test-responsive-loading-v194.mjs || exit 1; fi
+            for mode in direct film; do
+              timeout 16m node v189-probe.mjs "$label" "$sha" deep-analog "$mode" || echo "V189 PROBE FAILED $label $mode $?"
+            done
           done
-          node -e 'const fs=require("fs");for(const f of fs.readdirSync("artifacts/v189-startup").filter(f=>f.endsWith(".json"))){const r=JSON.parse(fs.readFileSync("artifacts/v189-startup/"+f));const c=r.checkpoints;console.log("V189_SUMMARY",r.label,JSON.stringify({ready:c["chapter-ready"]?.elapsedMs,begin:c.running?.elapsedMs,first:c["first-level-frames"]?.sample,gallery:c["gallery-frames"]?.sample,error:r.error,errors:r.errors,passed:r.passed}));}'
+          node -e 'const fs=require("fs");for(const f of fs.readdirSync("artifacts/v189-startup").filter(f=>f.endsWith(".json"))){const r=JSON.parse(fs.readFileSync("artifacts/v189-startup/"+f));const c=r.checkpoints;console.log("V189_SUMMARY",r.label,JSON.stringify({ready:c["chapter-ready"]?.elapsedMs,begin:c.running?.elapsedMs,first:c["first-level-frames"]?.sample,gallery:c["gallery-frames"]?.sample,film:r.film,responsiveness:c.responsiveness,error:r.error,errors:r.errors,passed:r.passed}));}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v193-matched-startup
+          name: v194-responsive-loading
           path: artifacts/v189-startup/
           retention-days: 14

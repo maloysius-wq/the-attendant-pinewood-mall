@@ -12,13 +12,13 @@ const browser=await chromium.launch({headless:true,args:['--enable-webgl','--ign
 try{
  const page=await browser.newPage({viewport:{width:1024,height:640},deviceScaleFactor:1});
  page.setDefaultTimeout(120000);
- await page.addInitScript(()=>{window.__v189Long=[];window.__v189Loss=[];try{new PerformanceObserver(list=>{for(const e of list.getEntries()){if(window.__v189Long.length<2000)window.__v189Long.push({start:e.startTime,duration:e.duration});}}).observe({type:'longtask',buffered:true});}catch{}document.addEventListener('webglcontextlost',()=>window.__v189Loss.push(performance.now()),true);});
+ await page.addInitScript(()=>{window.__v189Long=[];window.__v189Loss=[];window.__v194Gaps=[];let last=performance.now();setInterval(()=>{const now=performance.now(),gap=now-last;last=now;const stage=document.getElementById('loadingScreen')?.classList.contains('show')?'loading':document.getElementById('chapterScreen')?.classList.contains('show')?'chapter-screen':document.getElementById('titleScreen')?.classList.contains('show')?'title':'other';if(gap>250)window.__v194Gaps.push({now,gap,stage});},100);try{new PerformanceObserver(list=>{for(const e of list.getEntries()){if(window.__v189Long.length<2000)window.__v189Long.push({start:e.startTime,duration:e.duration});}}).observe({type:'longtask',buffered:true});}catch{}document.addEventListener('webglcontextlost',()=>window.__v189Loss.push(performance.now()),true);});
  page.on('pageerror',e=>{report.errors.push(String(e));console.error('V189_PAGE_ERROR '+label+' '+e);});
  page.on('console',m=>{if(m.type()==='error'){report.errors.push(m.text());console.error('V189_CONSOLE_ERROR '+label+' '+m.text());}});
  page.on('requestfailed',r=>report.failed.push(r.url()+' '+r.failure()?.errorText));
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.remote.push(r.url());});
  const cdp=await page.context().newCDPSession(page);await cdp.send('Performance.enable');
- const snapshot=()=>page.evaluate(()=>{const m=window.__PINEWOOD_V164_RUNTIME_QA__,g=window.__PINEWOOD_GRAPHICS_V175_QA__?.getState?.(),s=window.__PINEWOOD_CH1_PROGRESSION_V142_QA__?.getState?.();return {loading:{asset:document.getElementById('assetStatus')?.textContent,copy:document.getElementById('loadText')?.textContent,progress:document.getElementById('loadFill')?.style.width},scene:m?{meshes:m.meshes,lights:m.lights,instances:m.instances,loadMs:m.loadMs,mountMs:m.mountMs,loadStages:m.loadStages,budget:m.gameplayBudget}:null,graphics:g??null,state:s?{chapter:s.chapter,running:s.running,dead:s.dead,won:s.won,modal:s.modal,position:s.position}:null,longTasks:window.__v189Long.slice(-100),contextLoss:window.__v189Loss.slice(),heap:performance.memory?{used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize,limit:performance.memory.jsHeapSizeLimit}:null};});
+ const snapshot=()=>page.evaluate(()=>{const m=window.__PINEWOOD_V164_RUNTIME_QA__,g=window.__PINEWOOD_GRAPHICS_V175_QA__?.getState?.(),s=window.__PINEWOOD_CH1_PROGRESSION_V142_QA__?.getState?.();return {loading:{asset:document.getElementById('assetStatus')?.textContent,copy:document.getElementById('loadText')?.textContent,progress:document.getElementById('loadFill')?.style.width},scene:m?{meshes:m.meshes,lights:m.lights,instances:m.instances,loadMs:m.loadMs,mountMs:m.mountMs,loadStages:m.loadStages,budget:m.gameplayBudget}:null,graphics:g??null,state:s?{chapter:s.chapter,running:s.running,dead:s.dead,won:s.won,modal:s.modal,position:s.position}:null,longTasks:window.__v189Long.slice(),heartbeat:window.__v194Gaps.slice(),renderGate:window.__PINEWOOD_LOADING_V194_QA__?.getState?.()??null,checkout:window.__PINEWOOD_CHECKOUT_V188_QA__??null,contextLoss:window.__v189Loss.slice(),heap:performance.memory?{used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize,limit:performance.memory.jsHeapSizeLimit}:null};});
  const metrics=async()=>Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
  await checkpoint('browser-start');
  await page.goto(origin+'/?graphics='+profile+(film?'':'&openingDisabled=1')+'&chapter1QA=1&vestibuleQA=1&architectureQA=1',{waitUntil:'domcontentloaded',timeout:180000});
@@ -50,6 +50,13 @@ try{
  await page.evaluate(()=>window.__PINEWOOD_V112_QA__.setPositionForTest(0,-96));
  await frames('gallery-frames');
  report.passed=report.errors.length===0&&report.remote.length===0&&(!film?report.checkpoints['gallery-frames'].snapshot.contextLoss.length===0:true);
+ const end=report.checkpoints['gallery-frames'].snapshot;
+ const start=report.checkpoints['chapter-ready'].snapshot;
+ const gaps=end.heartbeat||[],loadGaps=start.heartbeat||[];
+ const summary={maxLoadGapMs:Math.max(0,...loadGaps.map(g=>g.gap)),maxGapMs:Math.max(0,...gaps.map(g=>g.gap)),over5s:gaps.filter(g=>g.gap>=5000),maxLongTaskMs:Math.max(0,...end.longTasks.map(g=>g.duration)),gate:end.renderGate,stations:end.checkout?.stations?.length??0,supported:end.checkout?.stations?.every(s=>s.registerSupported)??null};
+ if(label.startsWith('V194'))report.passed=report.passed&&summary.stations===9&&summary.supported===true&&summary.gate?.skipped>0&&summary.gate?.rendered>0;
+ await checkpoint('responsiveness',summary);
  await checkpoint('complete',{passed:report.passed});
+ if(!report.passed)process.exitCode=1;
 }catch(e){report.error=String(e);await checkpoint('failure',{error:report.error});process.exitCode=1;}
 finally{await writeFile(out,JSON.stringify(report,null,2));await browser.close();}
