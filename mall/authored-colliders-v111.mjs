@@ -44,8 +44,5 @@ export function applyAuthoredCollidersV111(layout,authored){
    p.x>box.minX-.55&&p.x<box.maxX+.55&&p.z>box.minZ-.55&&p.z<box.maxZ+.55);
   if(!blocksReserved&&!portalBlocked(box)&&!storyBlocked(box))layout.colliders.push(box);
  }
- // The published V186 additions are already measured against this same canonical layout.
- if(layout.chapter===1&&layout.level==='G')for(const entry of authored.retailHidingV186||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry.bounds});}
- if(layout.level==='G')for(const entry of authored.retailCheckoutV188||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry});}
  return layout;
 }

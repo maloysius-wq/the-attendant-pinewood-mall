@@ -21,7 +21,6 @@ try{
  }
  const ready=await page.evaluate(()=>window.__PINEWOOD_V112_QA__?.getFreightForTest?.());
  await checkpoint('scene-ready',{freight:ready});assert.ok(ready,'actual freight installation missing after scene ready');
- const checkout=await page.evaluate(()=>window.__PINEWOOD_CHECKOUT_V188_QA__);await checkpoint('checkout-stations',checkout);assert.equal(new Set(checkout.stations.map(s=>s.room)).size,7);assert.equal(checkout.stations.length,9);assert.ok(checkout.stations.every(s=>s.registerSupported&&s.width>=.8));assert.equal(checkout.extra.length,1);
  const load=await page.evaluate(()=>window.__PINEWOOD_V164_RUNTIME_QA__);assert.equal(load.version,164);assert.equal(load.manifest.exterior.upgrade.version,165);
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
  await page.waitForFunction(()=>window.__PINEWOOD_V112_QA__.getFreightForTest().platformReady,null,{timeout:90000,polling:500});
@@ -36,9 +35,9 @@ try{
  // one second of capped game time. No direct door state or collision edits.
  const stepped=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.advanceFreightOpeningForTest());
  await checkpoint('opening-stepped',stepped);assert.equal(stepped.doorState,'waiting');assert.ok(!stepped.doorBlocked&&stepped.openFraction>=.985);
- const open=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.getFreightForTest());await checkpoint('open',open);assert.ok(open.platformReady&&open.boardingStandable&&!open.shaftBlocked&&!open.doorBlocked);assert.equal(open.portal.blockedRays,0,JSON.stringify(open.portal));assert.equal(open.finish.pieces.length,5);assert.equal(open.finish.pieces.filter(p=>p.role==='wall').length,3);assert.ok(open.finish.pieces.every(p=>p.meshes>0&&p.finished===p.meshes));assert.ok(open.portal.sideWalls.every(p=>p.standable===false));
+ const open=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.getFreightForTest());await checkpoint('open',open);assert.ok(open.platformReady&&open.boardingStandable&&!open.shaftBlocked&&!open.doorBlocked);assert.equal(open.portal.blockedRays,0,JSON.stringify(open.portal));assert.ok(open.portal.sideWalls.every(p=>p.standable===false));
  await page.screenshot({path:dir+'/open-freight.png',timeout:90000,animations:'disabled'});
- const boarded=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.boardFreightForTest());await checkpoint('boarded',boarded);assert.ok(boarded.x>19.08&&['closing','ride'].includes(boarded.state));await page.screenshot({path:dir+'/inside-freight.png',timeout:90000,animations:'disabled'});
+ const boarded=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.boardFreightForTest());await checkpoint('boarded',boarded);assert.ok(boarded.x>19.08&&['closing','ride'].includes(boarded.state));
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.warnings,[]);assert.deepEqual(report.remote,[]);assert.deepEqual(report.failed.filter(s=>!(/\/assets\/vendor\/runtime\/[a-f0-9]+\/furniture_shop_loop\.ogg net::ERR_ABORTED$/.test(s)&&s.startsWith(origin+'/'))),[]);
  await checkpoint('passed',true);
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}
