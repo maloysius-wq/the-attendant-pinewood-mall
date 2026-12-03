@@ -224,8 +224,8 @@ export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady
    // Film and game start from exactly the same pre-breaker state.
    architecture.setRuntimeCircuits([],chapter===1);
   }
-  checkout=mountRetailCheckoutsV188(composed);composed.checkoutV188=checkout;
-  if(checkout&&typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_CHECKOUT_V188_QA__={stations:checkout.stations,extra:checkout.extra};
+  const checkoutStart=performance.now();checkout=mountRetailCheckoutsV188(composed);composed.checkoutV188=checkout;composed.loadStagesV167.checkoutMs=performance.now()-checkoutStart;composed.loadStagesV167.checkoutResources=checkout?.resourceStats??null;
+  if(checkout&&typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_CHECKOUT_V188_QA__={stations:checkout.stations,extra:checkout.extra,resources:checkout.resourceStats};
   composed.loadStagesV167.architectureMs=performance.now()-architectureStart;
   composed.loadStagesV167.totalMs=performance.now()-loadStart;
   let disposed=false;

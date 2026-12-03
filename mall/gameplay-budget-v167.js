@@ -12,7 +12,7 @@ export function mountGameplayBudgetV167(building,scene,{slots=8,fixtureDistance=
  group.traverse(o=>{if(o.isPointLight&&!o.castShadow&&Number.isFinite(o.distance)&&o.distance>0)lights.push(o);});
  // The authored maps describe stationary, measured decorative models only.
  // Do not cull doors, gates, structural walls, gameplay objects or light rigs.
- const objects=new Set([...(building.authored?.baseline?.values()||[]),...[...(building.authored?.objects?.values()||[])].map(x=>x.object)]);
+ const objects=new Set([...(building.authored?.baseline?.values()||[]),...[...(building.authored?.objects?.values()||[])].map(x=>x.object),...(building.checkoutV188?.renderGroups||[])]);
  for(const o of objects){
   if(!o?.isObject3D||!o.visible)continue;
   let dynamic=false;o.traverse(n=>{if(n.isLight||n.isSkinnedMesh)dynamic=true;});
