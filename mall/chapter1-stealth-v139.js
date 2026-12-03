@@ -86,6 +86,14 @@ export function installChapter1StealthV139(game){
    l.rotation.y=0;r.rotation.y=0;
    cabinetBindings.set(candidate,{left:l,right:r,logical:proxy});
   }
+  for(const entry of game.mallV70.authored?.retailHidingV186||[]){
+   const candidate=entry.model,l=candidate.getObjectByName('doorLeft',true),r=candidate.getObjectByName('doorRight',true);
+   if(!l||!r)throw Error('V186 measured cabinet door missing '+entry.id);
+   const proxy=new THREE.Group();proxy.name='v186_logical_cabinet_'+entry.id;proxy.position.set(entry.center.x,0,entry.center.z);proxy.rotation.y=entry.yaw;
+   proxy.userData={type:'cabinet',hingeL:l,hingeR:r,open:0,sourceId:entry.id};
+   if(!game.world.interactables.includes(candidate))game.world.interactables.push(candidate);
+   cabinetBindings.set(candidate,{left:l,right:r,logical:proxy,entry});
+  }
  };
  const origEnter=game.enterCabinet;
  game.enterCabinet=function(cab){
@@ -165,7 +173,7 @@ export function installChapter1StealthV139(game){
  game.resetState=function(...args){const result=origReset.apply(this,args);resetPhase();return result;};
  const snapshot=()=>({
   version:139,chapter:game.levelIndex+1,attached:!!sourceModel,
-  cabinets:[...cabinetBindings].map(([model,binding])=>({id:binding.logical.userData.sourceId,interactive:game.world.interactables.includes(model),position:binding.logical.position.toArray()})),
+  cabinets:[...cabinetBindings].map(([model,binding])=>({id:binding.logical.userData.sourceId,interactive:game.world.interactables.includes(model),position:binding.logical.position.toArray(),room:binding.entry?.room??model.userData.roomId,approach:binding.entry?.approach??null})),
   cabinet:{id:SOURCE.id,source:SOURCE.model,
    interactive:!!sourceModel&&game.world.interactables.includes(sourceModel),
    leftDoorY:doorLeft?.rotation.y??null,rightDoorY:doorRight?.rotation.y??null},
@@ -183,6 +191,14 @@ export function installChapter1StealthV139(game){
  if(LOCAL_HOST()&&typeof window!=='undefined'){
   window.__PINEWOOD_CH1_STEALTH_V139_QA__={
    getState:snapshot,
+   testRetailCabinetsV186(){
+    if(game.levelIndex!==0||!game.running||game.modal)throw Error('Chapter 1 must be playing');
+    const p=game.controls.yaw.position,old=p.clone(),oldYaw=game.controls.yaw.rotation.y,oldPitch=game.controls.pitch.rotation.x,out=[];
+    try{for(const [model,binding] of cabinetBindings){const e=binding.entry;if(!e)continue;const {x,z}=e.approach;p.set(x,1.7,z);game.controls.yaw.rotation.y=Math.atan2(x-e.center.x,z-e.center.z);game.controls.pitch.rotation.x=-.12;game.camera.updateWorldMatrix(true,false);game.updateInteraction();const aimed=game.interactTarget===model,standable=game.world.canStand(x,z);let hidden=false,exited=false,exitStandable=false;
+      if(aimed&&standable){game.interact();game.updateHide(1.25);hidden=!!game.playerHidden;if(hidden){game.interact();game.updateHide(1.25);exited=!game.playerHidden;exitStandable=game.world.canStand(p.x,p.z);}}
+      out.push({id:e.id,room:e.room,aimed,standable,hidden,exited,exitStandable});
+    }}finally{p.copy(old);game.controls.yaw.rotation.y=oldYaw;game.controls.pitch.rotation.x=oldPitch;game.camera.updateWorldMatrix(true,false);}return out;
+   },
    viewRealCabinetForTest(){
     if(game.levelIndex!==0||!game.running||game.modal)throw Error('Chapter 1 must be playing');
     // The V69 original bookcaseClosedDoors GLB faces toward negative Z.
