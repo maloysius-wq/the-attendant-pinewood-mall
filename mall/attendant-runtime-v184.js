@@ -24,14 +24,26 @@ async function load(){
  const template=new THREE.Group();template.scale.setScalar(cfg.height/size.y);original.position.sub(new THREE.Vector3(centre.x,bounds.min.y,centre.z));template.add(original);template.updateMatrixWorld(true);
  return asset={template,clips,triangles,skinned};
 }
+// Anchor each eye to the actual deformed skin triangle, not the detached
+// bind-pose head transform. SkinnedMesh.updateMatrixWorld updates bindMatrixInverse.
+function skinVertex(mesh,i,target){return mesh.getVertexPosition(i,target).applyMatrix4(mesh.matrixWorld);}
 function makeEyes(model,holder){
- const head=model.getObjectByName('head');if(!head?.isBone)throw Error('V184 original head bone missing');
- model.updateWorldMatrix(true,true);const bounds=new THREE.Box3(),meshes=[];
- model.traverse(o=>{if(!o.isSkinnedMesh)return;meshes.push(o);o.skeleton.update();const i=o.skeleton.bones.indexOf(head),si=o.geometry.getAttribute('skinIndex'),sw=o.geometry.getAttribute('skinWeight');if(i<0)return;for(let v=0;v<si.count;v++){let w=0;for(let j=0;j<4;j++)if(si.getComponent(v,j)===i)w+=sw.getComponent(v,j);if(w>=.45)bounds.expandByPoint(o.getVertexPosition(v,new THREE.Vector3()).applyMatrix4(o.matrixWorld));}});
- if(bounds.isEmpty())throw Error('V184 source head bounds empty');
- const c=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),inv=head.matrixWorld.clone().invert(),eyes=[];
- const coreMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),haloMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec2 uvV;void main(){uvV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 uvV;void main(){float a=length(uvV-.5);gl_FragColor=vec4(vec3(.82,.94,1.),.48*exp(-13.*a)*(1.-smoothstep(.1,.5,a)));}'});
- for(const s of [-1,1]){const p=c.clone();p.x+=s*Math.min(.035,size.x*.34);p.y=bounds.min.y+.64*size.y;const ray=new THREE.Raycaster(p.clone().add(new THREE.Vector3(0,0,.65)),new THREE.Vector3(0,0,-1),0,1.3),hit=ray.intersectObjects(meshes,false).find(h=>h.point.distanceTo(c)<Math.max(.19,size.length()*.8));if(!hit)throw Error('V184 eye did not fit actual skin');const local=hit.point.clone().add(new THREE.Vector3(0,0,.022)).applyMatrix4(inv);const g=new THREE.Group(),core=new THREE.Mesh(new THREE.SphereGeometry(.016,12,10),coreMat),halo=new THREE.Mesh(new THREE.PlaneGeometry(.13,.13),haloMat);g.add(core,halo);holder.add(g);eyes.push({g,halo,local});}
+ const head=model.getObjectByName('head');if(!head?.isBone)throw Error('V185 original head missing');
+ model.updateMatrixWorld(true);const bounds=new THREE.Box3(),meshes=[];
+ model.traverse(o=>{if(!o.isSkinnedMesh)return;meshes.push(o);o.skeleton.update();const i=o.skeleton.bones.indexOf(head),si=o.geometry.getAttribute('skinIndex'),sw=o.geometry.getAttribute('skinWeight');if(i<0)return;for(let v=0;v<si.count;v++){let w=0;for(let j=0;j<4;j++)if(si.getComponent(v,j)===i)w+=sw.getComponent(v,j);if(w>=.45)bounds.expandByPoint(skinVertex(o,v,new THREE.Vector3()));}});
+ if(bounds.isEmpty())throw Error('V185 source head bounds empty');
+ const c=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),eyes=[];
+ const coreMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,fog:false,depthWrite:false}),haloMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec2 uvV;void main(){uvV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 uvV;void main(){float a=length(uvV-.5);gl_FragColor=vec4(vec3(.92,.97,1.),.68*exp(-10.*a)*(1.-smoothstep(.1,.5,a)));}'});
+ for(const s of [-1,1]){
+  const p=c.clone();p.x+=s*Math.min(.051,size.x*.34);p.y=bounds.min.y+.64*size.y;
+  const ray=new THREE.Raycaster(p.clone().add(new THREE.Vector3(0,0,.65)),new THREE.Vector3(0,0,-1),0,1.3),hit=ray.intersectObjects(meshes,false).find(h=>h.face&&h.point.distanceTo(c)<Math.max(.19,size.length()*.8));if(!hit)throw Error('V185 eye surface ray missed actual skin');
+  const mesh=hit.object,indices=[hit.face.a,hit.face.b,hit.face.c],verts=indices.map(i=>skinVertex(mesh,i,new THREE.Vector3()));
+  const weights=THREE.Triangle.getBarycoord(hit.point,...verts,new THREE.Vector3());
+  if(!weights||!Number.isFinite(weights.x+weights.y+weights.z))throw Error('V185 invalid eye triangle');
+  const normal=new THREE.Triangle(...verts).getNormal(new THREE.Vector3()),sign=normal.z>=0?1:-1;
+  const g=new THREE.Group(),core=new THREE.Mesh(new THREE.SphereGeometry(.028,12,10),coreMat),halo=new THREE.Mesh(new THREE.PlaneGeometry(.22,.22),haloMat);
+  core.name='v185_white_eye_core';halo.name='v185_eye_halo';core.renderOrder=24;halo.renderOrder=25;g.add(core,halo);holder.add(g);eyes.push({g,halo,core,mesh,indices,weights,sign,verts,point:new THREE.Vector3(),normal:new THREE.Vector3(),world:new THREE.Vector3()});
+ }
  return {head,eyes};
 }
 function makeCorruption(holder){
@@ -76,13 +88,16 @@ export function installWrappedAttendantV184(game){
   moving.position.set(h(k+1)*.032*pulse,h(k+5)*.006*pulse,h(k+9)*.019*pulse);moving.rotation.set(h(k+13)*.011*pulse,h(k+3)*.027*pulse,h(k+7)*.013*pulse);jitterAngle=0;
   for(const [i,b]of bones.entries()){const original=b.quaternion.clone();saved.set(b,original);axis.set(h(i+3),h(i+7),h(i+13)).normalize();b.quaternion.multiply(q.setFromAxisAngle(axis,h(k+i*17+43)*(b===head ? .13 : /head|neck/i.test(b.name) ? .105 : .048)*pulse));jitterAngle=Math.max(jitterAngle,original.angleTo(b.quaternion));}
   for(const [i,e]of echoRoots.entries()){e.visible=Math.sin(elapsed*(5+i*2))>.35;e.position.set((i?-.027:.035)*Math.sin(elapsed*19+i),0,-.022*i);}
-  corruption.tick(elapsed);holder.updateWorldMatrix(true,true);head.updateWorldMatrix(true,false);inv.copy(holder.matrixWorld).invert();game.camera.getWorldQuaternion(cameraQ);holder.getWorldQuaternion(holderQ).invert();
-  for(const e of eyes){e.g.position.copy(e.local).applyMatrix4(head.matrixWorld).applyMatrix4(inv);e.halo.quaternion.copy(holderQ).multiply(cameraQ);}
+  corruption.tick(elapsed);a.root.updateMatrixWorld(true);inv.copy(holder.matrixWorld).invert();game.camera.getWorldQuaternion(cameraQ);holder.getWorldQuaternion(holderQ).invert();
+  for(const e of eyes){e.mesh.skeleton.update();e.indices.forEach((idx,i)=>skinVertex(e.mesh,idx,e.verts[i]));e.point.set(0,0,0).addScaledVector(e.verts[0],e.weights.x).addScaledVector(e.verts[1],e.weights.y).addScaledVector(e.verts[2],e.weights.z);THREE.Triangle.getNormal(...e.verts,e.normal);e.world.copy(e.point).addScaledVector(e.normal,e.sign*.037);e.g.position.copy(e.world).applyMatrix4(inv);e.halo.quaternion.copy(holderQ).multiply(cameraQ);}
+  holder.updateMatrixWorld(true);
  }
- const api={beforeDecision,validContact,contact,reset,getState:()=>({version:184,darkness:cfg.darkness,triangles:asset.triangles,clips:Object.values(CLIPS_V184),active,phase,phaseTime,walkTime,visible:holder.visible,eyeCount:eyes.length,jitterBones:bones.map(b=>b.name),jitterAngle,particles:corruption.mesh.count,originalVisible:a.root.visible,originalState:a.state,position:a.root.position.toArray(),events:events.slice(),legacyVisible:a.root.children.filter(c=>c!==holder&&c.visible).length,dead:!!game.dead})};
+ const api={beforeDecision,validContact,contact,reset,getState:()=>({version:184,darkness:cfg.darkness,triangles:asset.triangles,clips:Object.values(CLIPS_V184),active,phase,phaseTime,walkTime,visible:holder.visible,height:cfg.height,eyeCount:eyes.length,eyeSurfaces:eyes.map(e=>({world:e.world.toArray(),surface:e.point.toArray(),offset:e.world.distanceTo(e.point),rendered:e.core.getWorldPosition(new THREE.Vector3()).toArray()})),jitterBones:bones.map(b=>b.name),jitterAngle,particles:corruption.mesh.count,originalVisible:a.root.visible,originalState:a.state,position:a.root.position.toArray(),events:events.slice(),legacyVisible:a.root.children.filter(c=>c!==holder&&c.visible).length,dead:!!game.dead})};
  a.visualV184=api;const originalUpdate=a.update;a.update=function(dt,t,p,fear){const before=this.root.position.clone();const result=originalUpdate.call(this,dt,t,p,fear);tick(dt,t,before);return result;};const originalReset=a.reset;a.reset=function(...args){const v=originalReset.apply(this,args);reset();return v;};reset();
  if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('attendantQA'))window.__PINEWOOD_ATTENDANT_V184_QA__={
  getState:api.getState,
+ eyeView(){const y=game.mallLevelYV70??0,p=game.controls.yaw.position;p.set(a.root.position.x,y+1.7,a.root.position.z+3.6);game.controls.yaw.rotation.y=0;game.controls.pitch.rotation.x=0;game.camera.updateWorldMatrix(true,false);return api.getState();},
+ eyePixels(){game.camera.updateWorldMatrix(true,false);const rect=game.renderer.domElement.getBoundingClientRect();return eyes.map(e=>{const v=e.core.getWorldPosition(new THREE.Vector3()).project(game.camera);return {x:rect.left+(v.x+1)*rect.width/2,y:rect.top+(1-v.y)*rect.height/2,depth:v.z};});},
  prepare(){const st=game.__chapter1StealthV139.getState();if(!st.revealed)throw Error('Actual first reveal required');game.time=Math.max(game.time,st.graceUntil+3);game.running=false;const p=game.controls.yaw.position;a.awake=true;a.root.visible=true;a.stunUntil=0;a.decoyUntil=0;a.state='investigate';a.timer=25;a.repath=0;reset();a.root.visible=true;return api.getState();},
  arrange(mode){const p=game.controls.yaw.position,y=game.mallLevelYV70??0;const points=mode==='walk'?[6,-106,6,-45]:mode==='sight'?[6,-97,6,-91]:[6,-97,6,-96.45];if(!game.world.canStand(points[0],points[1])||!game.world.canStand(points[2],points[3]))throw Error('V184 QA chosen points blocked '+points);a.root.position.set(points[0],y,points[1]);a.prevPos.copy(a.root.position);p.set(points[2],y+1.7,points[3]);a.root.rotation.set(0,0,0);a.repath=0;a.path=[];a.pathIndex=0;a.timer=25;if(mode==='walk'){a.state='investigate';a.lastHeard.set(6,y,-84);}game.controls.yaw.rotation.y=0;game.controls.pitch.rotation.x=0;game.camera.updateWorldMatrix(true,false);return {...api.getState(),seen:a.canSee(p),valid:validContact(p)};},
  step(n,dt=.05){for(let i=0;i<n&&!game.dead;i++){game.time+=dt;a.update(dt,game.time,game.controls.yaw.position,0);}return api.getState();}

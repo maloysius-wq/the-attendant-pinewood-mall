@@ -1,3 +1,4 @@
+import {plannedHideCabinetsV185} from './gameplay-layout-v70.mjs';
 /** Deterministic, local-only 3D model furniture adapter for v69 review.
  * Never touches the live six-chapter game or models owned by its old scene.
  */
@@ -151,7 +152,8 @@ export async function attachLicensedInteriorsV69(building){
  const defects=validateFurnishingPlan(FURNISHINGS_V69);
  if(defects.length)throw Error('Interior layout invalid: '+defects.join(' | '));
  const gltfLoader=new GLTFLoader();
- const paths=[...new Set(FURNISHINGS_V69.fixtures.map(f=>f.model))];
+ const allFixtures=[...FURNISHINGS_V69.fixtures,...plannedHideCabinetsV185()];
+ const paths=[...new Set(allFixtures.map(f=>f.model))];
  const loaded=new Map();
  await Promise.all(paths.map(async path=>{
   if(!path.startsWith('assets/vendor/runtime/'))throw Error('External model forbidden: '+path);
@@ -172,7 +174,7 @@ export async function attachLicensedInteriorsV69(building){
  }
  // Furniture first, floor level, then props. This means a loose VHS/cup
  // can never be rendered until its physical counter/table is measured.
- for(const f of FURNISHINGS_V69.fixtures.filter(f=>!f.support)){
+ for(const f of allFixtures.filter(f=>!f.support)){
   const room=ROOM_BY_ID.get(f.room),level=FLOOR_Y.get(room.level);
   const object=fitModel(loaded.get(f.model).scene,f,mediaResources[f.room]);
   const b=ground(object,f.x,f.z,level);
@@ -216,7 +218,7 @@ export async function attachLicensedInteriorsV69(building){
  building.group.add(group);
  return {
   furnishingGroup:group,
-  furnishingsLoaded:FURNISHINGS_V69.fixtures.length,
+  furnishingsLoaded:allFixtures.length,
   uniqueModels:paths.length,
   furnitureManifest:modelManifest,
   supportChecks,clearanceWarnings,

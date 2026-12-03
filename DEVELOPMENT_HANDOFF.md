@@ -1,5 +1,9 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
+## V185 in-game eye regression and retail hiding (2026-12-03)
+
+V184 published main 3652983c1d9533ce15a33cb3cda94e48dbbf9ee6 Pages #47128099810; owner reports eyes absent, wants slightly larger actor, and missing store hide cabinets. V184 actual screenshot confirms bright eye points drift off animated head. V185 uses actual skinned triangle barycentric surface anchors with updated bind matrices, larger visible white cores, depth-tested glow, 2.24m height (about 10% increase), unchanged .45 darkness and AI. Add one extra real licensed hinged cabinet per seven retail rooms using shared canonical collision plan; preserve original Fallow hide and staff furnishings, use actual E/enter/exit logic, no visual-only proxies. Require actual in-game pixel and E raycast/enter/exit checks, plus scoped regression. Not published.
+
 ## V184 actual Attendant replacement (2026-12-02)
 
 V182 corrected entrance and breaker A passed all five gates at d75be0a and merged 0edc480738aeb4eaa2e62c22099738809414ff25. V183 live Pages #46977277280; owner approved Wrapped preview at darkness multiplier 0.45. V184 uses exact pinned creator archive, original skinned 1200 triangles, white eyes fitted to actual head, physical jitter, black motes, restrained echoes. Keep existing AI root, navigation, decoy/grace, original audio and contact/LOS; source-bound sight scream hold, nervous walk, intermittent actual stationary watch, frantic run, lunge at valid contact, impact after .78s only if still physically valid. All six genuine clips remain loaded, wall slam reserved for future authored behavior. Local asset hash audit and focused desktop actual gameplay verification required. No story reinterpretation. Not live yet.

@@ -1,5 +1,5 @@
 /** V184: presentation timing on the existing Attendant's actual decisions. */
-export const ATTENDANT_V184=Object.freeze({darkness:.45,height:2.04,contactRange:.72,attackImpact:.78,watchAfter:6.2,watchLength:1.15,particles:96});
+export const ATTENDANT_V184=Object.freeze({darkness:.45,height:2.24,contactRange:.72,attackImpact:.78,watchAfter:6.2,watchLength:1.15,particles:96});
 export const CLIPS_V184=Object.freeze({idle:'Idle_Watchful',walk:'Walk_Nervous',scream:'Scream.lol',run:'Run_Frantic',attack:'Attack_Lunge',wall:'WallSlam_Recover'});
 export function patchAttendantSourceV184(source){
  const start=source.indexOf('class Attendant{'),end=source.indexOf('\nclass ',start+20);if(start<0||end<0)throw Error('V184 original Attendant class missing');

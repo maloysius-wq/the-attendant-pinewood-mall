@@ -36,7 +36,7 @@ function addWallCollision(colliders,w){
  else colliders.push({minX:w.start-.025,maxX:w.end+.025,minZ:w.at-thick/2,maxZ:w.at+thick/2,kind:w.role||'wall',id:w.id});
 }
 
-export function buildGameplayLayoutV70({chapter,level}={}){
+export function buildGameplayLayoutV70({chapter,level,skipHideCabinetsV185=false}={}){
  const canonical=chapterRouteV70(chapter);
  const activeLevel=level||canonical.level;
  if(!LEVEL.has(activeLevel))throw RangeError('Invalid gameplay floor '+activeLevel);
@@ -155,8 +155,10 @@ export function buildGameplayLayoutV70({chapter,level}={}){
    [x+r*.72,z+r*.72],[x-r*.72,z+r*.72],[x+r*.72,z-r*.72],[x-r*.72,z-r*.72]];
   return samples.every(([px,pz])=>walk.has(cell(px,pz))&&!blocked(px,pz));
  };
+ const hideCabinetsV185=activeLevel==='G'&&!skipHideCabinetsV185?plannedHideCabinetsV185():[];
+ for(const f of hideCabinetsV185)colliders.push({minX:f.x-f.radius,maxX:f.x+f.radius,minZ:f.z-f.radius,maxZ:f.z+f.radius,kind:'v185-hide-cabinet',id:f.id});
  const roomAt=(x,z)=>rooms.find(r=>within(x,r.x1,r.x2)&&within(z,r.z1,r.z2))?.id||null;
- return {version:70,chapter,level:route.level,y:shell.y,shell,rooms,walk,tags,colliders,spawn:route.spawn,
+ return {version:70,chapter,level:route.level,y:shell.y,shell,rooms,walk,tags,colliders,hideCabinetsV185,spawn:route.spawn,
   blocked,canStand,roomAt,storyAnchors:FURNISHINGS_V69.storyAnchors.filter(a=>ROOM.get(a.room)?.level===route.level)};
 }
 
@@ -185,4 +187,32 @@ export function eyeHeightOnMezzStairV70(z){
  if(z>=topZ)return 7.1;
  const t=(z-bottomZ)/(topZ-bottomZ);
  return 1.7+rise*t;
+}
+
+/** One additional actual cabinet per retail room, selected once against all
+ * source floor solids, not random runtime scatter. Preserve open approaches. */
+let cachedHideCabinets;
+export function plannedHideCabinetsV185(){
+ if(cachedHideCabinets)return cachedHideCabinets;
+ const base=buildGameplayLayoutV70({chapter:6,level:'G',skipHideCabinetsV185:true}),out=[];
+ const overlap=(a,b)=>a.minX<b.maxX&&a.maxX>b.minX&&a.minZ<b.maxZ&&a.maxZ>b.minZ;
+ for(const room of base.rooms.filter(r=>r.kind==='retail')){
+  const preferWest=room.x2<0,preferred=preferWest?room.x1+1.55:room.x2-1.55;
+  const candidates=[];
+  for(let x=Math.ceil(room.x1+1.5);x<=room.x2-1.5;x+=1)for(let z=Math.ceil(room.z1+1.5);z<=room.z2-1.5;z+=1)for(const dx of [preferWest?1:-1,preferWest?-1:1]){
+   const f={id:'v185_hide_'+room.id,room:room.id,model:'assets/vendor/runtime/3d7dfedf514e5c4e/bookcaseClosedDoors.glb',x,z,yaw:dx===1?-Math.PI/2:Math.PI/2,role:'cabinet',targetHeight:2.12,radius:1.05,approach:{x:x+dx*1.95,z},front:{x:dx,z:0}};
+   const b={minX:x-1.22,maxX:x+1.22,minZ:z-1.22,maxZ:z+1.22};
+   if(base.colliders.some(c=>overlap(b,c))||base.roomAt(f.approach.x,z)!==room.id||!base.canStand(f.approach.x,z,.35))continue;
+   if(base.colliders.some(c=>overlap({minX:Math.min(x+dx*1.1,f.approach.x)-.3,maxX:Math.max(x+dx*1.1,f.approach.x)+.3,minZ:z-.36,maxZ:z+.36},c)))continue;
+   const doorways=base.shell.portals.filter(p=>p.type==='doorway'&&[p.from,p.to].includes(room.id));
+   if(doorways.some(p=>p.axis==='x'?Math.abs(x-p.at)<3&&z>p.start-2&&z<p.end+2:Math.abs(z-p.at)<3&&x>p.start-2&&x<p.end+2))continue;
+   candidates.push({f,score:Math.abs(x-preferred)*2+Math.abs(z-(room.z1+room.z2)/2)*.20+(dx===(preferWest?1:-1)?0:4)});
+  }
+  candidates.sort((a,b)=>a.score-b.score||a.f.x-b.f.x||a.f.z-b.f.z);
+  let chosen;
+  for(const {f} of candidates){const box={id:f.id,minX:f.x-f.radius,maxX:f.x+f.radius,minZ:f.z-f.radius,maxZ:f.z+f.radius};base.colliders.push(box);const reachable=shortestRouteV70(base,base.spawn,f.approach).length>0;if(reachable){chosen=f;break;}base.colliders.pop();}
+  if(!chosen)throw Error('V185 no genuinely reachable hide cabinet in '+room.id);
+  out.push(Object.freeze(chosen));
+ }
+ return cachedHideCabinets=Object.freeze(out);
 }
