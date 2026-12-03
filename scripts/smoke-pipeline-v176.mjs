@@ -13,8 +13,9 @@ const log=(stage,data)=>{console.log('V176_CHECKPOINT '+stage+' '+JSON.stringify
 const assertRetro=s=>{assert.deepEqual(s.buffer,[480,270]);assert.equal(s.profile,'deep-analog');assert.ok(s.css[0]>=1200&&s.css[1]>=650);};
 try{
  const started=performance.now();
- await page.goto(origin+'/?graphics=deep-analog&openingDisabled=1&architectureQA=1&vestibuleQA=1&chapter1QA=1',{waitUntil:'domcontentloaded'});
+ await page.goto(origin+'/?openingDisabled=1&architectureQA=1&vestibuleQA=1&chapter1QA=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:230000});
+ assert.equal(await page.locator('#graphicsProfileV175').inputValue(),'deep-analog','normal game URL must default to Deep Analog');
  await page.locator('#newBtn').click({timeout:120000});
  await Promise.race([page.waitForFunction(()=>window.__PINEWOOD_CH1_V137_QA__?.getState?.().chapter===1&&!!document.getElementById('chapterStartBtn')?.onclick&&!!window.__PINEWOOD_GRAPHICS_V175_QA__,null,{timeout:540000,polling:500}),new Promise((_,reject)=>page.once('pageerror',e=>reject(e)))]);
  report.bootMs=performance.now()-started;const m=await page.evaluate(()=>window.__PINEWOOD_V164_RUNTIME_QA__);
@@ -51,4 +52,16 @@ try{
   await page.evaluate(([x,z])=>window.__PINEWOOD_V112_QA__.setPositionForTest(x,z),[x,z]);
   await page.screenshot({path:dir+'/'+name+'.png',timeout:90000});
  }
+ // Verify the public saved choice through actual settings and navigation.
+ await page.goto(origin+'/?graphics=original&openingDisabled=1',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.getElementById('graphicsProfileV175')?.value==='original');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('pinewood_rendering_style_v197')),'original');
+ await page.goto(origin+'/?openingDisabled=1',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.getElementById('graphicsProfileV175')?.value==='original');
+ await page.goto(origin+'/?graphics=deep-analog&openingDisabled=1',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.getElementById('graphicsProfileV175')?.value==='deep-analog');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('pinewood_rendering_style_v197')),'deep-analog');
+ await page.goto(origin+'/?openingDisabled=1',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.getElementById('graphicsProfileV175')?.value==='deep-analog');
+ log('saved-style-pass',{default:'deep-analog',remembered:'deep-analog',explicitOriginal:true});
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}

@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'mall/analog-pipeline-v176.mjs'
+      - 'mall/graphics-profile-v175.mjs'
+      - 'scripts/test-graphics-v175.mjs'
+      - 'index.html'
       - 'mall/render-furnishing-v69.js'
       - 'mall/media-shelf-geometry-v158.js'
       - 'mall/gameplay-budget-v167.js'
