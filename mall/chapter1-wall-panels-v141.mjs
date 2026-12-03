@@ -2,7 +2,7 @@
  * Structural masonry is from the actual V67/V116 G-floor shell, not guessed
  * coordinates or faux wall geometry. The panel is the original makeBreaker.
  */
-import {buildGameplayLayoutV70,shortestRouteV70} from './gameplay-layout-v70.mjs';
+import {buildGameplayLayoutV70,createRoutePlannerV196} from './gameplay-layout-v70.mjs';
 const ORIGINAL_BACK_HALF_DEPTH=.07; // makeBreaker A/B/C addBox body depth .14
 const INSTALL_GAP=.008; // 8mm behind mounting face, no hovering or Z-fighting
 export const PANEL_MOUNTS_V141=Object.freeze({
@@ -25,7 +25,7 @@ const eligible=w=>w.bottom===0&&w.top>=2.1&&w.thickness>=.19&&w.end-w.start>=2.0
 let canonicalSites;
 function chooseSites(){
  if(canonicalSites)return canonicalSites;
- const layout=buildGameplayLayoutV70({chapter:1}),result={};
+ const layout=buildGameplayLayoutV70({chapter:1}),result={},route=createRoutePlannerV196(layout);
  for(const [id,p] of Object.entries(preferences)){
   const candidates=[];
   for(const w of layout.shell.walls.filter(eligible))for(const normal of [-1,1]){
@@ -45,14 +45,14 @@ function chooseSites(){
    }
   }
   candidates.sort((a,b)=>a.score-b.score||a.wallId.localeCompare(b.wallId)||a.along-b.along);
-  result[id]=candidates.find(c=>shortestRouteV70(layout,layout.spawn,c.approach).length&&shortestRouteV70(layout,{x:6,z:-81},c.approach).length&&shortestRouteV70(layout,c.approach,{x:17,z:-113}).length)||PANEL_MOUNTS_V141[id];
+  result[id]=candidates.find(c=>route(layout.spawn,c.approach).length&&route({x:6,z:-81},c.approach).length&&route(c.approach,{x:17,z:-113}).length)||PANEL_MOUNTS_V141[id];
  }
  canonicalSites=Object.freeze(result);return canonicalSites;
 }
 export function panelApproachV177(id){const m=chooseSites()[id];return m?{room:m.room,...m.approach,canonical:true}:null;}
 
 export function mountedPanelSitesV141(layout=buildGameplayLayoutV70({chapter:1})){
- const errors=[],panels=[];
+ const errors=[],panels=[],route=createRoutePlannerV196(layout);
  if(layout.level!=='G'||layout.chapter!==1)errors.push('Panels require the original Chapter 1 G shell');
  const wallSet=layout.shell?.walls||[],key={x:6,z:-81},freight={x:17,z:-113};
  for(const [id,m]of Object.entries(chooseSites())){
@@ -78,9 +78,9 @@ export function mountedPanelSitesV141(layout=buildGameplayLayoutV70({chapter:1})
   if(!layout.canStand(stand.x,stand.z))errors.push(id+' standing spot physically blocked');
   if(layout.roomAt(stand.x,stand.z)!==m.room)errors.push(id+' approach belongs to wrong original room');
   if(!(distance>=1.1&&distance<2.15))errors.push(id+' cannot reach E within original 2.45m raycast');
-  if(!shortestRouteV70(layout,layout.spawn,stand).length)errors.push(id+' inaccessible from real V113 door');
-  if(!shortestRouteV70(layout,key,stand).length)errors.push(id+' unreachable from genuine Master Service Key');
-  if(!shortestRouteV70(layout,stand,freight).length)errors.push(id+' no route to actual G freight lobby');
+  if(!route(layout.spawn,stand).length)errors.push(id+' inaccessible from real V113 door');
+  if(!route(key,stand).length)errors.push(id+' unreachable from genuine Master Service Key');
+  if(!route(stand,freight).length)errors.push(id+' no route to actual G freight lobby');
   if(layout.colliders.some(c=>{
     const {x,z}=stand;return x>c.minX&&x<c.maxX&&z>c.minZ&&z<c.maxZ;
   }))errors.push(id+' approach overlaps real collider');

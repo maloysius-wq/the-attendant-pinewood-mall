@@ -3,6 +3,7 @@
  * All interactions use the real source Game and real THREE first-person raycaster.
  */
 import * as THREE from '../vendor/three/build/three.module.js';
+import {createRoutePlannerV196} from './gameplay-layout-v70.mjs';
 import {eligibleFreightCredentialV142} from './chapter1-progression-v142.mjs';
 import {chapterRouteV70,shortestRouteV70} from './gameplay-layout-v70.mjs';
 const localQA=()=>typeof location!=='undefined'&&
@@ -38,6 +39,7 @@ export function installChapter1ProgressionV142(game){
  const getTarget=(type,id)=>game.world.interactables.find(o=>!!o.parent&&
   o.userData?.type===type&&(type==='exit'||(type==='breaker'?o.userData.id===id:o.userData.label===id)));
  const getState=()=>{
+  const route=createRoutePlannerV196(game.mallLayoutV70),probeRouteV196=(_layout,start,end)=>route(start,end);
   const e=game.exitObject,u=e?.userData,p=game.controls.yaw.position;
   const local=e?.worldToLocal?.(p.clone());
   return {chapter:game.levelIndex+1,level:game.mallLayoutV70?.level,
@@ -73,7 +75,7 @@ export function installChapter1ProgressionV142(game){
     liveAtExit:game.world.canStand(17,-113),
     boardCells:[17.7,17.9,18.1,18.2,18.4,18.6].map(x=>({
      x,stand:game.world.canStand(x,-113),
-     route:shortestRouteV70(game.mallLayoutV70,game.mallLayoutV70.spawn,{x,z:-113}).length
+     route:probeRouteV196(game.mallLayoutV70,game.mallLayoutV70.spawn,{x,z:-113}).length
     }))
    },
    ui:{chapterCopy:document.getElementById('chapterCopy')?.textContent,
