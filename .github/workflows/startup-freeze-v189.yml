@@ -1,4 +1,4 @@
-name: V191 isolated furniture and checkout startup
+name: V193 optimized checkout matched startup
 on:
   pull_request:
     branches: [main]
@@ -36,7 +36,7 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v189-http.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for version in 'V190 d2f1e36e65d4f624a768dc7ce96756cd98d20c1b' 'Furniture 1208f0c1d718cb8538facdb7b1aedf146a5df42d' 'Checkout 3af97f605b35372cea0543063fcbceff52089bd5' 'V188A f899181d1c0966db6d47255ede3f4af165151216' 'V190Repeat d2f1e36e65d4f624a768dc7ce96756cd98d20c1b'; do
+          for version in 'V190 d2f1e36e65d4f624a768dc7ce96756cd98d20c1b' 'CheckoutOriginal 3af97f605b35372cea0543063fcbceff52089bd5' 'CheckoutOptimized aaf1dac1c8b036294d1c7eb708ddde2b0d5765db' 'V190Repeat d2f1e36e65d4f624a768dc7ce96756cd98d20c1b'; do
             read -r label sha <<< "$version"
             git fetch --no-tags --depth=1 origin "$sha" || exit 1
             git checkout --detach "$sha" || exit 1
@@ -48,6 +48,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v191-isolated-startup
+          name: v193-matched-startup
           path: artifacts/v189-startup/
           retention-days: 14
