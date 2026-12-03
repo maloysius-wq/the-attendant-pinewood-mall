@@ -46,5 +46,6 @@ export function applyAuthoredCollidersV111(layout,authored){
  }
  // The published V186 additions are already measured against this same canonical layout.
  if(layout.chapter===1&&layout.level==='G')for(const entry of authored.retailHidingV186||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry.bounds});}
+ if(layout.level==='G')for(const entry of authored.retailCheckoutV188||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry});}
  return layout;
 }
