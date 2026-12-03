@@ -1,3 +1,5 @@
+import {preloadWrappedV184,installWrappedAttendantV184} from './mall/attendant-runtime-v184.js';
+import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
 import {findComposerV176,installComposerSyncV176,syncComposerV176} from './mall/analog-pipeline-v176.mjs';
 import {bindGraphicsMenuV175} from './mall/graphics-profile-v175.mjs';
 import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
@@ -344,6 +346,7 @@ try{
   unifiedSource=patchStoryStaffRecognitionV151(unifiedSource);
   // V152: do not let old Renee/PCAS speech leak into a new original chapter.
   unifiedSource=patchChapterHandoffVoiceV152(unifiedSource);
+  unifiedSource=patchAttendantSourceV184(unifiedSource);
   // V111 is the renderer both the film and the game use. Its selected
   // publication or explicit same-browser Builder preview persists across
   // chapters without touching chapter events or the immutable game bundle.
@@ -355,6 +358,7 @@ try{
     const query=new URLSearchParams(location.search);
     const compareAttached=localQA&&query.has('assemblyAttached');
     const detached=!query.has('builderPreview')&&!compareAttached;
+    await preloadWrappedV184();
     const building=await assembleGameplayMallV168(args,{enabled:detached,build:renderAuthoredPinewoodV111,prepare:building=>{
      const architecture=building.architectureV164;
      if(detached&&architecture)architecture.rebindRenderLightBudget();
@@ -410,6 +414,7 @@ try{
      installChapter1StaffBelongingsV150(args.game);
      installChapter1StaffInspectionV151(args.game);
     }
+    installWrappedAttendantV184(args.game);
     // Read-only, opt-in automated desktop handoff probe. Not a game API.
     if(new URLSearchParams(location.search).has('vestibuleQA')){
      const game=args.game;
