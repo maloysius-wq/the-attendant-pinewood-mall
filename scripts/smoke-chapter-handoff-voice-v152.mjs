@@ -56,9 +56,12 @@ try{
  const before=await q(()=>({...window.__PINEWOOD_HANDOFF_V152__}));
  await page.screenshot({path:dir+'/original-freight-end.png',animations:'disabled',timeout:120000});
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
- await page.waitForFunction(()=>window.__PINEWOOD_V112_QA__?.getState?.().chapter===2&&
-  window.__PINEWOOD_HANDOFF_V152__?.chapterResets>=2,
-  null,{timeout:540000,polling:500});
+ try{
+  await page.waitForFunction(()=>{const state=window.__PINEWOOD_V112_QA__?.getState?.();return state?.chapter===2&&state.y<0&&window.__PINEWOOD_HANDOFF_V152__?.chapterResets>=2&&document.getElementById('chapterScreen')?.classList.contains('show')&&!document.getElementById('loadingScreen')?.classList.contains('show')&&typeof document.getElementById('chapterStartBtn')?.onclick==='function';},null,{timeout:540000,polling:500});
+ }catch(error){
+  const transition=await q(()=>({state:window.__PINEWOOD_V112_QA__?.getState?.(),handoff:window.__PINEWOOD_HANDOFF_V152__,screen:document.querySelector('.screen.show')?.id,loading:document.getElementById('loadText')?.textContent,gate:window.__PINEWOOD_LOADING_V194_QA__?.getState?.()}));
+  await writeFile(dir+'/b1-transition-diagnostic.json',JSON.stringify({transition,errors,failed},null,2));console.error('V195_B1_TRANSITION '+JSON.stringify(transition));throw error;
+ }
  const b1=await q(()=>({
   scene:window.__PINEWOOD_V112_QA__.getState(),
   handoff:{...window.__PINEWOOD_HANDOFF_V152__},
@@ -182,7 +185,7 @@ try{
  const acceptedLift=await use('door','north-service-lift');assert.equal(acceptedLift.state.lift.open,true);assert.equal(acceptedLift.state.dead,false);
  await page.waitForFunction(()=>document.getElementById('chapterScreen')?.classList.contains('show'),null,{timeout:90000});
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
- await page.waitForFunction(()=>window.__PINEWOOD_V112_QA__?.getState?.().chapter===3,null,{timeout:240000,polling:500});
+ await page.waitForFunction(()=>{const s=window.__PINEWOOD_V112_QA__?.getState?.();return s?.chapter===3&&s.y>0&&s.x>=29&&s.x<=46&&s.z>=-115&&s.z<=-101&&document.getElementById('chapterScreen')?.classList.contains('show')&&!document.getElementById('loadingScreen')?.classList.contains('show');},null,{timeout:240000,polling:500});
  const security=await q(()=>window.__PINEWOOD_V112_QA__.getState());assert.equal(security.chapter,3);assert.ok(security.y>0&&security.x>=29&&security.x<=46&&security.z>=-115&&security.z<=-101,'Chapter 3 spawns in original Security on G');
  await page.screenshot({path:dir+'/north-service-lift-security-arrival.png',animations:'disabled',timeout:120000});
  const basement={basementInitial,earlyLift,denied,feeder,d,pump,drained,e,noCardLift,gavin,ls04,card,acceptedLift,security};
