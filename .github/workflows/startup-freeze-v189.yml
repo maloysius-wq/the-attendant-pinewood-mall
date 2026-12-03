@@ -1,4 +1,4 @@
-name: V195 CPU stall attribution
+name: V196 exact route optimization comparison
 on:
   pull_request:
     branches: [main]
@@ -36,13 +36,14 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v189-http.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for version in 'V195 533da85b64e95436a5c79df0587b3d24158b0de4'; do
+          for version in 'V195 533da85b64e95436a5c79df0587b3d24158b0de4' 'V196 cd72ecf8adb0444eff3b53324595606485828d89'; do
             read -r label sha <<< "$version"
             git fetch --no-tags --depth=1 origin "$sha" || exit 1
             git checkout --detach "$sha" || exit 1
             test "$(git rev-parse HEAD)" = "$sha" || exit 1
             echo "V189 EXACT RELEASE $label $sha"
-            if [[ "$label" == V195 ]]; then node --test scripts/test-responsive-loading-v194.mjs || exit 1; fi
+            node --test scripts/test-responsive-loading-v194.mjs || exit 1
+            if [[ "$label" == V196 ]]; then node --test scripts/test-route-planner-v196.mjs || exit 1; fi
             for mode in direct; do
               timeout 16m node v189-probe.mjs "$label" "$sha" deep-analog "$mode" || echo "V189 PROBE FAILED $label $mode $?"
             done
@@ -51,6 +52,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v195-cpu-stall-profile
+          name: v196-route-profile
           path: artifacts/v189-startup/
           retention-days: 14
