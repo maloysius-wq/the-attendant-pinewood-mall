@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'mall/entrance-lobby-v180.mjs'
+      - 'mall/public-dressing-v203.js'
+      - 'mall/massage-cluster-v204.mjs'
+      - 'mall/floor-depth-v204.mjs'
+      - 'scripts/test-public-polish-v204.mjs'
       - 'mall/render-entrance-lobby-v180.js'
       - 'mall/render-gallery-amenities-v120.js'
       - 'scripts/test-entrance-lobby-v180.mjs'
@@ -47,7 +51,7 @@ jobs:
           node-version: '22'
       - run: |
           node --check game.js
-          node --test scripts/test-freight-shaft-v172.mjs scripts/test-story-placement-v70.mjs scripts/test-chapter1-circuits-v138.mjs scripts/test-wall-panels-v141.mjs scripts/test-chapter1-atmosphere-v144.mjs scripts/test-entrance-lobby-v180.mjs
+          node --test scripts/test-public-polish-v204.mjs scripts/test-freight-shaft-v172.mjs scripts/test-story-placement-v70.mjs scripts/test-chapter1-circuits-v138.mjs scripts/test-wall-panels-v141.mjs scripts/test-chapter1-atmosphere-v144.mjs scripts/test-entrance-lobby-v180.mjs
           node scripts/audit-runtime.mjs
           node scripts/audit-local-assets-v15.mjs
       - run: |

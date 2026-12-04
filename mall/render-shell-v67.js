@@ -1,4 +1,5 @@
 import {loadingSlicerV194} from './responsive-loading-v194.mjs';
+import {biasFloorMaterialV204} from './floor-depth-v204.mjs';
 import {renderEntranceLobbyV180} from './render-entrance-lobby-v180.js';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
@@ -88,10 +89,13 @@ async function preloadTextures(paths){
  }));
  return Object.fromEntries(loaded);
 }
-function renderFloor(group,p,mats){
+function renderFloor(group,p,mats,floorMaterials){
  const w=p.x2-p.x1,d=p.z2-p.z1;
  const material=p.id==='v126_original_sunburst_arcade_carpet'?mats.sunburstCarpet:p.material==='terrazzo'?mats.terrazzo:p.material==='carpet'?mats.carpet:p.material==='concrete'?mats.outer:mats.tiles;
- const mesh=addBox(group,'floor_'+p.id,(p.x1+p.x2)/2,p.y-.095,(p.z1+p.z2)/2,w,.19,d,material);
+ // Separate floor-only material: prevent coplanar contact faces winning or
+ // losing unpredictably, without biasing walls or raising the structural floor.
+ let floor=floorMaterials.get(material);if(!floor){floor=biasFloorMaterialV204(material.clone());floorMaterials.set(material,floor);}
+ const mesh=addBox(group,'floor_'+p.id,(p.x1+p.x2)/2,p.y-.095,(p.z1+p.z2)/2,w,.19,d,floor);
  mesh.userData.walkableFloor=true;return mesh;
 }
 function buildStairs(group,s,mats){
@@ -247,10 +251,10 @@ export async function renderConstructionScene({scene,chapter=1}={}){
  const roofs=new THREE.Group();roofs.name='optional roof cutaway';group.add(roofs);
   const ceilings=new THREE.Group();ceilings.name='ground-floor room ceilings';group.add(ceilings);
  const gates=new THREE.Group();gates.name='chapter-controlled gates';group.add(gates);
- const geometryGroups={};
+ const geometryGroups={},floorMaterials=new Map();
  for(const shell of shells){
   const layer=new THREE.Group();layer.name='floor_'+shell.level;group.add(layer);geometryGroups[shell.level]=layer;
-  for(const p of shell.floorPlates){renderFloor(layer,p,mats);await checkpoint();}
+  for(const p of shell.floorPlates){renderFloor(layer,p,mats,floorMaterials);await checkpoint();}
    for(const c of shell.ceilings){renderCeiling(ceilings,c,mats);await checkpoint();}
   for(const w of shell.walls){wallMesh(layer,w,mats);await checkpoint();}
   for(const rail of shell.railings){wallMesh(layer,rail,mats);await checkpoint();}
@@ -356,6 +360,7 @@ export async function renderConstructionScene({scene,chapter=1}={}){
    group.traverse(o=>{if(o.geometry)o.geometry.dispose()});
    for(const texture of Object.values(t))texture.dispose();
    mats.sunburstCarpet.map.dispose();
+   for(const material of floorMaterials.values())material.dispose();
    for(const material of Object.values(mats))material.dispose();
    for(const material of ownedAnnexMaterials)material.dispose();
   }

@@ -459,6 +459,15 @@ try{
         for(let i=0;i<40;i++)game.tryMove(0,.15);
         return {inner,outer:game.controls.yaw.position.z};
        },
+       viewMassageClusterV204(side=1){
+        const cluster=game.mallV70.publicDressingV203?.manifest.cluster;
+        if(!cluster||game.levelIndex!==0)throw Error('Missing actual chair station');
+        const {x,z}=cluster.center,dx=Math.sin(cluster.yaw),dz=Math.cos(cluster.yaw);
+        const px=x+dx*side*cluster.viewDistance,pz=z+dz*side*cluster.viewDistance;
+        if(!game.world.canStand(px,pz))throw Error('V204 approach obstructed');
+        game.controls.yaw.position.set(px,1.7,pz);game.controls.yaw.rotation.y=Math.atan2(px-x,pz-z);game.controls.pitch.rotation.x=-.08;
+        return {cluster,blocked:cluster.chairs.map(c=>!game.world.canStand(c.x,c.z)),approachOpen:true};
+       },
        getFreightForTest(){return game.freightLandingV172?.state()??null;},
        setFreightViewForTest(){game.controls.yaw.position.set(15.5,1.7,-113);game.controls.yaw.rotation.y=-Math.PI/2;game.controls.pitch.rotation.x=0;},
        advanceFreightOpeningForTest(){
