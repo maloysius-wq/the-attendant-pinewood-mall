@@ -1,5 +1,19 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
+## CURRENT HANDOFF — V204 published and verified (2026-12-04)
+
+**Canonical runtime baseline:** main `1e01247f431ed8f9ba587b74a80c8dd40fadcb96`, merged [PR #215](https://github.com/maloysius-wq/the-attendant-pinewood-mall/pull/215), [Pages #47419224722](https://github.com/maloysius-wq/the-attendant-pinewood-mall/actions/runs/47419224722) SUCCESS. Main unified gameplay #47419227503 and runtime audit #47419227436 SUCCESS. Exact PR head `9fb56b0fc92eb99daeb41ec52c632111fb885b6d` passed analog #47412231895, cinematic #47412232018, public entrance/freight #47412231758, unified #47412231917 and runtime #47412231698.
+
+- V204 implements one complete opposed 2x2 massage-chair station at (-4.5,-96) in central gallery, two damaged chairs, both actual approaches clear, all four real collider checks passed. Dedicated raster depth bias on all 44 actual walking slabs plus measured 6 mm separation for new solid props, without moving physics or biasing wall materials. V203 floor scatter separated. This is not proof of every older coplanar prop pair or every viewing angle; owner visual confirmation remains outstanding.
+- V203 main `6b3e96bb66dc56dae2ffc0c9e082ab33e1e94217`, Pages #47386471039 SUCCESS: corrected powered-state cinematic concourse lighting, expanded public/vestibule dressing, 14 grounded solids before V204 regrouping, retail islands, 28 mounted posters, supported CRT, no added lights. V204 is the newer dressing source of truth.
+- V202 main `bf064809652aaf84ead6406b0458119f2f0ffb71`, PR #213 merged, Pages #47375003668 SUCCESS: exact nine local voice cues, original seven unchanged, local VCR captions, natural handoff at (10,1.7,-41.4) through genuine open inner door, four real covered renderer/composer views; skip/direct/restart retain original closed-door spawn. Covered software warmup measured 22.8s; no claim of hardware hitch elimination.
+- V201 cabinets/checkout/Attendant, V200 distance-based footsteps, V199 compositing parity, V198 selective text resolution, V197 persisted default Deep Analog, V196 responsive loading, nine checkouts and objective-gated basement service lift remain integrated. Do not reopen or merge older overlapping candidate PRs solely because they are still open.
+
+**Next priority:** preserve V204 as the verified release. No newer owner-approved feature is pending in this handoff. Address a concrete regression or finish scoped native cabinet doorway swept-clearance verification (V201 explicitly left every animated doorway unverified) before adding unrelated content. Use deterministic desktop tests, existing focused CI, actual source geometry and current main. Owner GPU responsiveness and visual polish feedback remain unverified; do not claim hardware improvement from software timings. Do not rewrite narrative, introduce runtime network assets, restore archived CI, touch private Builder drafts or merge unverified changes. Consult AGENTS.md.
+
+## Historical handoff entries (superseded where they conflict with CURRENT HANDOFF)
+
+
 ## V202 revised The Call / concourse handoff (2026-12-04)
 
 V201 live main `10c9f904ca6712e48679718e6c287e9107be4dc0`, Pages #47365395911 and unified #47365397930 passed. V200 longer distance-driven footsteps and camera bob retained. V201 all nine black metal cabinet finishes, six retail outward door swings and native hide/exit verified; nine checkout stations supported, six single replacement counters face actual entrances, staff belongings on new tops, actual Wrapped height 2.34 m. All three focused gates passed. Animated clearance at every doorway still not individually verified.
