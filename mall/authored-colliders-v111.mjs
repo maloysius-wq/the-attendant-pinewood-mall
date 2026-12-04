@@ -49,5 +49,6 @@ export function applyAuthoredCollidersV111(layout,authored){
  if(layout.level==='G')layout.retailCheckoutSupportsV201=authored.retailCheckoutSupportsV201||{};
  if(layout.level==='G'){const replaced=new Set(authored.retailCheckoutReplacedV201||[]);for(let i=layout.colliders.length-1;i>=0;i--)if(replaced.has(layout.colliders[i].id))layout.colliders.splice(i,1);}
  if(layout.level==='G')for(const entry of authored.retailCheckoutV188||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry});}
+ if(layout.level==='G')for(const entry of authored.publicDressingV203||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry});}
  return layout;
 }

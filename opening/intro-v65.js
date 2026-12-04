@@ -15,6 +15,7 @@ import {HumanCameraRig} from './camera-v65.js?v=83-door5-approach85';
 import {OpeningAmbience} from './ambience-v62.js?v=62';
 import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
 import {HandheldCheckInPhone} from './phone-v62.js?v=62';
+import {mountFilmLightingV203} from './film-lighting-v203.mjs';
 import {buildCaptionTrack,captionAt} from './caption-sync-v45.js?v=45';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
@@ -206,6 +207,7 @@ class Intro{
    this.selectiveDetail.draw(this.stage.scene,this.camera);
    this.keypadReach.update(0,false,this.camera);
    // One continuous 3D world: transfer the measured, already prepared mall.
+   this.filmLightingV203=mountFilmLightingV203(this.stage.scene);
    this.stage.scene.add(canonical);
    this.stage.canonicalMall=canonical;
    this.stage.hiddenCanonicalFrontWalls=hiddenFrontWalls;
@@ -213,10 +215,12 @@ class Intro{
    // when the spoken reassurance reaches the inner door.
    this.filmVisibility.setEntryVisible(true);this.filmVisibility.setConcourseVisible(true);
    this.interiorBuilding.vestibuleDoorV112.setFilmFractionV202(1);
+   this.filmLightingV203.update(-41.4);
    this.camera.position.set(10,1.7,-41.4);this.camera.lookAt(10,1.7,-59.4);
    const previousFog=this.stage.scene.fog.density;this.stage.scene.fog.density=.012;
    this.selectiveDetail.draw(this.stage.scene,this.camera);
    this.stage.scene.fog.density=previousFog;
+   this.filmLightingV203.update(originalPos.z);
    this.interiorBuilding.vestibuleDoorV112.setFilmFractionV202(0);
    this.filmVisibility.setConcourseVisible(false);this.filmVisibility.setEntryVisible(false);
    this.camera.position.copy(originalPos);this.camera.quaternion.copy(originalQuat);
@@ -391,6 +395,7 @@ class Intro{
     this.stage.accessPad.update(accessProgress);
     this.keypadReach?.update(accessProgress,this.line.id==='lights',this.camera);
     const throughDoor=this.camera.position.z< -22.55;
+    this.filmLightingV203?.update(this.camera.position.z);
     this.stage.storm.update(delta,{inside:throughDoor,reduced:this.reduced});
     this.stage.surroundings.group.visible=!throughDoor;
     if(this.stage.scene.fog?.isFogExp2)this.stage.scene.fog.density=throughDoor?.012:.021;
@@ -582,7 +587,7 @@ window.__PINEWOOD_OPENING_V34__={
    architectureCircuits:active.interiorBuilding?.architectureV164?.getRuntimeCircuits()??null
   }:null;},
  get handheldPhone(){return active?.handheld?.status||null;},
- get atmosphereV178(){return active?.stage&&['localhost','127.0.0.1'].includes(location.hostname)?{storm:active.stage.storm.state(),surroundings:active.stage.surroundings.state(),fog:active.stage.scene.fog?.density,detail:active.graphicsProfile,selectiveDetail:active.selectiveDetail?.getState(),steps:active.steps?.status}:null;},
+ get atmosphereV178(){return active?.stage&&['localhost','127.0.0.1'].includes(location.hostname)?{storm:active.stage.storm.state(),surroundings:active.stage.surroundings.state(),fog:active.stage.scene.fog?.density,filmLighting:active.filmLightingV203?.getState(),detail:active.graphicsProfile,selectiveDetail:active.selectiveDetail?.getState(),steps:active.steps?.status}:null;},
  get graphicsV175(){return active?.renderer&&['localhost','127.0.0.1'].includes(location.hostname)?{...rendererStateV175(active.renderer),...active.selectiveDetail?.getState()}:null;},
  qaRenderNow(){
   if(!location.pathname.includes('/review/')||!active?.renderer)return false;

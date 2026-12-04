@@ -9,6 +9,7 @@ import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {mountSharedArchitectureV164,localArchitectureCandidateV164} from './architecture-shared-v164.js';
 import {renderPinewoodV69} from './render-shell-v69.js';
+import {mountPublicDressingV203} from './public-dressing-v203.js';
 import {mountRetailCheckoutsV188} from './retail-checkout-v188.js';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
 import {MALL} from './masterplan-v66.mjs';
@@ -206,7 +207,7 @@ export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady
   renderPinewoodV69({scene,chapter}),loadSceneCatalogV111(),
   Promise.resolve(frontWallReady)
  ]);
- let authored=null,architecture=null,checkout=null;
+ let authored=null,architecture=null,checkout=null,dressing=null;
  const baseReadyMs=performance.now()-loadStart;
  try{
   const authoredStart=performance.now();
@@ -226,11 +227,15 @@ export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady
   }
   const checkoutStart=performance.now();checkout=mountRetailCheckoutsV188(composed);composed.checkoutV188=checkout;composed.loadStagesV167.checkoutMs=performance.now()-checkoutStart;composed.loadStagesV167.checkoutResources=checkout?.resourceStats??null;
   if(checkout&&typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_CHECKOUT_V188_QA__={stations:checkout.stations,extra:checkout.extra,resources:checkout.resourceStats};
+  if(authored.source==='published'){
+   const started=performance.now();dressing=await mountPublicDressingV203(composed);composed.publicDressingV203=dressing;composed.loadStagesV167.publicDressingMs=performance.now()-started;
+   if(typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_PUBLIC_DRESSING_V203_QA__=dressing.manifest;
+  }
   composed.loadStagesV167.architectureMs=performance.now()-architectureStart;
   composed.loadStagesV167.totalMs=performance.now()-loadStart;
   let disposed=false;
-  composed.dispose=()=>{if(disposed)return;disposed=true;checkout?.dispose();architecture?.dispose();authored.dispose();building.group.removeFromParent();building.dispose();};
+  composed.dispose=()=>{if(disposed)return;disposed=true;dressing?.dispose();checkout?.dispose();architecture?.dispose();authored.dispose();building.group.removeFromParent();building.dispose();};
   return composed;
- }catch(e){checkout?.dispose();architecture?.dispose();authored?.dispose();building.dispose();throw e;}
+ }catch(e){dressing?.dispose();checkout?.dispose();architecture?.dispose();authored?.dispose();building.dispose();throw e;}
 }
 

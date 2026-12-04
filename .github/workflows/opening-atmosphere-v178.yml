@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'opening/intro-v65.js'
+      - 'opening/film-lighting-v203.mjs'
+      - 'mall/public-dressing-v203.js'
+      - 'scripts/test-film-lighting-v203.mjs'
       - 'opening/script.json'
       - 'opening/audio/manifest.json'
       - 'opening/opening.css'
@@ -44,7 +47,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
-          node --test scripts/test-storm-motion-v178.mjs scripts/test-graphics-v175.mjs scripts/test-stride-v200.mjs scripts/test-opening-v202.mjs
+          node --test scripts/test-film-lighting-v203.mjs scripts/test-storm-motion-v178.mjs scripts/test-graphics-v175.mjs scripts/test-stride-v200.mjs scripts/test-opening-v202.mjs
           node scripts/audit-opening-checkin-v45.mjs
           node --check game.js
           node --check opening/intro-v65.js

@@ -33,7 +33,7 @@ export function renderEntranceLobbyV180(parent,plan=LOBBY_V180){
  sign(root,'public_entry_closed_notice',-3.70,2.25,surface-.035,1.62,.68,['PUBLIC ENTRANCE','CLOSED'], '#554631','#e9d9b8',Math.PI);
  // Open lobby: no intermediate glazing, frame or overhead doorway.
  part(root,rubber,e.x,.012,-25.1,7.8,.024,2.9);for(let i=0;i<23;i++)part(root,dark,e.x,.027,-26.4+i*.115,7.7,.008,.024);
- for(let i=0;i<5;i++)part(root,stain,-10.5+(i-2)*.56,.014,-29.5-i*.16,.36,.008,.20,.1*i);
+ // V203 uses irregular, separately authored floor wear and period litter.
  // Each machine is constructed at actual cabinet dimensions. Front is local +Z.
  const cabinetRecords=[];
  for(const f of plan.machines){const g=new THREE.Group();g.name=f.id;g.position.set(f.x,0,f.z);g.rotation.y=f.yaw;root.add(g);const body=mat(f.color),z=f.d/2-.045,w=f.w,h=f.h;
@@ -56,7 +56,7 @@ export function renderEntranceLobbyV180(parent,plan=LOBBY_V180){
  sign(root,'public_information_notice',-16.86,2.12,-39.7,1.65,.72,['MALL HOURS','CLOSED UNTIL FURTHER NOTICE'],'#534d3e','#e0d8b9',Math.PI/2);
  for(const [i,x,z]of [[0,-10.5,-25],[1,-10.5,-31.8],[2,-10.5,-38.2],[3,1.8,-31.8],[4,1.8,-38.2]]){part(overhead,steel,x,e.ceilingY-.16,z,1.34,.14,.38);part(overhead,i===1||i===4?lens:dead,x,e.ceilingY-.242,z,1.18,.025,.29);}
  // Small grounded paper fragments, empty approach and damp staining, not navigational clutter.
- for(let i=0;i<45;i++){const x=-15.5+(i*59%180)/10,z=-40.8+(i*83%110)/10;if(x>-12.8&&x<-8.2&&z>-30)continue;part(root,i%4===0?stain:paper,x,.009,z,.07+i%4*.035,.009,.08+i%5*.025);}
+ // V203 replaces repetitive rectangular paper fragments with varied debris.
  for(const [g,sets]of batches)for(const [m,instances]of sets){const mesh=new THREE.InstancedMesh(geo,m,instances.length);mesh.name='v180_batched_'+g.name;instances.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));mesh.instanceMatrix.needsUpdate=true;mesh.receiveShadow=true;g.add(mesh);}
  const manifest={version:182,entrance:{x:e.x,frontZ:e.frontZ,innerZ:e.innerZ,width:e.x2-e.x1,clearWidth:e.openingX2-e.openingX1,boarded:true,height:e.height,ceilingY:e.ceilingY,mallJunctionZ:e.mallJunctionZ,mirroredPanels:board.panels.length,mirroredBraces:board.braces.length},machines:cabinetRecords,info:f.id,batches:[...batches.values()].reduce((n,s)=>n+s.size,0),extraLights:0};
  if(typeof location!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_LOBBY_V180__={manifest,root};

@@ -33,10 +33,10 @@ const p=await shot(0,.65,'phone');assertFixed(p);assert.ok(p.graphics.detailCall
 const c=await shot(1,.4,'clock');assertFixed(c);assert.ok(c.graphics.detailCalls.world>0);
 const l=await shot(4,.75,'rainy-lot');assertFixed(l);assert.ok(l.weather.storm.visible);assert.ok(l.graphics.detailCalls.worldAtmosphere>0);
 const k=await shot(6,.91,'keypad');assertFixed(k);assert.ok(k.graphics.detailCalls.world>0);
-const indoor=await shot(8,.6,'inside');assert.equal(indoor.weather.storm.visible,false);assert.equal(indoor.weather.fog,.012);assertFixed(indoor);
+const indoor=await shot(8,.6,'inside');assert.equal(indoor.weather.storm.visible,false);assert.equal(indoor.weather.fog,.012);assertFixed(indoor);assert.equal(indoor.weather.filmLighting.exteriorGain,0);assert.equal(indoor.weather.filmLighting.exteriorActive,0);assert.ok(a.weather.filmLighting.exteriorActive>0);
 const end=await shot(8,.97,'concourse-reveal');assertFixed(end);assert.ok(end.eye.innerDoorOpen>.9);
 const final=await page.evaluate(()=>{const q=window.__PINEWOOD_OPENING_V34__;return {total:q.total,position:q.cameraPosition,door:q.vestibuleInnerDoorV112,visibility:q.performanceV166.visibility,font:getComputedStyle(document.getElementById('pwm-caption')).fontFamily,caption:document.getElementById('pwm-caption').textContent};});
-assert.equal(final.total,9);assert.deepEqual(final.position,[10,1.7,-41.4]);assert.ok(final.door.openFraction>.9&&final.visibility.concourseVisible);assert.match(final.font,/Pinewood VCR OSD/);console.log('V202_FINAL_FILM '+JSON.stringify(final));
+assert.equal(final.total,9);assert.deepEqual(final.position,[10,1.7,-41.4]);assert.ok(final.door.openFraction>.9&&final.visibility.concourseVisible);assert.equal(end.weather.filmLighting.exteriorGain,0);assert.equal(end.weather.filmLighting.exteriorActive,0);assert.match(final.font,/Pinewood VCR OSD/);console.log('V202_FINAL_FILM '+JSON.stringify(final));
 // Play the entire final cue on its original media clock, not a fake finish.
 await page.evaluate(()=>window.__PINEWOOD_OPENING_V34__.seek(8));
 await page.waitForFunction(()=>{const q=window.__PINEWOOD_V112_QA__?.getState?.();return !window.__PINEWOOD_OPENING_V34__?.active&&q?.concoursePrewarm?.complete&&q.concoursePrewarm.completedFilm&&q.x===10&&q.z===-41.4&&document.getElementById('chapterScreen')?.classList.contains('show');},null,{timeout:540000,polling:500});
