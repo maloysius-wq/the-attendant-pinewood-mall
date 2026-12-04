@@ -1,3 +1,4 @@
+import {StrideV200,cinematicStepLengthV200} from '../mall/stride-v200.mjs';
 /** V178 deterministic but independently sampled storm field and walking cadence. */
 export function rngV178(seed=178){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 export function rainFieldV178(count=1500,seed=178){
@@ -13,13 +14,12 @@ export function rainFieldV178(count=1500,seed=178){
 // Retained compatibility for previous review tools; world resolution never changes by cue.
 export function detailProfileV178(base){return base;}
 export class StepCadenceV178{
- constructor(){this.distance=0;this.count=0;}
- update({distance=0,speed=0,walking=false,inside=false,scrubbing=false}={}){
-  if(scrubbing||!walking||speed<.18||!Number.isFinite(distance)){this.distance=0;return null;}
-  const stride=Math.max(.43,Math.min(.72,.45+speed*.12));
-  this.distance+=Math.min(distance,stride);
-  if(this.distance<stride)return null;
-  this.distance-=stride;
+ constructor(){this.stride=new StrideV200();this.count=0;}
+ update({distance=0,speed=0,walking=false,inside=false,scrubbing=false,contacts=null}={}){
+  if(scrubbing||!walking||speed<.18||!Number.isFinite(distance)){this.stride.reset();return null;}
+  const length=cinematicStepLengthV200(speed);
+  const count=contacts??this.stride.advance(Math.min(distance,length),length,.016,{moving:true}).contacts;
+  if(!count)return null;
   return {index:this.count++%4,rate:Math.max(.86,Math.min(1.13,.91+speed*.075)),gain:Math.max(.08,Math.min(.23,.085+speed*.065)),surface:inside?'tile':'wet asphalt'};
  }
 }
