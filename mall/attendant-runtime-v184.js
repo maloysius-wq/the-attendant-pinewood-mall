@@ -22,7 +22,7 @@ async function load(){
  original.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(original),size=bounds.getSize(new THREE.Vector3()),centre=bounds.getCenter(new THREE.Vector3());
  if(!Number.isFinite(size.y)||size.y<=0)throw Error('V184 invalid source bounds');
  const template=new THREE.Group();template.scale.setScalar(cfg.height/size.y);original.position.sub(new THREE.Vector3(centre.x,bounds.min.y,centre.z));template.add(original);template.updateMatrixWorld(true);
- return asset={template,clips,triangles,skinned};
+ return asset={template,clips,triangles,skinned,bodySize:size.multiplyScalar(cfg.height/size.y).toArray()};
 }
 function makeEyes(model,holder){
  const head=model.getObjectByName('head');if(!head?.isBone)throw Error('V184 original head bone missing');
@@ -53,12 +53,12 @@ export function installWrappedAttendantV184(game){
  const bones=[];model.traverse(o=>{if(o.isBone&&/head|neck|spine|chest|shoulder|clavicle|upperarm/i.test(o.name)&&!/end|tip|ctrl|ik/i.test(o.name))bones.push(o);});
  const nearBox=new THREE.Box3(),nearCenter=new THREE.Vector3(),nearSize=new THREE.Vector3(),nearDir=new THREE.Vector3(),nearRoot=new THREE.Vector3(),nearLocal=new THREE.Vector3(),nearRotation=new THREE.Quaternion();
  const saved=new Map(),axis=new THREE.Vector3(),q=new THREE.Quaternion(),cameraQ=new THREE.Quaternion(),holderQ=new THREE.Quaternion(),inv=new THREE.Matrix4();
- let phase=null,phaseTime=0,seenEpisode=false,walkTime=0,active=null,elapsed=0,oldVisible=false,events=[],jitterAngle=0;
+ let apertureScale=1;let phase=null,phaseTime=0,seenEpisode=false,walkTime=0,active=null,elapsed=0,oldVisible=false,events=[],jitterAngle=0;
  const note=(name)=>{events.push({name,time:game.time,phase,state:a.state});if(events.length>60)events.shift();};
  const face=p=>{const dx=p.x-a.root.position.x,dz=p.z-a.root.position.z;if(Math.hypot(dx,dz)>.001)a.root.rotation.set(0,Math.atan2(dx,dz),0);};
  const restore=()=>{for(const [b,v]of saved)b.quaternion.copy(v);saved.clear();};
  function select(key){if(active===key)return;restore();active=key;const clip=asset.clips[key];for(let i=0;i<mixers.length;i++){const m=mixers[i],old=actions[i],next=m.clipAction(clip);next.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);const loop=key==='scream'||key==='attack'?THREE.LoopOnce:THREE.LoopRepeat;next.setLoop(loop,loop===THREE.LoopOnce?1:Infinity);next.clampWhenFinished=loop===THREE.LoopOnce;next.play();if(old&&old!==next)old.crossFadeTo(next,(key==='scream'||key==='attack')?.06:.12,false);actions[i]=next;}note('clip:'+key);}
- function reset(){restore();phase=null;phaseTime=0;seenEpisode=false;walkTime=0;oldVisible=false;events=[];active=null;elapsed=0;for(const m of mixers)m.stopAllAction();actions.length=0;moving.position.set(0,0,0);moving.rotation.set(0,0,0);holder.visible=false;}
+ function reset(){restore();phase=null;phaseTime=0;seenEpisode=false;walkTime=0;oldVisible=false;events=[];active=null;elapsed=0;for(const m of mixers)m.stopAllAction();actions.length=0;moving.position.set(0,0,0);moving.rotation.set(0,0,0);holder.scale.set(1,1,1);apertureScale=1;holder.visible=false;}
  const validContact=p=>isPhysicalContactV140({player:p,attendant:a.root.position,levelY:a.root.position.y,hidden:!!game.playerHidden,enteringTime:game.hideTransition?.mode==='enter'?game.hideTransition.t:null,sight:(from,to)=>Math.abs(p.y-a.root.position.y-1.7)<.85&&game.world.hasLOS(from,to)});
  function beforeDecision(dt,p,elevatorSafe=false){
   const seen=!elevatorSafe&&!game.playerHidden&&a.canSee(p);
@@ -95,10 +95,15 @@ export function installWrappedAttendantV184(game){
     nearBodyOffset=Math.min(1.4,Math.max(0,leading-distance+.20));if(nearBodyOffset>0){a.root.getWorldQuaternion(nearRotation).invert();nearLocal.copy(nearDir).applyQuaternion(nearRotation);moving.position.addScaledVector(nearLocal,-nearBodyOffset);holder.updateMatrixWorld(true);}for(const e of echoRoots)e.visible=false;
    }
   }
+  // Preserve AI routes and physical contact; fit the presentation to the
+  // actual traversable aperture near narrow/low doors, never the collision root.
+  let fit=1;const pos=a.root.position;
+  for(const p of game.mallLayoutV70?.shell?.portals||[]){if(p.type!=='doorway'||!Number.isFinite(p.height)||!Number.isFinite(p.width))continue;const cross=p.axis==='x'?pos.x:pos.z,along=p.axis==='x'?pos.z:pos.x;if(along<p.start-.25||along>p.end+.25)continue;const dist=Math.abs(cross-p.at);if(dist>=1.2)continue;const cap=Math.min(1,(p.height-.10)/cfg.height,(p.width-.10)/Math.max(asset.bodySize[0],asset.bodySize[2]));fit=Math.min(fit,cap+(1-cap)*Math.min(1,Math.max(0,(dist-.35)/.85)));}
+  apertureScale=Math.max(.65,fit);holder.scale.setScalar(apertureScale);
   corruption.tick(elapsed);holder.updateMatrixWorld(true);head.updateWorldMatrix(true,false);inv.copy(holder.matrixWorld).invert();game.camera.getWorldQuaternion(cameraQ);holder.getWorldQuaternion(holderQ).invert();
   for(const e of eyes){e.g.position.copy(e.local).applyMatrix4(head.matrixWorld).applyMatrix4(inv);e.halo.quaternion.copy(holderQ).multiply(cameraQ);}
  }
- const api={beforeDecision,validContact,contact,reset,getState:()=>({version:184,darkness:cfg.darkness,triangles:asset.triangles,clips:Object.values(CLIPS_V184),active,phase,phaseTime,walkTime,visible:holder.visible,eyeCount:eyes.length,bodyDraws,bodyMeshes,nearBodyOffset,attackImpact:cfg.attackImpact,modelHeight:cfg.height,eyeRadius:cfg.eyeRadius,eyeClearance:cfg.eyeClearance,eyeWorld:eyes.map(e=>e.g.getWorldPosition(new THREE.Vector3()).toArray()),eyesDepthTested:eyes.every(e=>e.core.material.depthTest&&e.halo.material.depthTest),jitterBones:bones.map(b=>b.name),jitterAngle,particles:corruption.mesh.count,originalVisible:a.root.visible,originalState:a.state,position:a.root.position.toArray(),events:events.slice(),legacyVisible:a.root.children.filter(c=>c!==holder&&c.visible).length,dead:!!game.dead})};
+ const api={beforeDecision,validContact,contact,reset,getState:()=>({version:184,darkness:cfg.darkness,triangles:asset.triangles,clips:Object.values(CLIPS_V184),active,phase,phaseTime,walkTime,visible:holder.visible,eyeCount:eyes.length,bodyDraws,bodyMeshes,nearBodyOffset,attackImpact:cfg.attackImpact,modelHeight:cfg.height,bodySize:asset.bodySize,apertureScale,eyeRadius:cfg.eyeRadius,eyeClearance:cfg.eyeClearance,eyeWorld:eyes.map(e=>e.g.getWorldPosition(new THREE.Vector3()).toArray()),eyesDepthTested:eyes.every(e=>e.core.material.depthTest&&e.halo.material.depthTest),jitterBones:bones.map(b=>b.name),jitterAngle,particles:corruption.mesh.count,originalVisible:a.root.visible,originalState:a.state,position:a.root.position.toArray(),events:events.slice(),legacyVisible:a.root.children.filter(c=>c!==holder&&c.visible).length,dead:!!game.dead})};
  a.visualV184=api;const originalUpdate=a.update;a.update=function(dt,t,p,fear){const before=this.root.position.clone();const result=originalUpdate.call(this,dt,t,p,fear);tick(dt,t,before);return result;};const originalReset=a.reset;a.reset=function(...args){const v=originalReset.apply(this,args);reset();return v;};reset();
  if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('attendantQA'))window.__PINEWOOD_ATTENDANT_V184_QA__={
  getState:api.getState,
