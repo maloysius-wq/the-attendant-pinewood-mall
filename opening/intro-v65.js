@@ -209,6 +209,16 @@ class Intro{
    this.stage.scene.add(canonical);
    this.stage.canonicalMall=canonical;
    this.stage.hiddenCanonicalFrontWalls=hiddenFrontWalls;
+   // Prepare the actual final cinematic reveal under this first cover, not
+   // when the spoken reassurance reaches the inner door.
+   this.filmVisibility.setEntryVisible(true);this.filmVisibility.setConcourseVisible(true);
+   this.interiorBuilding.vestibuleDoorV112.setFilmFractionV202(1);
+   this.camera.position.set(10,1.7,-41.4);this.camera.lookAt(10,1.7,-59.4);
+   const previousFog=this.stage.scene.fog.density;this.stage.scene.fog.density=.012;
+   this.selectiveDetail.draw(this.stage.scene,this.camera);
+   this.stage.scene.fog.density=previousFog;
+   this.interiorBuilding.vestibuleDoorV112.setFilmFractionV202(0);
+   this.filmVisibility.setConcourseVisible(false);this.filmVisibility.setEntryVisible(false);
    this.camera.position.copy(originalPos);this.camera.quaternion.copy(originalQuat);
    this.selectiveDetail.draw(this.stage.scene,this.camera);
    this.firstFrameRendered=true;this.eyeRig=new HumanCameraRig();
@@ -270,7 +280,7 @@ class Intro{
   const voice=this.voices?.files?.[this.line.id];
   const fallbackSeconds=clamp(this.line.text.split(/\s+/).length/2.35,6,36);
   this.voiceSeconds=Number(voice?.duration)>0?Number(voice.duration):fallbackSeconds;
-  this.wait=this.voiceSeconds+(this.line.pause||1.5);
+  this.wait=Math.max(this.voiceSeconds,this.line.minimumWalkSeconds||0)+(this.line.pause||1.5);
   this.captionTrack=buildCaptionTrack(this.line.text,this.voiceSeconds);
   this.captionSeconds=0;this.captionIndex=0;
   this.audio=this.index===0&&this.primedVoice?this.primedVoice:this.lineAudio(this.line.id);
@@ -284,7 +294,7 @@ class Intro{
    ref.addEventListener('loadedmetadata',()=>{
     if(this.audio!==ref||!Number.isFinite(ref.duration)||ref.duration<=0)return;
     this.voiceSeconds=ref.duration;
-    this.wait=this.voiceSeconds+(this.line.pause||1.5);
+    this.wait=Math.max(this.voiceSeconds,this.line.minimumWalkSeconds||0)+(this.line.pause||1.5);
     this.captionTrack=buildCaptionTrack(this.line.text,this.voiceSeconds);
     this.renderCaption();
    },{once:true});
@@ -301,7 +311,7 @@ class Intro{
    ref.play().catch(()=>{if(this.audio===ref)this.audioFailed=true;});
   }
   this.root.dataset.shot=this.line.shot;
-  $('pwm-location').textContent=this.index>=9?'CONTRACTOR SERVICE VESTIBULE':this.index>=6?'EAST SERVICE ENTRANCE':'PINEWOOD MALL / AFTER HOURS';
+  $('pwm-location').textContent=['inside','promise'].includes(this.line.id)?'CONTRACTOR SERVICE VESTIBULE':['entrance','lights'].includes(this.line.id)?'EAST SERVICE ENTRANCE':'PINEWOOD MALL / AFTER HOURS';
   this.handheld?.update(this.line.id,0,this.voiceSeconds,{reducedMotion:this.reduced});
   this.renderCaption();
  }
@@ -317,7 +327,10 @@ class Intro{
   this.captionSeconds=this.voiceTime();
   const cue=captionAt(this.captionTrack,this.captionSeconds);
   this.captionIndex=cue.index;
-  if($('pwm-caption').textContent!==cue.text)$('pwm-caption').textContent=cue.text;
+  const spoken=this.scrubOverride!==null?this.scrubOverride:this.audio&&!this.audioFailed?this.audio.currentTime:this.elapsed;
+  const text=spoken>=this.voiceSeconds?'':'RENEE WARD: '+cue.text;
+  if($('pwm-caption').textContent!==text)$('pwm-caption').textContent=text;
+  this.root.querySelector('.pwm-caption-area').hidden=!text;
  }
  frame(now){
   if(this.finished)return;
@@ -352,10 +365,12 @@ class Intro{
    // Pause freezes electrical flickers with the camera/audio timeline.
    this.interiorBuilding?.authored?.update(delta);
    // The camera, rain and phone all use the media-following shot timeline.
-   const pose=this.eyeRig.sample(this.line.id,this.elapsed,this.wait,delta,{reducedMotion:this.reduced});
+   const keypadStart=Math.max(this.voiceSeconds,this.line.minimumWalkSeconds||0);
+   const cameraDuration=this.line.id==='lights'?keypadStart:this.wait;
+   const pose=this.eyeRig.sample(this.line.id,this.elapsed,cameraDuration,delta,{reducedMotion:this.reduced});
    this.lastCameraPose=pose;
    this.ambience.update(delta,this.line.shot,!!this.audio&&!this.audio.ended&&!this.audio.paused,pose.rain);
-   this.sfx?.update(this.line.id,this.elapsed,this.voiceSeconds,this.wait,
+   this.sfx?.update(this.line.id,this.elapsed,this.line.id==='lights'?keypadStart:this.voiceSeconds,this.wait,
     {scrubbing:this.scrubOverride!==null});
    if(this.stage&&this.renderer){
     this.camera.position.copy(pose.position);
@@ -371,8 +386,8 @@ class Intro{
      this.stage.sedanDoor?.update(this.line.id,pose.phase,this.elapsed,this.wait);
     // Visible button presses follow the voice, before Renee confirms entry.
     const accessProgress=this.line.id==='lights'
-     ?clamp((this.elapsed-this.voiceSeconds)/Math.max(.1,this.line.pause||2),0,1)
-     :this.index>7?1:0;
+     ?clamp((this.elapsed-keypadStart)/Math.max(.1,this.wait-keypadStart),0,1)
+     :['inside','promise','direction'].includes(this.line.id)?1:0;
     this.stage.accessPad.update(accessProgress);
     this.keypadReach?.update(accessProgress,this.line.id==='lights',this.camera);
     const throughDoor=this.camera.position.z< -22.55;
@@ -381,6 +396,8 @@ class Intro{
     if(this.stage.scene.fog?.isFogExp2)this.stage.scene.fog.density=throughDoor?.012:.021;
     this.steps?.update(pose,{inside:throughDoor,scrubbing:this.scrubOverride!==null});
     this.filmVisibility?.setEntryVisible(filmEntryVisibleV166({cue:this.line.id,z:this.camera.position.z,doorOpen:pose.doorOpen}));
+    this.interiorBuilding?.vestibuleDoorV112?.setFilmFractionV202(pose.innerDoorOpen||0);
+    this.filmVisibility?.setConcourseVisible(!!pose.innerDoorOpen);
     this.root.dataset.renderWorld=throughDoor?'unified-mall':'exterior';
     // Keep the media clock and controls responsive; film needs at most 30 rendered frames/s.
     if(now-this.lastVisualAt>=1000/30-1){
@@ -440,7 +457,7 @@ class Intro{
   }
   document.dispatchEvent(new CustomEvent('pinewood-intro-finished',{detail:{skipped,preview:this.preview}}));
   if(this.preview)return;
-  if(!skipped)window.__PINEWOOD_INTRO_COMPLETED_FOR_GAME__=true;
+  if(!skipped){window.__PINEWOOD_INTRO_COMPLETED_FOR_GAME__=true;window.__PINEWOOD_OPENING_HANDOFF_V202__=!!this.firstFrameRendered&&this.lastCameraPose?.innerDoorOpen>=.999;}
   // The full game loader assembles the six-chapter runtime asynchronously.
   // A fast skip may finish before the classic New Game click handler is attached.
   // Retry the native click until its existing title screen actually transitions.
@@ -479,7 +496,7 @@ window.__PINEWOOD_OPENING_V34__={
  get cameraPosition(){return active?.camera?.position.toArray()||null;},
  get cameraDirection(){return active?.camera?.getWorldDirection(new THREE.Vector3()).toArray()||null;},
  get vestibuleInnerDoorV112(){return active?.interiorBuilding?.vestibuleDoorV112?.state||null;},
- get eyeMotion(){const p=active?.lastCameraPose;return p?{cue:p.cue,phase:p.phase,gaze:p.gazeTarget,walking:p.isWalking,rain:p.rain,doorOpen:p.doorOpen}:null;},
+ get eyeMotion(){const p=active?.lastCameraPose;return p?{cue:p.cue,phase:p.phase,gaze:p.gazeTarget,walking:p.isWalking,rain:p.rain,doorOpen:p.doorOpen,innerDoorOpen:p.innerDoorOpen}:null;},
  get environmentV37(){return active?.stage?.v37||null;},
  get carDoorState(){return active?.stage?.sedanDoor?.status||null;},
  get cinematicSfx(){return location.pathname.includes('/review/')?active?.sfx?.status||null:null;},

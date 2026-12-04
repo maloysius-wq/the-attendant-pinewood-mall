@@ -22,7 +22,7 @@ for(const s of parity.samples)assert.ok(s.base.slice(0,3).every((v,i)=>Math.abs(
 assert.ok(parity.samples[0].base.some((v,i)=>Math.abs(v-parity.samples[1].base[i])>5),'glass actually changes pixels');
 assert.ok(parity.samples[0].base.some((v,i)=>Math.abs(v-parity.samples[4].base[i])>5),'fog actually changes pixels');
 console.log('V199_COLOR_PARITY '+JSON.stringify(parity));report.parity=parity;
-await page.goto(origin+'/?graphics=deep-analog',{waitUntil:'domcontentloaded'});await page.locator('#newBtn').click({timeout:120000});
+await page.goto(origin+'/?graphics=deep-analog&architectureQA=1&chapter1QA=1&vestibuleQA=1',{waitUntil:'domcontentloaded'});await page.locator('#newBtn').click({timeout:120000});
 await page.waitForFunction(()=>window.__PINEWOOD_OPENING_V34__?.startupStatus?.state==='ready',null,{timeout:180000});
 const get=()=>page.evaluate(()=>{const q=window.__PINEWOOD_OPENING_V34__;return {cue:q.cue,weather:q.atmosphereV178,graphics:q.graphicsV175,eye:q.eyeMotion};});
 async function shot(index,fraction,label){await page.evaluate(([i,f])=>{const q=window.__PINEWOOD_OPENING_V34__;q.seek(i);q.scrub(f);},[index,fraction]);await page.waitForTimeout(1800);const s=await get();report.checks.push({label,...s});console.log('V178 '+label+' '+JSON.stringify(s));await page.screenshot({path:dir+'/'+label+'.png',timeout:90000});return s;}
@@ -31,8 +31,18 @@ const assertFixed=s=>{assert.equal(s.weather.detail,'deep-analog');assert.deepEq
 assertFixed(a);assert.ok(a.graphics.sharedLinearComposite);assert.ok(a.graphics.atmosphereSurfaces>0);assert.ok(a.graphics.detailCalls.worldAtmosphere>0);
 const p=await shot(0,.65,'phone');assertFixed(p);assert.ok(p.graphics.detailCalls.phone>0);
 const c=await shot(1,.4,'clock');assertFixed(c);assert.ok(c.graphics.detailCalls.world>0);
-const l=await shot(5,.75,'rainy-lot');assertFixed(l);assert.ok(l.weather.storm.visible);assert.ok(l.graphics.detailCalls.worldAtmosphere>0);
-const k=await shot(7,.91,'keypad');assertFixed(k);assert.ok(k.graphics.detailCalls.world>0);
-const indoor=await shot(9,.6,'inside');assert.equal(indoor.weather.storm.visible,false);assert.equal(indoor.weather.fog,.012);assertFixed(indoor);
+const l=await shot(4,.75,'rainy-lot');assertFixed(l);assert.ok(l.weather.storm.visible);assert.ok(l.graphics.detailCalls.worldAtmosphere>0);
+const k=await shot(6,.91,'keypad');assertFixed(k);assert.ok(k.graphics.detailCalls.world>0);
+const indoor=await shot(8,.6,'inside');assert.equal(indoor.weather.storm.visible,false);assert.equal(indoor.weather.fog,.012);assertFixed(indoor);
+const end=await shot(8,.97,'concourse-reveal');assertFixed(end);assert.ok(end.eye.innerDoorOpen>.9);
+const final=await page.evaluate(()=>{const q=window.__PINEWOOD_OPENING_V34__;return {total:q.total,position:q.cameraPosition,door:q.vestibuleInnerDoorV112,visibility:q.performanceV166.visibility,font:getComputedStyle(document.getElementById('pwm-caption')).fontFamily,caption:document.getElementById('pwm-caption').textContent};});
+assert.equal(final.total,9);assert.deepEqual(final.position,[10,1.7,-41.4]);assert.ok(final.door.openFraction>.9&&final.visibility.concourseVisible);assert.match(final.font,/Pinewood VCR OSD/);console.log('V202_FINAL_FILM '+JSON.stringify(final));
+// Play the entire final cue on its original media clock, not a fake finish.
+await page.evaluate(()=>window.__PINEWOOD_OPENING_V34__.seek(8));
+await page.waitForFunction(()=>{const q=window.__PINEWOOD_V112_QA__?.getState?.();return !window.__PINEWOOD_OPENING_V34__?.active&&q?.concoursePrewarm?.complete&&q.concoursePrewarm.completedFilm&&q.x===10&&q.z===-41.4&&document.getElementById('chapterScreen')?.classList.contains('show');},null,{timeout:540000,polling:500});
+const handoff=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.getState());report.handoff=handoff;console.log('V202_GAME_HANDOFF '+JSON.stringify(handoff));assert.ok(handoff.door.opened&&handoff.blocker.disabled&&handoff.concoursePrewarm.frames.length===4);assert.ok(handoff.concoursePrewarm.frames.every(f=>f.drawCalls>0));
+await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
+const playable=await page.evaluate(()=>window.__PINEWOOD_V112_QA__.getState());assert.deepEqual([playable.x,playable.y,playable.z],[10,1.7,-41.4]);assert.ok(playable.door.opened&&playable.blocker.disabled);
+await page.screenshot({path:dir+'/game-handoff.png',timeout:90000});
 assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);console.log('V178_PASS');
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}

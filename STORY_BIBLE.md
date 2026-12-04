@@ -6,6 +6,10 @@
 
 ---
 
+## Opening cinematic: The Call (owner revision V202)
+
+`opening/script.json` is the approved exact nine-part opening dialogue. Renee checks the contractor in, describes the emergency distribution ticket, gives the access instructions, confirms entry and reassures the contractor. She knows the three circuits are on the main floor but does not know their exact locations. The original safety and directory speeches are omitted from the opening. During the final reassurance the contractor walks the real service vestibule to the concourse fire door, opens it and hands off at the threshold. Preserve the 2020 closure and all subsequent canon; the original gameplay start when the film is skipped remains inside the vestibule.
+
 # 1. The promise of Pinewood
 
 **The Attendant: Pinewood Mall** is a first-person horror game about an ordinary maintenance contractor entering an abandoned shopping mall for a routine after-hours service call and discovering that the building has been trying to finish the same closing shift since 1997.

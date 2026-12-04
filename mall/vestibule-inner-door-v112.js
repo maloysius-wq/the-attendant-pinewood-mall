@@ -133,6 +133,8 @@ export async function mountVestibuleInnerDoorV112(building){
   // Scene re-use on a NEW game must re-close instantly, but player-initiated
   // closing must animate instead of teleporting an open door into their face.
   reset(){if(disposed)return false;target=0;fraction=0;pivot.rotation.y=0;return true;},
+  // The film's real audio clock owns this exact pose, including scrub and pause.
+  setFilmFractionV202(v){if(disposed)return false;fraction=clamp(Number(v)||0,0,1);target=fraction>0?1:0;pivot.rotation.y=Math.PI*.53*fraction*fraction*(3-2*fraction);return true;},
   update(dt){
    if(disposed||fraction===target)return;
    const step=clamp(Number(dt)||0,0,.15)*1.65;

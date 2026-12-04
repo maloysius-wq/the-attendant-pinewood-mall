@@ -1,0 +1,9 @@
+{
+  "provider": "AI Voice Generator / Level 2 Labs",
+  "voiceId": "crisp",
+  "usage": "Development acquisition only. Runtime local OGG.",
+  "sources": {
+    "lights": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/1236836a-9cdb-4607-933b-22a0462232ff.mp3",
+    "inside": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/a70d090e-d0a5-477f-9344-6960683cfad8.mp3"
+  }
+}

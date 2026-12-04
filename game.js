@@ -1,6 +1,7 @@
 import {yieldToBrowserV194,installLoadingRenderGateV194} from './mall/responsive-loading-v194.mjs';
 import {preloadWrappedV184,installWrappedAttendantV184} from './mall/attendant-runtime-v184.js';
 import {mountRetailHidingV186} from './mall/retail-hiding-v186.js';
+import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js';
 import {patchStrideSourceV200,updatePlayerStrideV200,resetPlayerStrideV200} from './mall/stride-v200.mjs';
 import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
 import {findComposerV176,installComposerSyncV176,syncComposerV176} from './mall/analog-pipeline-v176.mjs';
@@ -355,6 +356,7 @@ try{
   // publication or explicit same-browser Builder preview persists across
   // chapters without touching chapter events or the immutable game bundle.
   window.__PINEWOOD_V70_BRIDGE__={
+   prepareConcourseV202,
    updatePlayerStrideV200:(game,distance,dt,sprint,holding,moving)=>updatePlayerStrideV200(game,distance,dt,sprint,holding,moving,window.matchMedia('(prefers-reduced-motion: reduce)').matches),
    resetPlayerStrideV200,
    yieldLoadingV194:yieldToBrowserV194,
@@ -481,7 +483,7 @@ try{
       }:{}),
       getState:()=>{
       const p=game.controls?.yaw?.position;
-      return {chapter:game.levelIndex+1,x:p?.x,y:p?.y,z:p?.z,
+      return {chapter:game.levelIndex+1,x:p?.x,y:p?.y,z:p?.z,concoursePrewarm:game.concoursePrewarmV202??null,
        yaw:game.controls?.yaw?.rotation?.y,pitch:game.controls?.pitch?.rotation?.x??0,
        door:game.mallV70?.vestibuleDoorV112?.state,
        blocker:game.world?.colliders?.find(c=>c.id==='vestibule-inner-fire-door-v112')||null};

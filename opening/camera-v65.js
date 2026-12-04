@@ -6,7 +6,7 @@
 import * as THREE from '../vendor/three/build/three.module.js';
 import {StrideV200,cinematicStepLengthV200} from '../mall/stride-v200.mjs';
 import {CAR_DOOR_OPEN_PHASE} from './cinematic-sfx-cues-v82.mjs?v=83-door5';
-import {VESTIBULE_HANDOFF_V112} from '../mall/vestibule-handoff-v112.mjs';
+import {VESTIBULE_HANDOFF_V112,CONCOURSE_HANDOFF_V202} from '../mall/vestibule-handoff-v112.mjs';
 const vec=a=>new THREE.Vector3(...a);
 const lerp=(a,b,t)=>a.clone().lerp(b,t);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -19,7 +19,8 @@ const E={
  doorLean:[-10.88,1.26,17.19],doorOutside:[-11.82,1.72,17.05],
  parking:[-9.0,1.73,13.0],pavement:[0,1.73,.0],underCanopy:[8.05,1.73,-13.0],
  access:[13.25,1.63,-20.73],threshold:[12.07,1.71,-23.4],
- handoff:[VESTIBULE_HANDOFF_V112.x,VESTIBULE_HANDOFF_V112.y,VESTIBULE_HANDOFF_V112.z]
+ handoff:[VESTIBULE_HANDOFF_V112.x,VESTIBULE_HANDOFF_V112.y,VESTIBULE_HANDOFF_V112.z],
+ concourse:[CONCOURSE_HANDOFF_V202.x,CONCOURSE_HANDOFF_V202.y,CONCOURSE_HANDOFF_V202.z]
 };
 const G={
  ahead:[2,2.9,-22],softAhead:[1.2,2.7,-22],softSign:[.5,3.4,-22],
@@ -27,7 +28,7 @@ const G={
  mirror:[-12,2.06,16.1],door:[-14,1.62,17.18],mall:[12,2,-22],
  posters:[-17,3.0,-22],entrance:[12,1.5,-22],keypad:[13.65,1.37,-21.72],
  inside:[10,2.4,-48],forward:[VESTIBULE_HANDOFF_V112.x,VESTIBULE_HANDOFF_V112.y,VESTIBULE_HANDOFF_V112.z-18],directory:[0,2.5,-56],
- storefront:[-13,3.1,-59],hall:[0,2.4,-71]
+ storefront:[-13,3.1,-59],hall:[0,2.4,-71],concourse:[CONCOURSE_HANDOFF_V202.x,CONCOURSE_HANDOFF_V202.y,CONCOURSE_HANDOFF_V202.z-18]
 };
 // Normalized cue times: f=0..1, eye=[x,y,z], gaze=[x,y,z], mode "walk" or "hold".
 // A hold turns the eyes/head rapidly near its mark, then remains still,
@@ -71,23 +72,20 @@ const cues={
  ],
  entrance:[
   f(0,[-2.0,1.73,3.5],G.entrance),
-  f(.20,[-.3,1.73,1.0],G.posters,'walk'),
-  f(.39,[1.4,1.73,-1.5],G.sign,'walk'),
-  f(.58,[3.0,1.73,-4.5],G.entrance,'walk'),
-  f(.80,[4.8,1.73,-7.6],G.keypad,'walk'),
-  f(1,[6.0,1.73,-10.0],G.keypad,'walk')
+  f(.20,[0,1.73,.2],G.posters,'walk'),
+  f(.40,[2,1.73,-3.1],G.sign,'walk'),
+  f(.60,[4,1.73,-6.4],G.entrance,'walk'),
+  f(.80,[6,1.73,-9.7],G.keypad,'walk'),
+  f(1,[8,1.73,-13],G.keypad,'walk')
  ],
  lights:[
-  // Constant ~1.3m/s walking pace through the final approach. Previous
-  // .76→.82 segment traveled 2.05m in .72s, causing a visible late sprint.
-  // Stop just to the left of the keypad for a near-frontal look at the LCD.
-  f(0,[6.0,1.73,-10.0],G.keypad),
-  f(.20,[7.77,1.73,-12.62],G.keypad,'walk'),
-  f(.40,[9.54,1.73,-15.24],G.keypad,'walk'),
-  f(.60,[11.31,1.72,-17.85],G.keypad,'walk'),
-  f(.76,[12.72,1.68,-19.94],G.keypad,'walk'),
-  f(.82,E.access,G.keypad,'walk'),
-  f(1,E.access,G.keypad)
+  // The short revised warning follows an uninterrupted final approach.
+  // The camera duration excludes the separate four-digit post-voice pause.
+  f(0,[8,1.73,-13],G.keypad),
+  f(.25,[9.31,1.72,-14.93],G.keypad,'walk'),
+  f(.5,[10.63,1.71,-16.87],G.keypad,'walk'),
+  f(.75,[11.94,1.68,-18.80],G.keypad,'walk'),
+  f(.97,E.access,G.keypad,'walk'),f(1,E.access,G.keypad)
  ],
  inside:[
   // Code is already accepted. Turn toward the actual doorway as it opens,
@@ -102,10 +100,13 @@ const cues={
   f(1,[12.25,1.72,-28.4],G.forward,'walk')
  ],
  promise:[
-  f(0,[12.25,1.72,-28.4],G.forward),
-  f(.22,[12.30,1.72,-29.1],G.forward,'walk'),
-  f(.64,[12.38,1.72,-30.1],G.forward,'walk'),
-  f(1,[12.45,1.72,-30.85],G.forward,'walk')
+  // Arc-length-spaced marks keep the physical 13.6m corridor traversal
+  // nearly constant; stay inside the checkpoint channel until it widens.
+  f(0,[12.25,1.72,-28.4],[12.5,1.7,-39]),
+  f(.30,[12.25,1.72,-33.0],[13.35,1.9,-39.5],'walk'),
+  f(.55,[12.10,1.71,-36.9],[10.9,1.65,-43],'walk'),
+  f(.90,E.concourse,G.concourse,'walk'),
+  f(1,E.concourse,G.concourse)
  ],
  direction:[
   // The film stops halfway down the physical 20.5 m service vestibule,
@@ -151,16 +152,18 @@ export class HumanCameraRig{
   // Freeze the handoff pose at the end of the final voiced cue. The
   // gameplay camera must not inherit smoothed drift from the movie.
   if(id==='direction'&&phase>=.78){this.eye.copy(vec(E.handoff));this.focus.copy(vec(G.forward));}
+  if(id==='lights'&&phase>=1){this.eye.copy(vec(E.access));this.focus.copy(vec(G.keypad));}
+  if(id==='promise'&&phase>=.90){this.eye.copy(vec(E.concourse));this.focus.copy(vec(G.concourse));}
   this.initialized=true;
   const horizontal=Math.hypot(this.eye.x-this.prevEye.x,this.eye.z-this.prevEye.z);
-  const locomotion=!jump&&WALK_CUES.has(id)&&horizontal>.0003&&!(id==='owner'&&(phase<.37||this.eye.y<1.62))&&!(id==='direction'&&phase>=.78);
+  const locomotion=!jump&&WALK_CUES.has(id)&&horizontal>.0003&&!(id==='owner'&&(phase<.37||this.eye.y<1.62))&&!(id==='direction'&&phase>=.78)&&!(id==='promise'&&phase>=.90)&&!(id==='lights'&&phase>=1);
   const stepDistance=locomotion?Math.min(horizontal,.32):0;
   const walkSpeed=locomotion&&dt>.0001?Math.min(3.0,horizontal/dt):0;
   if(jump)this.strideV200.reset();
   const stride=this.strideV200.advance(stepDistance,cinematicStepLengthV200(walkSpeed),dt,{moving:locomotion&&walkSpeed>=.18,amplitude:.017});
   this.prevEye.copy(this.eye);this.lastCue=id;this.lastElapsed=elapsed;
   const at=this.eye.clone(),look=this.focus.clone();
-  if(!reducedMotion&&!paused&&!(id==='direction'&&phase>=.78)){
+  if(!reducedMotion&&!paused&&!(id==='direction'&&phase>=.78)&&!(id==='promise'&&phase>=.90)&&!(id==='lights'&&phase>=1)){
    // Driven by actual walked distance. No perpetual idle vertical bob.
    if(locomotion){
     const phase=2*Math.PI*stride.phase;
@@ -195,7 +198,7 @@ export class HumanCameraRig{
   if(id==='promise'||id==='direction')
    exteriorWeight=this.eye.z>=-22.55?1:0;
   return{
-   position:at,lookAt:look,doorOpen,
+   position:at,lookAt:look,doorOpen,innerDoorOpen:id==='promise'?clamp((phase-.90)/.075,0,1):0,
    rain:{car:clamp(carWeight,0,1),outside:clamp(exteriorWeight,0,1)},
    isWalking:locomotion,stepDistance,walkSpeed,stepContactsV200:stride.contacts,stridePhaseV200:stride.phase,
    cue:id,phase,

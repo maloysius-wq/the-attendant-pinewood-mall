@@ -22,6 +22,7 @@ export function soundCuesFor(cue,voiceSeconds,waitSeconds){
    {id:'car-close',name:'CarDoorClose',at:open+CAR_DOOR_CLOSE_DELAY_SECONDS}
   ];
  }
+ if(cue==='promise')return [{id:'concourse-open',name:'MetalDoorOpen',at:wait*.90}];
  if(cue==='inside')return [
   {id:'metal-open',name:'MetalDoorOpen',at:wait*.01},
   {id:'metal-close',name:'MetalDoorClose',at:wait*VESTIBULE_CLOSE_PHASE}
