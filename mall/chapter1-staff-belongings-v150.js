@@ -131,12 +131,14 @@ export function installChapter1StaffBelongingsV150(game){
   if(game.levelIndex!==0)return;
   const group=game.mallV70.group,sites=planChapter1StaffBelongingsV150(game.mallLayoutV70);
   const mounts=sites.map(site=>{
-   const model=group.getObjectByName('furnished_'+site.fixture,true);
+   const replacement=game.mallLayoutV70.retailCheckoutSupportsV201?.[site.fixture];
+   const model=replacement?.model??group.getObjectByName('furnished_'+site.fixture,true);
    if(!model||!model.visible||model.userData?.fixtureId!==site.fixture||
     model.userData?.modelSource!==site.originalSupportModel)
     throw Error('V150 approved source furniture missing: '+site.fixture);
    model.updateWorldMatrix(true,true);
    const bounds=new THREE.Box3().setFromObject(model);
+   if(replacement)bounds.max.y=replacement.top;
    const dimensions=bounds.getSize(new THREE.Vector3());
    if(bounds.isEmpty()||!Number.isFinite(bounds.max.y+dimensions.x+dimensions.z)||
     dimensions.y<site.originalSupportHeight*.66||

@@ -46,6 +46,7 @@ export function applyAuthoredCollidersV111(layout,authored){
  }
  // The published V186 additions are already measured against this same canonical layout.
  if(layout.chapter===1&&layout.level==='G')for(const entry of authored.retailHidingV186||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry.bounds});}
+ if(layout.level==='G')layout.retailCheckoutSupportsV201=authored.retailCheckoutSupportsV201||{};
  if(layout.level==='G'){const replaced=new Set(authored.retailCheckoutReplacedV201||[]);for(let i=layout.colliders.length-1;i>=0;i--)if(replaced.has(layout.colliders[i].id))layout.colliders.splice(i,1);}
  if(layout.level==='G')for(const entry of authored.retailCheckoutV188||[]){if(!layout.colliders.some(c=>c.id===entry.id))layout.colliders.push({...entry});}
  return layout;

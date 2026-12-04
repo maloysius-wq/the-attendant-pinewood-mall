@@ -24,7 +24,7 @@ function paintPlacard(c,title,subtitle,row){
 export function mountRetailCheckoutsV188(building){
  if(building.authored?.source!=='published')return null;
  const root=building.group,layer=new THREE.Group();layer.name='V188 original retail checkout millwork';root.add(layer);root.updateMatrixWorld(true);
- const materials=[],geometry=[],textures=[],stations=[],extra=[],moves=[],renderGroups=[],retired=[],replaced=[];
+ const materials=[],geometry=[],textures=[],stations=[],extra=[],moves=[],renderGroups=[],retired=[],replaced=[],supports={};
  // One shared box and one instanced color material; no per-board geometry or material.
  const unit=new THREE.BoxGeometry(1,1,1),millwork=mat(0xffffff);geometry.push(unit);materials.push(millwork);
  const atlas=document.createElement('canvas');atlas.width=512;atlas.height=1024;
@@ -81,6 +81,7 @@ export function mountRetailCheckoutsV188(building){
   const placement=placeCounter(room,source,c,w,depth),yaw=placement.yaw;
   const group=new THREE.Group();group.name='v188_checkout_'+room;group.position.set(placement.x,b.min.y,placement.z);group.rotation.y=yaw;layer.add(group);group.updateMatrixWorld(true);
   retired.push({o:source,visible:source.visible});source.visible=false;
+  group.userData={...source.userData,replacementCheckoutV201:true};
   const skin=accent,worktop=0x8f8877,edge=0x49443b,base=0x302e29,drawer=0x625d51;
   const localTop=top-b.min.y,front=depth/2+.014;
   // Complete single millwork body, with a recessed cashier-side footwell.
@@ -98,7 +99,14 @@ export function mountRetailCheckoutsV188(building){
   const rp=group.localToWorld(new THREE.Vector3(-w*.26,localTop+.006,-depth*.08));const reg=addRegister(existing,rp.x,rp.y,rp.z,layer,yaw);
   if(!existing)renderGroups.push(reg);
   const rb=box(reg);
-  if(room==='video_planet'){const prop=root.getObjectByName('furnished_video_demo_vhs');if(prop){moves.push({o:prop,position:prop.position.clone(),rotation:prop.rotation.clone()});const pp=group.localToWorld(new THREE.Vector3(w*.27,localTop+.006,0));groundAt(prop,pp.x,pp.y,pp.z);}}
+  if(room==='video_planet'){const prop=root.getObjectByName('furnished_video_demo_vhs');if(prop){moves.push({o:prop,position:prop.position.clone(),rotation:prop.rotation.clone()});const pp=group.localToWorld(new THREE.Vector3(0,localTop+.006,0));groundAt(prop,pp.x,pp.y,pp.z);}}
+  if(['cassette_castle','video_planet'].includes(room)){
+   // Keep the original evidence and its identity, on the real replacement
+   // worktop at the opposite end from the register. Use its true orientation.
+   const point=group.localToWorld(new THREE.Vector3(w*.28,localTop,0));
+   const id=source.userData.fixtureId;
+   supports[id]={model:group,x:point.x,z:point.z,top:point.y,yaw,approach:placement.customer,width:w+.025,depth:depth+.025};
+  }
   stations.push({room,title,worktop:top,width:w,depth,registerBottom:rb.min.y,registerSupported:Math.abs(rb.min.y-top-.006)<.015,oldVisible:source.visible,source:source.name,position:[placement.x,placement.z],frontYaw:yaw,facing:placement.facing,customer:placement.customer,cashier:placement.cashier});
  }
  for(const p of PROFILES)clad(p,root.getObjectByName(p[1],true),p[2]?root.getObjectByName(p[2],true):null);
@@ -120,6 +128,6 @@ export function mountRetailCheckoutsV188(building){
   if(!source)continue;const b=box(source),c=center(b),reg=addRegister(null,c.x,b.max.y+.006,c.z+.65,layer,-Math.PI/2);
   renderGroups.push(reg);stations.push({room:'food_court',title:booth.name,worktop:b.max.y,width:b.max.z-b.min.z,depth:b.max.x-b.min.x,registerBottom:box(reg).min.y,registerSupported:Math.abs(box(reg).min.y-b.max.y-.006)<.015});
  }
- building.authored.retailCheckoutV188=extra;building.authored.retailCheckoutReplacedV201=replaced;
+ building.authored.retailCheckoutV188=extra;building.authored.retailCheckoutReplacedV201=replaced;building.authored.retailCheckoutSupportsV201=supports;
  return {stations,extra,renderGroups,resourceStats:{materials:materials.length,geometries:geometry.length,textures:textures.length,millworkBatches:renderGroups.filter(o=>o.name.startsWith('v188_checkout_')).length},dispose(){for(const {o,position,rotation}of moves){o.position.copy(position);o.rotation.copy(rotation);}for(const {o,visible}of retired)o.visible=visible;layer.removeFromParent();materials.forEach(m=>m.dispose());geometry.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());}};
 }

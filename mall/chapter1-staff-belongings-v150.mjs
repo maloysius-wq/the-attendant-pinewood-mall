@@ -45,17 +45,19 @@ export function planChapter1StaffBelongingsV150(layout=buildGameplayLayoutV70({c
     !(fixture.targetHeight>.65&&fixture.targetHeight<1.2)||
     !fixture.model.startsWith('assets/vendor/runtime/'))
    throw Error('V150 missing original CC0 measured support: '+spec.fixture);
-  const x=fixture.x+spec.xOffset,z=fixture.z+spec.zOffset;
+  const replacement=layout.retailCheckoutSupportsV201?.[spec.fixture];
+  const x=replacement?.x??(fixture.x+spec.xOffset),z=replacement?.z??(fixture.z+spec.zOffset);
   if(layout.roomAt(x,z)!==spec.room||
     !(spec.width>.20&&spec.width<.6&&spec.depth>.18&&spec.depth<.45))
    throw Error('V150 original support/physical dimensions are invalid: '+spec.id);
   let best;
-  for(const [dx,dz]of APPROACH_OFFSETS){const p={x:fixture.x+dx,z:fixture.z+dz};if(layout.roomAt(p.x,p.z)!==spec.room||!layout.canStand(p.x,p.z))continue;const steps=route(layout.spawn,p).length;if(steps){best={...p,route:steps};break;}}
+  if(replacement){const p=replacement.approach;if(layout.roomAt(p.x,p.z)===spec.room&&layout.canStand(p.x,p.z)){const steps=route(layout.spawn,p).length;if(steps)best={...p,route:steps};}}
+  for(const [dx,dz]of best?[]:APPROACH_OFFSETS){const p={x:(replacement?.x??fixture.x)+dx,z:(replacement?.z??fixture.z)+dz};if(layout.roomAt(p.x,p.z)!==spec.room||!layout.canStand(p.x,p.z))continue;const steps=route(layout.spawn,p).length;if(steps){best={...p,route:steps};break;}}
   if(!best)throw Error('V150 no real standable viewing approach: '+spec.id);
   const evidence=FURNISHINGS_V69.storyAnchors.filter(anchor=>anchor.room===spec.room&&
    Math.hypot(anchor.x-x,anchor.z-z)<1.5);
   if(evidence.length)throw Error('V150 intrudes on original LS evidence: '+spec.id);
-  return Object.freeze({...spec,x,z,originalSupportModel:fixture.model,
+  return Object.freeze({...spec,x,z,replacementCheckout:!!replacement,originalSupportModel:fixture.model,
    originalSupportHeight:fixture.targetHeight,approach:Object.freeze({x:best.x,z:best.z}),
    originalApproachSteps:best.route});
  });
