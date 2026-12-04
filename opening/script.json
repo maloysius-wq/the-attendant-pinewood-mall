@@ -1,5 +1,5 @@
 {
-  "version": 34,
+  "version": 202,
   "title": "THE CALL",
   "speaker": "RENEE",
   "lines": [
@@ -28,12 +28,6 @@
       "pause": 2
     },
     {
-      "id": "safety",
-      "text": "If you find scorched wiring, standing water around live equipment, anything that makes you nervous, you stop and tell me. I'm not asking you to get yourself hurt over somebody's abandoned shopping mall.",
-      "shot": "dash",
-      "pause": 2
-    },
-    {
       "id": "owner",
       "text": "The owner wants it signed off before the morning facilities inspection. Apparently that's cheaper than replacing the monitoring equipment. And no, there's no on-site security tonight. I checked. You've got permission to enter alone. I'll be on the radio. Keep it on you.",
       "shot": "lot",
@@ -47,13 +41,14 @@
     },
     {
       "id": "lights",
-      "text": "Did they leave the outside lights on? Of course they did. All right. Watch your footing. Half the exterior cameras are out, so I can't see what you're walking into.",
+      "text": "All right. Watch your footing. Half the exterior cameras are out, so I can't see what you're walking into.",
       "shot": "entrance",
-      "pause": 2
+      "pause": 3.2,
+      "minimumWalkSeconds": 10.8
     },
     {
       "id": "inside",
-      "text": "Okay. I have your entry confirmation. You should be somewhere near the public concourse. The circuit locations are on the job sheet. Check your first panel and send me the reading before you reset anything.",
+      "text": "Okay. I have your entry confirmation. You should be somewhere near the public concourse. I'm afraid I don't have the exact locations of each circuit, but I know they're on the main floor - they shouldn't be too difficult to find.",
       "shot": "keypad",
       "pause": 1.5
     },
@@ -61,13 +56,7 @@
       "id": "promise",
       "text": "For the record, I don't love that they sent one person out here. But it should be straightforward. A few checks, three circuits, elevator test, and you're done. I'll be right here.",
       "shot": "inside",
-      "pause": 2.3
-    },
-    {
-      "id": "direction",
-      "text": "If you lose your way, check the directory. I know they changed the store layouts a few times, but the main service markings should still be there. You don't have to rush. I'd rather get one good reading than three guesses.",
-      "shot": "interiorWide",
-      "pause": 2.2
+      "pause": 1.6
     }
   ]
 }
