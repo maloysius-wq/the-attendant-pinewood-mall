@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: node scripts/render-opening-voice-v202.mjs
       - run: |
           git config user.name "github-actions[bot]"
