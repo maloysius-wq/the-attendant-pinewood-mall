@@ -17,7 +17,7 @@ for(const line of script.lines){
   'Final caption not reached at voice end '+line.id);
 }
 const p=readFileSync('opening/phone-v45.js','utf8');
-const intro=readFileSync('opening/intro.js','utf8');
+const intro=readFileSync('opening/intro-v65.js','utf8');
 assert(p.includes("camera.add(this.root)")&&p.includes("state=f>=.77?'confirmed':'pending'"),
  'Handheld device must be camera-attached and show a check-in confirmation');
 assert(intro.includes('this.audio.currentTime')&&intro.includes('captionAt(this.captionTrack'),
