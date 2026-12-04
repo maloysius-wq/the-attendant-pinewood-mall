@@ -198,9 +198,46 @@ export function installChapter1StealthV139(game){
    testRetailCabinetsV186(){
     if(game.levelIndex!==0||!game.running||game.modal)throw Error('Chapter 1 must be playing');
     const p=game.controls.yaw.position,old=p.clone(),oldYaw=game.controls.yaw.rotation.y,oldPitch=game.controls.pitch.rotation.x,out=[];
-    try{for(const [model,binding] of cabinetBindings){const e=binding.entry;if(!e)continue;const {x,z}=e.approach;p.set(x,1.7,z);game.controls.yaw.rotation.y=Math.atan2(x-e.center.x,z-e.center.z);game.controls.pitch.rotation.x=-.12;game.camera.updateWorldMatrix(true,false);game.updateInteraction();const aimed=game.interactTarget===model,standable=game.world.canStand(x,z);let hidden=false,exited=false,exitStandable=false,opening=null;
-      if(aimed&&standable){game.interact();game.updateHide(.25);model.updateWorldMatrix(true,true);opening=[binding.left.rotation.y,binding.right.rotation.y];game.updateHide(1.25);hidden=!!game.playerHidden;if(hidden){game.interact();game.updateHide(1.25);exited=!game.playerHidden;exitStandable=game.world.canStand(p.x,p.z);}}
-      out.push({id:e.id,room:e.room,aimed,standable,hidden,exited,exitStandable,opening,outwardSigns:[binding.finish.left.sign,binding.finish.right.sign],finish:binding.finish.material});
+    const colliders=game.mallLayoutV70?.colliders;
+    if(!Array.isArray(colliders)||!colliders.length)throw Error('V205 actual gameplay colliders unavailable');
+    // QA only: use the real source doors, real camera and native updateHide at
+    // 60 Hz. AABB contacts are conservative candidates, not mesh intersections.
+    const dt=1/60,steps=90,box=new THREE.Box3(),overlap=(a,b)=>a.min.x<b.maxX-.01&&a.max.x>b.minX+.01&&a.min.z<b.maxZ-.01&&a.max.z>b.minZ+.01;
+    try{for(const [model,binding] of cabinetBindings){
+      const e=binding.entry;if(!e)continue;
+      const {x,z}=e.approach;p.set(x,1.7,z);game.controls.yaw.rotation.y=Math.atan2(x-e.center.x,z-e.center.z);game.controls.pitch.rotation.x=-.12;game.camera.updateWorldMatrix(true,false);game.updateInteraction();
+      const aimed=game.interactTarget===model,standable=game.world.canStand(x,z);
+      let hidden=false,exited=false,exitStandable=false,opening=null,frames=0,maxAngles=[0,0],finite=true,minCameraDistance=Infinity;
+      const restingContacts=new Set(),sweptContacts=new Set(),sweepByPhase={enter:new Set(),exit:new Set()};
+      const obstacles=colliders.filter(c=>c.id!==e.id);
+      function sample(phase){
+       model.updateWorldMatrix(true,true);
+       const doors=[binding.left,binding.right];
+       for(let i=0;i<2;i++){
+        const door=doors[i],angle=door.rotation.y;
+        box.setFromObject(door);
+        if(![angle,box.min.x,box.min.y,box.min.z,box.max.x,box.max.y,box.max.z,p.x,p.y,p.z].every(Number.isFinite)){finite=false;continue;}
+        if(Math.abs(angle)>Math.abs(maxAngles[i]))maxAngles[i]=angle;
+        const hits=obstacles.filter(c=>overlap(box,c));
+        for(const c of hits){const id=String(c.id??c.kind??'unknown');if(phase==='rest')restingContacts.add(id);else{sweptContacts.add(id);sweepByPhase[phase].add(id);}}
+        if(phase!=='rest')minCameraDistance=Math.min(minCameraDistance,Math.hypot(Math.max(box.min.x-p.x,0,p.x-box.max.x),Math.max(box.min.z-p.z,0,p.z-box.max.z)));
+       }
+       if(phase!=='rest')frames++;
+      }
+      sample('rest');
+      if(aimed&&standable){
+       game.interact();
+       for(let n=0;n<steps;n++){game.updateHide(dt);sample('enter');if(n===14)opening=[binding.left.rotation.y,binding.right.rotation.y];}
+       hidden=!!game.playerHidden;
+       if(hidden){
+        game.interact();
+        for(let n=0;n<steps;n++){game.updateHide(dt);sample('exit');}
+        exited=!game.playerHidden;exitStandable=game.world.canStand(p.x,p.z);
+       }
+      }
+      const finalAngles=[binding.left.rotation.y,binding.right.rotation.y],outwardSigns=[binding.finish.left.sign,binding.finish.right.sign];
+      if(hidden&&exited&&(!finite||frames!==2*steps||maxAngles.some((v,i)=>Math.abs(v)<.05||Math.sign(v)!==outwardSigns[i])||finalAngles.some(v=>Math.abs(v)>.02)))throw Error('V205 native cabinet animation failed '+e.id+' '+JSON.stringify({frames,finite,maxAngles,finalAngles}));
+      out.push({id:e.id,room:e.room,aimed,standable,hidden,exited,exitStandable,opening,outwardSigns,finish:binding.finish.material,sweep:{frames,dt,finite,maxAngles,finalAngles,minCameraDistance:Number.isFinite(minCameraDistance)?minCameraDistance:null,restingContacts:[...restingContacts],sweptContacts:[...sweptContacts],newContacts:[...sweptContacts].filter(id=>!restingContacts.has(id)),enterContacts:[...sweepByPhase.enter],exitContacts:[...sweepByPhase.exit]}});
     }}finally{p.copy(old);game.controls.yaw.rotation.y=oldYaw;game.controls.pitch.rotation.x=oldPitch;game.camera.updateWorldMatrix(true,false);}return out;
    },
    viewRealCabinetForTest(){
