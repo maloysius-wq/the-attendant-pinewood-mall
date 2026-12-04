@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'mall/attendant-runtime-v184.js'
+      - 'mall/hiding-cabinet-v201.js'
+      - 'mall/chapter1-stealth-v139.js'
+      - 'mall/retail-checkout-v188.js'
       - 'mall/attendant-rules-v184.mjs'
       - 'scripts/test-attendant-v184.mjs'
       - 'scripts/smoke-attendant-v184.mjs'

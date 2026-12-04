@@ -3,6 +3,7 @@
  * The game's original cabinet/decoy/Attendant mechanics remain authoritative.
  */
 import * as THREE from '../vendor/three/build/three.module.js';
+import {configureCabinetV201} from './hiding-cabinet-v201.js';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
 import {CHAPTER1_STEALTH_V139,chooseDistantRevealV139} from './chapter1-stealth-plan-v139.mjs';
 const SOURCE=FURNISHINGS_V69.fixtures.find(f=>f.id===CHAPTER1_STEALTH_V139.cabinet.id);
@@ -65,7 +66,8 @@ export function installChapter1StealthV139(game){
   // Current scene visibility and genuine door nodes are required; never revive
   // retired geometry or manufacture a second collider.
   cabinetBindings.clear();
-  cabinetBindings.set(model,{left,right,logical});
+  const finish=configureCabinetV201(model,left,right);logical.userData.hingeL=finish.left;logical.userData.hingeR=finish.right;
+  cabinetBindings.set(model,{left,right,logical,finish});
   for(const fixture of FURNISHINGS_V69.fixtures){
    if(fixture.id===SOURCE.id||fixture.role!=='cabinet'||fixture.model!==SOURCE.model)continue;
    const candidate=game.mallV70.group.getObjectByName('furnished_'+fixture.id,true);
@@ -84,7 +86,8 @@ export function installChapter1StealthV139(game){
    candidate.userData.type='cabinet';
    if(!game.world.interactables.includes(candidate))game.world.interactables.push(candidate);
    l.rotation.y=0;r.rotation.y=0;
-   cabinetBindings.set(candidate,{left:l,right:r,logical:proxy});
+   const finish=configureCabinetV201(candidate,l,r);proxy.userData.hingeL=finish.left;proxy.userData.hingeR=finish.right;
+   cabinetBindings.set(candidate,{left:l,right:r,logical:proxy,finish});
   }
   for(const entry of game.mallV70.authored?.retailHidingV186||[]){
    const candidate=entry.model,l=candidate.getObjectByName('doorLeft',true),r=candidate.getObjectByName('doorRight',true);
@@ -92,7 +95,8 @@ export function installChapter1StealthV139(game){
    const proxy=new THREE.Group();proxy.name='v186_logical_cabinet_'+entry.id;proxy.position.set(entry.center.x,0,entry.center.z);proxy.rotation.y=entry.yaw;
    proxy.userData={type:'cabinet',hingeL:l,hingeR:r,open:0,sourceId:entry.id};
    if(!game.world.interactables.includes(candidate))game.world.interactables.push(candidate);
-   cabinetBindings.set(candidate,{left:l,right:r,logical:proxy,entry});
+   const finish=configureCabinetV201(candidate,l,r);proxy.userData.hingeL=finish.left;proxy.userData.hingeR=finish.right;
+   cabinetBindings.set(candidate,{left:l,right:r,logical:proxy,entry,finish});
   }
  };
  const origEnter=game.enterCabinet;
@@ -173,7 +177,7 @@ export function installChapter1StealthV139(game){
  game.resetState=function(...args){const result=origReset.apply(this,args);resetPhase();return result;};
  const snapshot=()=>({
   version:139,chapter:game.levelIndex+1,attached:!!sourceModel,
-  cabinets:[...cabinetBindings].map(([model,binding])=>({id:binding.logical.userData.sourceId,interactive:game.world.interactables.includes(model),position:binding.logical.position.toArray(),room:binding.entry?.room??model.userData.roomId,approach:binding.entry?.approach??null})),
+  cabinets:[...cabinetBindings].map(([model,binding])=>({id:binding.logical.userData.sourceId,interactive:game.world.interactables.includes(model),position:binding.logical.position.toArray(),room:binding.entry?.room??model.userData.roomId,approach:binding.entry?.approach??null,finish:{outward:binding.finish?.outward,material:binding.finish?.material}})),
   cabinet:{id:SOURCE.id,source:SOURCE.model,
    interactive:!!sourceModel&&game.world.interactables.includes(sourceModel),
    leftDoorY:doorLeft?.rotation.y??null,rightDoorY:doorRight?.rotation.y??null},
@@ -194,9 +198,9 @@ export function installChapter1StealthV139(game){
    testRetailCabinetsV186(){
     if(game.levelIndex!==0||!game.running||game.modal)throw Error('Chapter 1 must be playing');
     const p=game.controls.yaw.position,old=p.clone(),oldYaw=game.controls.yaw.rotation.y,oldPitch=game.controls.pitch.rotation.x,out=[];
-    try{for(const [model,binding] of cabinetBindings){const e=binding.entry;if(!e)continue;const {x,z}=e.approach;p.set(x,1.7,z);game.controls.yaw.rotation.y=Math.atan2(x-e.center.x,z-e.center.z);game.controls.pitch.rotation.x=-.12;game.camera.updateWorldMatrix(true,false);game.updateInteraction();const aimed=game.interactTarget===model,standable=game.world.canStand(x,z);let hidden=false,exited=false,exitStandable=false;
-      if(aimed&&standable){game.interact();game.updateHide(1.25);hidden=!!game.playerHidden;if(hidden){game.interact();game.updateHide(1.25);exited=!game.playerHidden;exitStandable=game.world.canStand(p.x,p.z);}}
-      out.push({id:e.id,room:e.room,aimed,standable,hidden,exited,exitStandable});
+    try{for(const [model,binding] of cabinetBindings){const e=binding.entry;if(!e)continue;const {x,z}=e.approach;p.set(x,1.7,z);game.controls.yaw.rotation.y=Math.atan2(x-e.center.x,z-e.center.z);game.controls.pitch.rotation.x=-.12;game.camera.updateWorldMatrix(true,false);game.updateInteraction();const aimed=game.interactTarget===model,standable=game.world.canStand(x,z);let hidden=false,exited=false,exitStandable=false,opening=null;
+      if(aimed&&standable){game.interact();game.updateHide(.25);model.updateWorldMatrix(true,true);opening=[binding.left.rotation.y,binding.right.rotation.y];game.updateHide(1.25);hidden=!!game.playerHidden;if(hidden){game.interact();game.updateHide(1.25);exited=!game.playerHidden;exitStandable=game.world.canStand(p.x,p.z);}}
+      out.push({id:e.id,room:e.room,aimed,standable,hidden,exited,exitStandable,opening,outwardSigns:[binding.finish.left.sign,binding.finish.right.sign],finish:binding.finish.material});
     }}finally{p.copy(old);game.controls.yaw.rotation.y=oldYaw;game.controls.pitch.rotation.x=oldPitch;game.camera.updateWorldMatrix(true,false);}return out;
    },
    viewRealCabinetForTest(){
