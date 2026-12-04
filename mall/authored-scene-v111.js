@@ -9,6 +9,7 @@ import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {mountSharedArchitectureV164,localArchitectureCandidateV164} from './architecture-shared-v164.js';
 import {renderPinewoodV69} from './render-shell-v69.js';
+import {auditFloorContactsV204} from './floor-depth-v204.mjs';
 import {mountPublicDressingV203} from './public-dressing-v203.js';
 import {mountRetailCheckoutsV188} from './retail-checkout-v188.js';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
@@ -230,6 +231,10 @@ export async function renderAuthoredPinewoodV111({scene,chapter=1,frontWallReady
   if(authored.source==='published'){
    const started=performance.now();dressing=await mountPublicDressingV203(composed);composed.publicDressingV203=dressing;composed.loadStagesV167.publicDressingMs=performance.now()-started;
    if(typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_PUBLIC_DRESSING_V203_QA__=dressing.manifest;
+  }
+  if(authored.source==='published'){
+   composed.floorDepthV204=auditFloorContactsV204(composed);
+   if(typeof window!=='undefined'&&['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('architectureQA'))window.__PINEWOOD_FLOOR_V204_QA__=composed.floorDepthV204;
   }
   composed.loadStagesV167.architectureMs=performance.now()-architectureStart;
   composed.loadStagesV167.totalMs=performance.now()-loadStart;

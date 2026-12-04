@@ -8,6 +8,8 @@ import {RoundedBoxGeometry} from '../vendor/three/examples/jsm/geometries/Rounde
 import {buildGameplayLayoutV70} from './gameplay-layout-v70.mjs';
 import {applyAuthoredCollidersV111} from './authored-colliders-v111.mjs';
 import {panelApproachV177} from './chapter1-wall-panels-v141.mjs';
+import {planMassageClusterV204} from './massage-cluster-v204.mjs';
+import {FLOOR_PROP_GAP_V204, floorHeightV204} from './floor-depth-v204.mjs';
 import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 const E='assets/vendor/builder/models/era-v87/',V='assets/vendor/builder/vestibule-v98/models/',F='assets/vendor/builder/models/furniture-kit/',R='assets/vendor/builder/models/retro-arcade-and-mall-1989/three-d-retro-arcade-and-mall-1989-retro-arcade-and-mall-1989-';
 const ASSETS={magazines:E+'period-magazines.glb',rubble:E+'tile-rubble-pile.glb',bin:E+'spilled-trash-can.glb',payphones:R+'payphone-bank-101247c7.glb',cart:V+'utility-push-cart.glb',cone:V+'weathered-traffic-cone.glb',toolchest:V+'rolling-tool-chest.glb',box:F+'kenney-furniture-kit-cardboardboxopen.glb',computer:E+'retro-crt-pc-1990s.glb'};
@@ -49,10 +51,10 @@ export async function mountPublicDressingV203(building){
  function place(id,kind,room,o,x,z,condition='weathered',asset=null){
   const candidates=[];for(const dx of [0,-.65,.65,-1.3,1.3,-2,2,-3,3,-4,4])for(const dz of [0,-.65,.65,-1.3,1.3,-2,2,-3,3,-4,4])candidates.push({x:x+dx,z:z+dz,d:Math.hypot(dx,dz)});
   candidates.sort((a,b)=>a.d-b.d);let b,spot;
-  for(const p of candidates){b=ground(o,p.x,p.z);if(allowed(b,room)){spot=p;break;}}
+  for(const p of candidates){b=ground(o,p.x,p.z,(floorHeightV204(layout.shell.floorPlates,p.x,p.z)??0)+FLOOR_PROP_GAP_V204);if(allowed(b,room)){spot=p;break;}}
   if(!spot){omitted.push({id,reason:'no safe footprint'});return null;}
   o.name=id;root.add(o);groups.push(o);const collider=footprint(b,id);layout.colliders.push(collider);extra.push(collider);
-  solids.push({id,kind,room,condition,asset,position:[spot.x,spot.z],size:b.getSize(new THREE.Vector3()).toArray(),grounded:Math.abs(b.min.y)<.005,collision:true,bounds:collider});return o;
+  solids.push({id,kind,room,condition,asset,position:[spot.x,spot.z],size:b.getSize(new THREE.Vector3()).toArray(),grounded:Math.abs(b.min.y-FLOOR_PROP_GAP_V204)<.001,baseY:b.min.y,collision:true,bounds:collider});return o;
  }
  function chair(id,broken,yaw){
   const g=new THREE.Group();g.rotation.y=yaw;const seat=broken?brown:vinyl;
@@ -97,12 +99,25 @@ export async function mountPublicDressingV203(building){
   place('v203_vestibule_tool_chest','maintenance-storage','service_vestibule',fit('toolchest',1.04,.86,.63,Math.PI/2),15.2,-38.3,'weathered',ASSETS.toolchest);
   place('v203_vestibule_cone','maintenance-cone','service_vestibule',fit('cone',.64,.43,.43),15.1,-24.1,'scuffed',ASSETS.cone);
   place('v203_vestibule_cart','maintenance-cart','service_vestibule',fit('cart',1.06,1.0,.72,Math.PI/2),15.0,-40.0,'abandoned',ASSETS.cart);
-  for(const [i,room,x,z,yaw,broken]of [[0,'boarded_lobby',-3,-33,Math.PI,false],[1,'central_gallery',-7.6,-49,Math.PI/2,true],[2,'west_gallery',-23.7,-68,Math.PI/2,false],[3,'east_gallery',23.8,-90,-Math.PI/2,true],[4,'central_gallery',-3.5,-96,0,false]]){
-   place('v203_massage_'+i,'massage',room,chair(i,broken,yaw),x,z,broken?'broken':'disconnected');await checkpoint();
-  }
   place('v203_island_watch','retail-island','west_gallery',island('WATCH STOP','BATTERIES / REPAIRS',true,Math.PI/2),-24,-87.6,'broken display');
   place('v203_island_gifts','retail-island','east_gallery',island('GIFT WRAP','CARDS & RIBBON',false,-Math.PI/2),24,-73,'closed');
   place('v203_island_accessories','retail-island','central_gallery',island('PHONE STOP','CASES / ACCESSORIES',true,Math.PI),-3.3,-48,'stripped');
+  // Keep the group intact: plan all four real models at once, with a
+  // clear approach aisle on BOTH facing sides. Never scatter a fallback.
+  const chairs=[0,1,2,3].map(i=>chair(i,i===1||i===2,i<2?0:Math.PI));
+  const chairBoxes=chairs.map(o=>footprint(ground(o,0,0,FLOOR_PROP_GAP_V204),'probe'));
+  const chairSize={w:Math.max(...chairBoxes.map(b=>b.maxX-b.minX)),d:Math.max(...chairBoxes.map(b=>b.maxZ-b.minZ))};
+  const cluster=planMassageClusterV204(layout,chairSize,protectedSites);
+  if(!cluster)throw Error('V204 no safe complete four-chair seating pocket');
+  for(let i=0;i<4;i++){
+   const p=cluster.chairs[i],o=chairs[i],id='v204_massage_'+i;
+   o.rotation.y=p.yaw;
+   const b=ground(o,p.x,p.z,(floorHeightV204(layout.shell.floorPlates,p.x,p.z)??0)+FLOOR_PROP_GAP_V204);
+   const collider=footprint(b,id);
+   if(!allowed(b,cluster.room)||layout.colliders.some(c=>intersect(c,collider,.12)))throw Error('V204 measured chair violates planned clearance '+id);
+   o.name=id;root.add(o);groups.push(o);extra.push(collider);layout.colliders.push(collider);
+   solids.push({id,kind:'massage',cluster:'v204_massage_station',room:cluster.room,condition:i===1||i===2?'broken':'disconnected',position:[p.x,p.z],yaw:p.yaw,size:b.getSize(new THREE.Vector3()).toArray(),baseY:b.min.y,grounded:Math.abs(b.min.y-FLOOR_PROP_GAP_V204)<.001,collision:true,bounds:collider});
+  }
   // Make the locked observation office read as a real abandoned reception:
   // fit the already-vendored CRT to the actual existing desk surface.
   const desk=building.group.getObjectByName('cc0_checkpoint_counter_desk');
@@ -143,16 +158,16 @@ export async function mountPublicDressingV203(building){
   const plane=new THREE.PlaneGeometry(1,1);geometries.add(plane);
   for(const [room,count]of [['boarded_lobby',60],['service_vestibule',22],['central_gallery',28],['west_gallery',28],['east_gallery',28]]){
    const r=layout.rooms.find(x=>x.id===room),random=rnd(room.length*147+count),batches=types.map(()=>[]),dummy=new THREE.Object3D();
-   for(let i=0;i<count;i++){const x=r.x1+.42+random()*(r.x2-r.x1-.84),z=r.z1+.42+random()*(r.z2-r.z1-.84);if(!layout.canStand(x,z,.08))continue;if(room==='service_vestibule'&&x<11.22||room==='service_vestibule'&&x>13.48)continue;const kind=i%types.length,s=kind<4?.14+random()*.20:.36+random()*.88;dummy.position.set(x,.009+(i%3)*.001,z);dummy.rotation.set(-Math.PI/2,0,random()*Math.PI*2);dummy.scale.set(s,s*(kind===0?1.8:.72+random()*.65),1);dummy.updateMatrix();batches[kind].push(dummy.matrix.clone());}
+   for(let i=0;i<count;i++){const x=r.x1+.42+random()*(r.x2-r.x1-.84),z=r.z1+.42+random()*(r.z2-r.z1-.84);if(!layout.canStand(x,z,.08))continue;if(room==='service_vestibule'&&x<11.22||room==='service_vestibule'&&x>13.48)continue;const kind=i%types.length,s=kind<4?.14+random()*.20:.36+random()*.88;dummy.position.set(x,(floorHeightV204(layout.shell.floorPlates,x,z)??0)+.012+(i%7)*.001,z);dummy.rotation.set(-Math.PI/2,0,random()*Math.PI*2);dummy.scale.set(s,s*(kind===0?1.8:.72+random()*.65),1);dummy.updateMatrix();batches[kind].push(dummy.matrix.clone());}
    batches.forEach((items,i)=>{if(!items.length)return;const o=new THREE.InstancedMesh(plane,floorMats[i],items.length);o.name='v203_floor_'+room+'_'+types[i];items.forEach((m,k)=>o.setMatrixAt(k,m));o.instanceMatrix.needsUpdate=true;o.receiveShadow=true;root.add(o);groups.push(o);scatter.push({room,kind:types[i],count:items.length});});
   }
   // Low debris piles (below ankle height) are cosmetic, never ghost solid
   // furniture, and avoid the protected circulation path.
   for(const [i,room,x,z,key]of [[0,'boarded_lobby',-13.1,-35.8,'magazines'],[1,'boarded_lobby',-5.9,-29.2,'rubble'],[2,'service_vestibule',12.9,-34.7,'magazines'],[3,'west_gallery',-25.6,-90.2,'magazines'],[4,'east_gallery',26,-81.4,'rubble']]){
-   if(!layout.canStand(x,z,.23))continue;const o=fit(key,.075,.55,.55,.71*i),b=ground(o,x,z,.003);o.name='v203_floor_prop_'+i;root.add(o);groups.push(o);scatter.push({room,kind:key,count:1,asset:ASSETS[key],grounded:b.min.y<.01});
+   if(!layout.canStand(x,z,.23))continue;const o=fit(key,.075,.55,.55,.71*i),b=ground(o,x,z,(floorHeightV204(layout.shell.floorPlates,x,z)??0)+FLOOR_PROP_GAP_V204);o.name='v203_floor_prop_'+i;root.add(o);groups.push(o);scatter.push({room,kind:key,count:1,asset:ASSETS[key],grounded:Math.abs(b.min.y-FLOOR_PROP_GAP_V204)<.001,baseY:b.min.y});
   }
   building.authored.publicDressingV203=extra;
-  const manifest={version:203,solids,posters,scatter,supports,omitted,resources:{groups:groups.length,materials:materials.size,geometries:geometries.size,textures:textures.size,addedLights:0}};
+  const manifest={version:204,cluster,solids,posters,scatter,supports,omitted,resources:{groups:groups.length,materials:materials.size,geometries:geometries.size,textures:textures.size,addedLights:0}};
   return {manifest,renderGroups:groups,dispose(){root.removeFromParent();for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();}};
  }catch(e){root.removeFromParent();for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();throw e;}
 }
