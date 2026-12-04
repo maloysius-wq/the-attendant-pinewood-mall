@@ -23,6 +23,6 @@ export function installLoadingRenderGateV194(game,composer,doc=globalThis.docume
   try{return original.apply(this,args);}
   finally{stats.rendered++;stats.lastRenderMs=performance.now()-start;stats.maxRenderMs=Math.max(stats.maxRenderMs,stats.lastRenderMs);}
  };
- game.loadingRenderV194={getState:()=>({...stats,loading:isLoading(),mode:composer?'composer':'renderer'})};
+ game.loadingRenderV194={renderForWarmup(){if(!isLoading())throw Error('V202 warmup must be covered by loading screen');return original.apply(target,composer?[0]:[game.scene,game.camera]);},getState:()=>({...stats,loading:isLoading(),mode:composer?'composer':'renderer'})};
  return game.loadingRenderV194;
 }

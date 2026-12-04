@@ -1,0 +1,1 @@
+VCR OSD Mono by Riciery Leal, exact same repository-local font as Dead Channel (`public/fonts/VCR_OSD_MONO_1.001.ttf`). Source https://www.dafont.com/vcr-osd-mono.font (100% Free; Dead Channel records author confirmation of commercial use). Local file only. SHA-1 Git blob dcca687a434d5c7b6a3027e65e0b7d8728b25c71.

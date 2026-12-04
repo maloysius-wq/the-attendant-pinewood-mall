@@ -31,8 +31,11 @@ const assertFixed=s=>{assert.equal(s.weather.detail,'deep-analog');assert.deepEq
 assertFixed(a);assert.ok(a.graphics.sharedLinearComposite);assert.ok(a.graphics.atmosphereSurfaces>0);assert.ok(a.graphics.detailCalls.worldAtmosphere>0);
 const p=await shot(0,.65,'phone');assertFixed(p);assert.ok(p.graphics.detailCalls.phone>0);
 const c=await shot(1,.4,'clock');assertFixed(c);assert.ok(c.graphics.detailCalls.world>0);
-const l=await shot(5,.75,'rainy-lot');assertFixed(l);assert.ok(l.weather.storm.visible);assert.ok(l.graphics.detailCalls.worldAtmosphere>0);
-const k=await shot(7,.91,'keypad');assertFixed(k);assert.ok(k.graphics.detailCalls.world>0);
-const indoor=await shot(9,.6,'inside');assert.equal(indoor.weather.storm.visible,false);assert.equal(indoor.weather.fog,.012);assertFixed(indoor);
+const l=await shot(4,.75,'rainy-lot');assertFixed(l);assert.ok(l.weather.storm.visible);assert.ok(l.graphics.detailCalls.worldAtmosphere>0);
+const k=await shot(6,.91,'keypad');assertFixed(k);assert.ok(k.graphics.detailCalls.world>0);
+const indoor=await shot(8,.6,'inside');assert.equal(indoor.weather.storm.visible,false);assert.equal(indoor.weather.fog,.012);assertFixed(indoor);
+const end=await shot(8,.97,'concourse-reveal');assertFixed(end);assert.ok(end.eye.innerDoorOpen>.9);
+const final=await page.evaluate(()=>{const q=window.__PINEWOOD_OPENING_V34__;return {total:q.total,position:q.cameraPosition,door:q.vestibuleInnerDoorV112,visibility:q.performanceV166.visibility,font:getComputedStyle(document.getElementById('pwm-caption')).fontFamily,caption:document.getElementById('pwm-caption').textContent};});
+assert.equal(final.total,9);assert.deepEqual(final.position,[10,1.7,-41.4]);assert.ok(final.door.openFraction>.9&&final.visibility.concourseVisible);assert.match(final.font,/Pinewood VCR OSD/);console.log('V202_FINAL_FILM '+JSON.stringify(final));
 assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);console.log('V178_PASS');
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}

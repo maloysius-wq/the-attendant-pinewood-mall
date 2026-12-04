@@ -1,4 +1,5 @@
 /* THE CALL: scoped pre-game cinematic HUD; no style changes to the live runtime. */
+@font-face{font-family:'Pinewood VCR OSD';src:url('./fonts/VCR_OSD_MONO_1.001.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 #pwm-opening{position:fixed;inset:0;z-index:2000;overflow:hidden;-webkit-user-select:none;user-select:none;background:#071018;color:#ebe9df;font-family:Arial,Helvetica,sans-serif;isolation:isolate}
 #pwm-opening[hidden],#pwm-opening [hidden]{display:none!important}
 #pwm-opening .pwm-render,#pwm-opening .pwm-render canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -16,8 +17,8 @@
 #pwm-opening .pwm-caption-area{position:absolute;z-index:3;bottom:11.2vh;left:50%;transform:translateX(-50%);width:min(820px,88%);text-align:center;pointer-events:none}
 /* Shift dialogue aside while the player actually uses the handheld app. */
 #pwm-opening[data-phone-raised="true"] .pwm-caption-area{left:29%;width:min(650px,53vw)}
-#pwm-opening .pwm-caption-label{display:inline-block;padding:6px 12px;margin-bottom:2px;border:1px solid rgba(189,227,207,.25);border-bottom:0;background:rgba(8,20,23,.82);font-size:11px;font-weight:700;letter-spacing:.17em;color:#b1d9ca}
-#pwm-opening .pwm-caption{min-height:66px;padding:12px 24px 15px;background:rgba(2,8,10,.84);border:1px solid rgba(189,227,207,.25);font-size:clamp(16px,2vw,22px);line-height:1.45;color:#f5f0e6;text-shadow:0 1px 2px black}
+#pwm-opening .pwm-caption-label{display:none}
+#pwm-opening .pwm-caption{display:inline-block;max-width:100%;box-sizing:border-box;padding:.18em .38em;background:rgba(0,0,0,.96);color:#f1f5e9;box-shadow:0 0 .35em rgba(240,246,226,.18);font:400 clamp(15px,1.8vw,23px)/1.28 'Pinewood VCR OSD','Courier New',monospace;letter-spacing:.015em;text-transform:uppercase;white-space:normal;overflow-wrap:normal;text-shadow:0 0 .1em rgba(0,0,0,.6)}
 #pwm-opening.pwm-hide-captions .pwm-caption-area{display:none}
 #pwm-opening .pwm-timebar{position:absolute;z-index:4;bottom:6.5vh;left:0;right:0;height:4px;background:rgba(195,192,168,.15)}
 #pwm-opening .pwm-progress{height:100%;width:0;background:#a5c9b2;transition:width .12s linear}
@@ -33,7 +34,7 @@
  #pwm-opening .pwm-preview-note{display:none}
  #pwm-opening .pwm-caption-area{bottom:11%;width:91%}
  #pwm-opening[data-phone-raised="true"] .pwm-caption-area{left:50%;top:19vh;bottom:auto;width:91%}
- #pwm-opening .pwm-caption{min-height:65px;padding:9px 12px;font-size:16px}
+ #pwm-opening .pwm-caption{padding:.18em .38em;font-size:16px}
  #pwm-opening .pwm-footer{display:none}
 }
 @media(prefers-reduced-motion:reduce){#pwm-opening .pwm-grain{display:none}#pwm-opening .pwm-progress{transition:none}}

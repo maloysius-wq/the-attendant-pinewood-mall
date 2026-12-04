@@ -44,7 +44,7 @@
       "text": "All right. Watch your footing. Half the exterior cameras are out, so I can't see what you're walking into.",
       "shot": "entrance",
       "pause": 3.2,
-      "minimumWalkSeconds": 10.8
+      "minimumWalkSeconds": 7.1
     },
     {
       "id": "inside",
