@@ -4,6 +4,7 @@
  * moments, and damp walking transitions instead of whip-panning to targets.
  */
 import * as THREE from '../vendor/three/build/three.module.js';
+import {StrideV200,cinematicStepLengthV200} from '../mall/stride-v200.mjs';
 import {CAR_DOOR_OPEN_PHASE} from './cinematic-sfx-cues-v82.mjs?v=83-door5';
 import {VESTIBULE_HANDOFF_V112} from '../mall/vestibule-handoff-v112.mjs';
 const vec=a=>new THREE.Vector3(...a);
@@ -122,7 +123,7 @@ const indoor=new Set(['promise','direction']);
 export class HumanCameraRig{
  constructor(){
   this.eye=vec(E.driver);this.focus=vec(G.ahead);
-  this.prevEye=vec(E.driver);this.distance=0;this.initialized=false;
+  this.prevEye=vec(E.driver);this.strideV200=new StrideV200();this.initialized=false;
   this.lastCue='';this.lastElapsed=0;
  }
  sample(id,elapsed,duration,dt,{reducedMotion=false,paused=false}={}){
@@ -155,16 +156,18 @@ export class HumanCameraRig{
   const locomotion=!jump&&WALK_CUES.has(id)&&horizontal>.0003&&!(id==='owner'&&(phase<.37||this.eye.y<1.62))&&!(id==='direction'&&phase>=.78);
   const stepDistance=locomotion?Math.min(horizontal,.32):0;
   const walkSpeed=locomotion&&dt>.0001?Math.min(3.0,horizontal/dt):0;
-  this.distance+=locomotion?Math.min(horizontal,.055):0;
+  if(jump)this.strideV200.reset();
+  const stride=this.strideV200.advance(stepDistance,cinematicStepLengthV200(walkSpeed),dt,{moving:locomotion&&walkSpeed>=.18,amplitude:.017});
   this.prevEye.copy(this.eye);this.lastCue=id;this.lastElapsed=elapsed;
   const at=this.eye.clone(),look=this.focus.clone();
   if(!reducedMotion&&!paused&&!(id==='direction'&&phase>=.78)){
    // Driven by actual walked distance. No perpetual idle vertical bob.
    if(locomotion){
-    const step=this.distance*10.4;
-    at.y+=Math.sin(step)*.017+Math.sin(step*2)*.007;
-    at.x+=Math.sin(step)*.006;
-    look.y+=Math.cos(step)*.009;
+    const phase=2*Math.PI*stride.phase;
+    const sway=Math.sin(Math.PI*(this.strideV200.contacts%2+stride.phase))*stride.envelope;
+    at.y+=stride.offset;
+    at.x+=sway*.006;
+    look.y-=Math.cos(phase)*.009*stride.envelope;
    }else{
     const breath=Math.sin(elapsed*.94)*.0035;
     at.y+=breath;
@@ -194,7 +197,7 @@ export class HumanCameraRig{
   return{
    position:at,lookAt:look,doorOpen,
    rain:{car:clamp(carWeight,0,1),outside:clamp(exteriorWeight,0,1)},
-   isWalking:locomotion,stepDistance,walkSpeed,
+   isWalking:locomotion,stepDistance,walkSpeed,stepContactsV200:stride.contacts,stridePhaseV200:stride.phase,
    cue:id,phase,
    gazeTarget:look.toArray()
   };

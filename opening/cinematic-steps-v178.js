@@ -3,7 +3,7 @@ const urls=Array.from({length:4},(_,i)=>new URL('../assets/audio/cc0/footstep-'+
 export class CinematicStepsV178{
  constructor(ctx){this.ctx=ctx;this.cadence=new StepCadenceV178();this.buffers=[];this.active=new Set();this.log=[];this.closed=false;
  this.ready=ctx?Promise.all(urls.map(async url=>{const r=await fetch(url,{mode:'same-origin',cache:'force-cache'});if(!r.ok)throw Error('Local footstep '+r.status);return ctx.decodeAudioData(await r.arrayBuffer());})).then(b=>{if(!this.closed)this.buffers=b;return true;}).catch(e=>{this.error=String(e);return false;}):Promise.resolve(false);}
- update(pose,{scrubbing=false,inside=false}={}){const e=this.cadence.update({distance:pose.stepDistance,speed:pose.walkSpeed,walking:pose.isWalking,inside,scrubbing});
+ update(pose,{scrubbing=false,inside=false}={}){const e=this.cadence.update({distance:pose.stepDistance,speed:pose.walkSpeed,walking:pose.isWalking,inside,scrubbing,contacts:pose.stepContactsV200??null});
   if(!e||this.closed||this.ctx?.state!=='running'||!this.buffers[e.index])return;
   const source=this.ctx.createBufferSource(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();source.buffer=this.buffers[e.index];source.playbackRate.value=e.rate;
   filter.type='lowpass';filter.frequency.value=inside?3100:1850;gain.gain.value=e.gain*(inside?1:.87);
