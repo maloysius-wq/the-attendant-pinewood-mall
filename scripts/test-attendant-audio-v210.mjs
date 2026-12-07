@@ -17,3 +17,15 @@ test('actual finite wall reflections depend on source and listener direction',()
  const feet=reflectionPathsV211({...a,y:.18},b,walls,'step');assert.ok(feet.length&&feet.length<=2&&feet.every(x=>x.gain<=.15&&!x.late));
  assert.equal(reflectionPathsV211({...a,z:-80},b,walls,'step').length,0);
 });
+
+import {SOUND_V210} from '../mall/attendant-audio-rules-v210.mjs';
+import {clearerThudsV212} from '../mall/attendant-footstep-tone-v212.mjs';
+test('footstep-only gain rises exactly 25 percent, voice/range stay fixed',()=>{
+ assert.ok(Math.abs(SOUND_V210.walkGain/.67-1.25)<1e-10);assert.ok(Math.abs(SOUND_V210.runGain/.84-1.25)<1e-10);
+ assert.equal(SOUND_V210.screamGain,.74);assert.equal(SOUND_V210.attackGain,.58);assert.equal(SOUND_V210.idleGain,.32);assert.equal(SOUND_V210.rolloff,1.25);
+});
+test('two original impact windows retain duration and RMS; restore recorded upper band',()=>{
+ const sr=24000,raw=new Float32Array(sr*2),legacy=new Float32Array(raw.length);
+ for(const start of [.3,1.3])for(let j=0;j<sr*.28;j++){const i=Math.round(start*sr)+j,e=Math.exp(-j/(sr*.075));legacy[i]=.35*Math.sin(j*2*Math.PI*95/sr)*e;raw[i]=legacy[i]+.14*Math.sin(j*2*Math.PI*740/sr)*e;}
+ const t=clearerThudsV212(raw,legacy,sr);assert.equal(t.steps.length,2);for(const c of t.clarity){assert.ok(c.newUpper>c.oldUpper);assert.ok(Math.abs(c.newRms/c.oldRms-1)<.001);assert.ok(c.peak<.8);}
+});
