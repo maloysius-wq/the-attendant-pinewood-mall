@@ -1,3 +1,4 @@
+import {fountainCollidersV213} from './collision-rules-v213.mjs';
 import {lobbyCollidersV180} from './entrance-lobby-v180.mjs';
 import {northServiceLiftOpeningV187} from './physical-shell-v67.mjs';
 import {retailRunBoundsV174} from './retail-runs-v174.mjs';
@@ -125,6 +126,7 @@ export function buildGameplayLayoutV70({chapter,level}={}){
  // 2D walk grid place a suspended player over an elevator or stair void.
  if(shell.lobbyV180)colliders.push(...lobbyCollidersV180(shell.lobbyV180));
  for(const f of shell.retailRunsV174||[])colliders.push({...retailRunBoundsV174(f),kind:'licensed-retail-run-v174',id:f.id});
+ if(activeLevel==='G')colliders.push(...fountainCollidersV213());
  const openings=activeLevel==='G'?
   [{id:'freight-shaft',...freightShaftOpeningV172()},
    {id:'north-service-lift-void',...northServiceLiftOpeningV187()}]:
