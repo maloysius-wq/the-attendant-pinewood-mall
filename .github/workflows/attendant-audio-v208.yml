@@ -1,0 +1,55 @@
+name: V208 acquire and audition Attendant recordings
+on:
+  push:
+    branches: ['review/v208-attendant-audio']
+    paths:
+      - 'review/attendant-v208/index.html'
+      - 'review/attendant-v208/preview.js'
+      - 'review/attendant-v208/sources.json'
+      - 'scripts/acquire-attendant-audio-v208.mjs'
+      - 'scripts/split-attendant-thuds-v208.py'
+      - 'scripts/smoke-attendant-audio-v208.mjs'
+      - '.github/workflows/attendant-audio-v208.yml'
+permissions:
+  contents: read
+concurrency:
+  group: attendant-audio-v208
+  cancel-in-progress: true
+jobs:
+  acquire:
+    if: github.ref == 'refs/heads/review/v208-attendant-audio'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check review/attendant-v208/preview.js
+          node --check scripts/acquire-attendant-audio-v208.mjs
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+          ffmpeg -version
+      - run: node scripts/acquire-attendant-audio-v208.mjs
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v208.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-attendant-audio-v208.mjs
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add review/attendant-v208/assets/
+          git commit -m 'V208: pin acquired and processed original CC0 recordings'
+          git push origin HEAD:review/v208-attendant-audio
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v208-audio-audition
+          path: |
+            review/attendant-v208/assets/
+            artifacts/v208/
+          retention-days: 14
