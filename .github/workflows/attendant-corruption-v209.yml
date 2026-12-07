@@ -1,0 +1,40 @@
+name: V209 destructive voice corruption verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'review/attendant-v208/index.html'
+      - 'review/attendant-v208/preview-v209.js'
+      - 'review/attendant-v208/corruption-v209.mjs'
+      - 'review/attendant-v208/thuds-v209.mjs'
+      - 'scripts/smoke-attendant-corruption-v209.mjs'
+      - '.github/workflows/attendant-corruption-v209.yml'
+permissions:
+  contents: read
+concurrency:
+  group: v209-corruption-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check review/attendant-v208/preview-v209.js
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v209.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-attendant-audio-v208.mjs
+      - run: node scripts/smoke-attendant-corruption-v209.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v209-verified-corruption
+          path: artifacts/v209/
