@@ -6,6 +6,7 @@ import {unzipSync} from '../vendor/three/examples/jsm/libs/fflate.module.js';
 import {ATTENDANT_V184 as cfg,CLIPS_V184,chooseClipV184} from './attendant-rules-v184.mjs';
 import {isPhysicalContactV140} from './chapter1-recovery-rules-v140.mjs';
 import {installAttendantAudioV210} from './attendant-audio-v210.js';
+import {guardAttendantTravelV213} from './collision-rules-v213.mjs';
 const archiveURL=new URL('../review/attendant-v181/wrapped-source.zip',import.meta.url);
 let sourcePromise,asset;
 export function preloadWrappedV184(){return sourcePromise??=load();}
@@ -106,7 +107,7 @@ export function installWrappedAttendantV184(game,audio){
   for(const e of eyes){e.g.position.copy(e.local).applyMatrix4(head.matrixWorld).applyMatrix4(inv);e.halo.quaternion.copy(holderQ).multiply(cameraQ);}
  }
  const api={beforeDecision,validContact,contact,reset,getState:()=>({version:184,darkness:cfg.darkness,triangles:asset.triangles,clips:Object.values(CLIPS_V184),active,phase,phaseTime,walkTime,visible:holder.visible,eyeCount:eyes.length,bodyDraws,bodyMeshes,nearBodyOffset,attackImpact:cfg.attackImpact,modelHeight:cfg.height,bodySize:asset.bodySize,apertureScale,eyeRadius:cfg.eyeRadius,eyeClearance:cfg.eyeClearance,eyeWorld:eyes.map(e=>e.g.getWorldPosition(new THREE.Vector3()).toArray()),eyesDepthTested:eyes.every(e=>e.core.material.depthTest&&e.halo.material.depthTest),jitterBones:bones.map(b=>b.name),jitterAngle,particles:corruption.mesh.count,originalVisible:a.root.visible,originalState:a.state,position:a.root.position.toArray(),events:events.slice(),legacyVisible:a.root.children.filter(c=>c!==holder&&c.visible).length,dead:!!game.dead})};
- a.visualV184=api;const originalUpdate=a.update;a.update=function(dt,t,p,fear){const before=this.root.position.clone();const result=originalUpdate.call(this,dt,t,p,fear);tick(dt,t,before);return result;};const originalReset=a.reset;a.reset=function(...args){const v=originalReset.apply(this,args);reset();return v;};reset();
+ a.visualV184=api;const originalUpdate=a.update;a.update=function(dt,t,p,fear){const before=this.root.position.clone(),wasVisible=this.root.visible,wasAwake=this.awake,wasState=this.state;const result=originalUpdate.call(this,dt,t,p,fear);guardAttendantTravelV213(game,this,before,wasVisible,wasAwake,wasState,dt);tick(dt,t,before);return result;};const originalReset=a.reset;a.reset=function(...args){const v=originalReset.apply(this,args);reset();return v;};reset();
  if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('attendantQA'))window.__PINEWOOD_ATTENDANT_V184_QA__={
  getState:api.getState,
  audioReady:()=>sound.prepare().then(()=>sound.getState()),

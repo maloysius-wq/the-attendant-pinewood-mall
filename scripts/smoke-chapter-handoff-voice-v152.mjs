@@ -22,7 +22,7 @@ try{
  await page.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:230000});
  await page.locator('#newBtn').click();
  await page.waitForFunction(()=>window.__PINEWOOD_CH1_PROGRESSION_V142_QA__?.getState?.().chapter===1&&
-  !!window.__PINEWOOD_HANDOFF_V152__,null,{timeout:540000,polling:500});
+  !!window.__PINEWOOD_HANDOFF_V152__&&!!document.getElementById('chapterStartBtn')?.onclick,null,{timeout:540000,polling:500});
  await page.evaluate(()=>document.getElementById('chapterStartBtn').click());
  const q=fn=>page.evaluate(fn);
  const initial=await q(()=>({

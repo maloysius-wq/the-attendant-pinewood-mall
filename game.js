@@ -5,6 +5,8 @@ import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js';
 import {patchStrideSourceV200,updatePlayerStrideV200,resetPlayerStrideV200} from './mall/stride-v200.mjs';
 import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
 import {patchAttendantAudioV210} from './mall/attendant-audio-rules-v210.mjs';
+import {installPlayerSweepV213,FOUNTAIN_V213} from './mall/collision-rules-v213.mjs';
+import {reconcileFixturesV213} from './mall/collision-audit-v213.js';
 import {findComposerV176,installComposerSyncV176,syncComposerV176} from './mall/analog-pipeline-v176.mjs';
 import {bindGraphicsMenuV175} from './mall/graphics-profile-v175.mjs';
 import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
@@ -428,6 +430,23 @@ try{
      installChapter1StaffInspectionV151(args.game);
     }
     installWrappedAttendantV184(args.game,args.audio);
+    installPlayerSweepV213(args.game);
+    if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('collisionQA')){
+     const game=args.game;
+     window.__PINEWOOD_COLLISION_V213_QA__={
+      auditAll(){return [1,2,3,4,5,6].map(ch=>{const l=applyAuthoredCollidersV111(buildGameplayLayoutV70({chapter:ch}),game.mallV70.authored);reconcileFixturesV213(l,game.mallV70);return {chapter:ch,level:l.level,count:l.colliders.length,spawn:l.canStand(l.spawn.x,l.spawn.z),report:l.collisionAuditV213};});},
+      fountain(){if(game.mallLayoutV70.level!=='G')throw Error('Ground floor required');
+       const p=game.controls.yaw.position,old=p.clone(),f=FOUNTAIN_V213,r=f.rimRadius+f.rimTube;
+       const result={centerStandable:game.world.canStand(f.x,f.z),centerNav:game.world.navPassable(f.x,f.z),approaches:[]};
+       try{for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const x=f.x+dx*(r+1.15),z=f.z+dz*(r+1.15);
+        if(!game.world.canStand(x,z))continue;p.set(x,old.y,z);
+        game.tryMove(-dx*3,-dz*3);result.approaches.push({start:[x,z],end:[p.x,p.z],distance:Math.hypot(p.x-f.x,p.z-f.z)});
+       }}finally{p.copy(old);}
+       return result;
+      }
+     };
+    }
     // Read-only, opt-in automated desktop handoff probe. Not a game API.
     if(new URLSearchParams(location.search).has('vestibuleQA')){
      const game=args.game;

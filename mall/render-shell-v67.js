@@ -1,3 +1,4 @@
+import {FOUNTAIN_V213} from './collision-rules-v213.mjs';
 import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 import {biasFloorMaterialV204} from './floor-depth-v204.mjs';
 import {renderEntranceLobbyV180} from './render-entrance-lobby-v180.js';
@@ -185,11 +186,11 @@ function installLights(group){
 function addFountainArchitecture(group,mats){
  // Masonry basin is part of the physical building footprint; only the
  // nozzle/sculpture is the imported CC0 model (see fixture manifest).
- const stone=new THREE.Mesh(new THREE.TorusGeometry(5.1,.47,10,72),mats.fountain);
- stone.rotation.x=-Math.PI/2;stone.position.set(0,.36,-71);
+ const stone=new THREE.Mesh(new THREE.TorusGeometry(FOUNTAIN_V213.rimRadius,FOUNTAIN_V213.rimTube,10,72),mats.fountain);
+ stone.rotation.x=-Math.PI/2;stone.position.set(FOUNTAIN_V213.x,.36,FOUNTAIN_V213.z);
  stone.name='dry_fountain_stone_rim';group.add(stone);
- const bed=new THREE.Mesh(new THREE.CylinderGeometry(4.75,4.75,.09,72),mats.tiles);
- bed.position.set(0,.03,-71);bed.name='dry_fountain_basin_floor';group.add(bed);
+ const bed=new THREE.Mesh(new THREE.CylinderGeometry(FOUNTAIN_V213.baseRadius,FOUNTAIN_V213.baseRadius,.09,72),mats.tiles);
+ bed.position.set(FOUNTAIN_V213.x,.03,FOUNTAIN_V213.z);bed.name='dry_fountain_basin_floor';group.add(bed);
 }
 function makeMaterials(t){
  const terrazzo=material(0x9c9581,t.terrazzo,t.terrazzoRough);

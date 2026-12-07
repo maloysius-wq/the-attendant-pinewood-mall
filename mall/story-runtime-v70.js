@@ -1,3 +1,4 @@
+import {reconcileFixturesV213} from './collision-audit-v213.js';
 import {FREIGHT_V172} from './freight-shaft-v172.mjs';
 import {fitFreightLandingV172} from './fit-freight-landing-v172.js';
 import {storyTargetV70} from './story-placement-v70.mjs';
@@ -44,6 +45,7 @@ function nearestSafe(layout,at){
 /** Keep the authored chapter machinery and evidence, transplanting it into the approved physical shell. */
 export function relocateStoryV70({game,layout,THREE}={}){
  if(!game?.world?.root||!layout||!THREE)throw TypeError('Game, mapped floor and Three.js are required');
+ reconcileFixturesV213(layout,game.mallV70);
  const world=game.world,root=world.root,chapter=layout.chapter;
  const legacyColliders=world.colliders.slice(),oldOwners=new Map();
  for(const c of legacyColliders){
@@ -208,6 +210,7 @@ export function descendToExitV70(game){
  const lower=applyAuthoredCollidersV111(
   buildGameplayLayoutV70({chapter:6,level:'G'}),game.mallV70?.authored
  );
+ reconcileFixturesV213(lower,game.mallV70);
  game.world.walk=new Set(lower.walk);
  game.world.tags=new Map(lower.tags);
  game.world.colliders=lower.colliders.map(c=>({...c,navBlock:true,physicalBlock:true,disabled:false,owner:null}));
