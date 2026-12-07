@@ -1,0 +1,44 @@
+[
+  {
+    "id": "scissorman",
+    "name": "Scissorman",
+    "author": "Goth Scarecrow",
+    "page": "https://goth-scarecrow.itch.io/scissorman",
+    "download": "Scissorman.zip",
+    "format": "zip",
+    "license": "CC0",
+    "animated": true
+  },
+  {
+    "id": "zombie",
+    "name": "Lowpoly Stylized Zombie",
+    "author": "Midnight Atoms",
+    "page": "https://midnight-atoms.itch.io/lowpoly-stylized-zombie",
+    "download": "Zombie_Anim_v3.glb",
+    "format": "glb",
+    "license": "CC0",
+    "animated": true
+  },
+  {
+    "id": "nightmare",
+    "name": "Nightmare Monsters",
+    "author": "Teh_Bucket",
+    "page": "https://opengameart.org/content/nightmare-monsters",
+    "direct": "https://opengameart.org/sites/default/files/vividcharacters.zip",
+    "download": "vividcharacters.zip",
+    "format": "zip",
+    "license": "CC0",
+    "animated": false
+  },
+  {
+    "id": "pale",
+    "name": "Low Poly Horror Monster",
+    "author": "Mint",
+    "page": "https://mint.gg/free-3d-models/low-poly-horror-monster",
+    "direct": "https://cdn.mint.gg/owned-artifacts/d3742a481588309d312bd977d6f6420bbcd9835be840aa7f505e11237cc1a47e",
+    "download": "low-poly-horror-monster.glb",
+    "format": "glb",
+    "license": "CC0",
+    "animated": false
+  }
+]
