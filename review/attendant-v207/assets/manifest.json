@@ -1,0 +1,70 @@
+{
+  "sources": [
+    {
+      "id": "scissorman",
+      "name": "Scissorman",
+      "author": "Goth Scarecrow",
+      "page": "https://goth-scarecrow.itch.io/scissorman",
+      "download": "Scissorman.zip",
+      "format": "zip",
+      "license": "CC0",
+      "animated": true,
+      "file": "scissorman.zip",
+      "sha256": "d112f75bcc70f587c0cb54e6535335a77d312ab6e0a190f7fa8ae894f4d41968",
+      "bytes": 2023454,
+      "members": [
+        "Scissorman/GLTF/Scissorman.glb"
+      ]
+    },
+    {
+      "id": "zombie",
+      "name": "Lowpoly Stylized Zombie",
+      "author": "Midnight Atoms",
+      "page": "https://midnight-atoms.itch.io/lowpoly-stylized-zombie",
+      "download": "Zombie_Anim_v3.glb",
+      "format": "glb",
+      "license": "CC0",
+      "animated": true,
+      "file": "zombie.glb",
+      "sha256": "b0b4a237406e8ff8a7eddad74cfb5e5994971845a5c83ae4c8f18bc5be87eefd",
+      "bytes": 2614484,
+      "members": []
+    },
+    {
+      "id": "nightmare",
+      "name": "Nightmare Monsters",
+      "author": "Teh_Bucket",
+      "page": "https://opengameart.org/content/nightmare-monsters",
+      "direct": "https://opengameart.org/sites/default/files/vividcharacters.zip",
+      "download": "vividcharacters.zip",
+      "format": "zip",
+      "license": "CC0",
+      "animated": false,
+      "file": "nightmare.zip",
+      "sha256": "961c5918c4420382e1dacae3272f2154514540e16b3178ad0abaed42a556f4f1",
+      "bytes": 13210764,
+      "members": [
+        "crawlmaster deluxe.fbx",
+        "gydedmany boxless.fbx",
+        "sonask redo.fbx",
+        "tentacleye/tentacleye.fbx"
+      ]
+    },
+    {
+      "id": "pale",
+      "name": "Low Poly Horror Monster",
+      "author": "Mint",
+      "page": "https://mint.gg/free-3d-models/low-poly-horror-monster",
+      "direct": "https://cdn.mint.gg/owned-artifacts/d3742a481588309d312bd977d6f6420bbcd9835be840aa7f505e11237cc1a47e",
+      "download": "low-poly-horror-monster.glb",
+      "format": "glb",
+      "license": "CC0",
+      "animated": false,
+      "file": "pale.glb",
+      "sha256": "fa29f2c7167aacb822e38032d7df6bc8a5edc5f543ce428aa32ae538526d32eb",
+      "bytes": 1335148,
+      "members": []
+    }
+  ],
+  "failures": []
+}

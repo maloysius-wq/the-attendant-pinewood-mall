@@ -1,0 +1,43 @@
+name: V207 verify pinned independent CC0 Attendant gallery
+on:
+  push:
+    branches: ['review/v207-independent-attendants']
+    paths:
+      - 'review/attendant-v207/**'
+      - 'scripts/smoke-attendant-v207.mjs'
+      - '.github/workflows/attendant-sources-v207.yml'
+      - 'LICENSES.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: attendant-sources-v207-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check review/attendant-v207/preview.js
+          node --input-type=module -e "import {readFileSync as r} from 'node:fs';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';const d='review/attendant-v207/assets/';for(const s of JSON.parse(r(d+'manifest.json')).sources){const b=r(d+s.file);assert.equal(b.length,s.bytes);assert.equal(createHash('sha256').update(b).digest('hex'),s.sha256);assert.ok(r('LICENSES.md','utf8').includes(s.sha256));}console.log('V207_PINNED_HASHES_PASS')"
+          node scripts/audit-local-assets-v15.mjs
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v207.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-attendant-v207.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v207-independent-models
+          path: artifacts/v207/
+          retention-days: 14
