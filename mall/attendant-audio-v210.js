@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three/build/three.module.js';
 import {processVoice} from '../review/attendant-v208/corruption-v209.mjs';
 import {brighterThuds} from '../review/attendant-v208/thuds-v209.mjs';
 import {SOUND_V210 as cfg,VOICE_IDS_V210,stepContactsV210,voiceWindowsV210,fadeSliceV210} from './attendant-audio-rules-v210.mjs';
+import {reflectionPathsV211} from './attendant-echo-v211.mjs';
 const localBase=new URL('../review/attendant-v208/assets/',import.meta.url);
 export const SOURCES_V210=Object.freeze([
   {
@@ -130,11 +131,28 @@ export function installAttendantAudioV210(game,actor,audio){
  if(!audio)throw Error('V210 requires the existing game audio mixer');
  if(actor.audioV210)return actor.audioV210;
  const owner=owners.get(audio);owner?.dispose();
- const state={travel:0},records=[],nodes=new Set(),voiceNodes=new Set(),pos=new THREE.Vector3(),cameraPos=new THREE.Vector3(),direction=new THREE.Vector3(),up=new THREE.Vector3(),quat=new THREE.Quaternion();
+ const state={travel:0},records=[],nodes=new Set(),voiceNodes=new Set(),echoes=new Set(),pos=new THREE.Vector3(),cameraPos=new THREE.Vector3(),direction=new THREE.Vector3(),up=new THREE.Vector3(),quat=new THREE.Quaternion();
  let ctx=null,bank=null,panner=null,task=null,failed=null,previous=null,stepIndex=0,voiceIndex={scream:0,grunt:0,idle:0},variantIndex=new Map(),idleAt=0,disposed=false;
  const note=(kind,extra={})=>{records.push({kind,time:game.time,...extra});if(records.length>100)records.shift();};
  const set=(param,v)=>{if(param)param.value=v;};
- const stop=(set=nodes)=>{for(const n of [...set]){try{n.stop();}catch{}nodes.delete(n);voiceNodes.delete(n);}};
+ const releaseEcho=e=>{clearTimeout(e.timer);for(const n of e.chain){try{n.disconnect();}catch{}}echoes.delete(e);};
+ const stop=(set=nodes)=>{for(const n of [...set]){try{n.stop();}catch{}nodes.delete(n);voiceNodes.delete(n);}if(set===nodes)for(const e of [...echoes])releaseEcho(e);};
+ function reflections(n,kind,gain,buffer){
+  const source={x:pos.x,y:pos.y+(kind==='step'?.18:1.65),z:pos.z},listener={x:cameraPos.x,y:cameraPos.y,z:cameraPos.z};
+  const shell=game.mallLayoutV70?.shell;
+  const paths=reflectionPathsV211(source,listener,[...(shell?.walls||[]),...(shell?.gates||[])],kind,(a,b)=>game.world?.hasLOS?.(a,b)??true);
+  for(const path of paths){
+   if(echoes.size>=30)break;
+   const delay=ctx.createDelay(.5),filter=ctx.createBiquadFilter(),level=ctx.createGain(),spatial=ctx.createPanner();
+   delay.delayTime.value=path.delay;filter.type='lowpass';filter.frequency.value=path.cutoff;filter.Q.value=.7;level.gain.value=gain*path.gain;
+   spatial.panningModel='HRTF';spatial.distanceModel='inverse';spatial.refDistance=cfg.refDistance;spatial.rolloffFactor=cfg.rolloff;spatial.maxDistance=cfg.maxDistance;
+   for(const [axis,key] of [['X','x'],['Y','y'],['Z','z']])spatial['position'+axis].value=path.position[key];
+   n.connect(delay);delay.connect(filter);filter.connect(level);level.connect(spatial);spatial.connect(audio.sfx);
+   const e={chain:[delay,filter,level,spatial],timer:null};echoes.add(e);
+   e.timer=setTimeout(()=>releaseEcho(e),(buffer.duration+path.delay+.12)*1000);
+  }
+  return paths.map(p=>({id:p.id,position:[p.position.x,p.position.y,p.position.z],delay:p.delay,gain:p.gain,extra:p.extra,late:!!p.late}));
+ }
  function reset(){stop();state.travel=0;previous=null;stepIndex=0;idleAt=0;records.length=0;}
  function dispose(){if(disposed)return;disposed=true;reset();panner?.disconnect();if(owners.get(audio)===api)owners.delete(audio);}
  function sync(){
@@ -150,8 +168,8 @@ export function installAttendantAudioV210(game,actor,audio){
  function play(buffer,kind,gain,id,variant){
   if(!bank||disposed||!panner||audio.paused||game.dead||!actor.awake||!actor.root.visible||!buffer)return;
   sync();const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buffer;n.playbackRate.value=1;g.gain.value=gain;n.connect(g);g.connect(panner);nodes.add(n);if(kind!=='step')voiceNodes.add(n);
-  n.onended=()=>{nodes.delete(n);voiceNodes.delete(n);n.disconnect();g.disconnect();};n.start();
-  note(kind,{id,variant,gain,position:pos.toArray(),listener:cameraPos.toArray(),duration:buffer.duration,rate:n.playbackRate.value});
+  const reflectionsV211=reflections(n,kind,gain,buffer);n.onended=()=>{nodes.delete(n);voiceNodes.delete(n);n.disconnect();g.disconnect();};n.start();
+  note(kind,{id,variant,gain,position:pos.toArray(),listener:cameraPos.toArray(),duration:buffer.duration,rate:n.playbackRate.value,reflections:reflectionsV211});
  }
  function vocal(kind){
   if(!bank)return;const ids=VOICE_IDS_V210[kind],id=ids[voiceIndex[kind]++%ids.length],variants=bank.voices.get(id);if(!variants?.length)return;
@@ -176,7 +194,7 @@ export function installAttendantAudioV210(game,actor,audio){
    vocal('idle');idleAt=game.time+cfg.idleMin+((stepIndex+voiceIndex.idle*3)%8);
   }
  }
- const api={prepare,tick,reset,dispose,stop:()=>{stop();state.travel=0;previous=null;idleAt=0;},getState:()=>({ready:!!bank,failed,profile:'broken',bank:bank?.report??[],events:records.slice(),playing:nodes.size,position:panner?[panner.positionX.value,panner.positionY.value,panner.positionZ.value]:null,listener:ctx?[ctx.listener.positionX.value,ctx.listener.positionY.value,ctx.listener.positionZ.value]:null,panning:panner?.panningModel,connectedToGameSfx:!!panner})};
+ const api={prepare,tick,reset,dispose,stop:()=>{stop();state.travel=0;previous=null;idleAt=0;},getState:()=>({ready:!!bank,failed,profile:'broken',bank:bank?.report??[],events:records.slice(),playing:nodes.size,reflectionNodes:echoes.size,position:panner?[panner.positionX.value,panner.positionY.value,panner.positionZ.value]:null,listener:ctx?[ctx.listener.positionX.value,ctx.listener.positionY.value,ctx.listener.positionZ.value]:null,panning:panner?.panningModel,connectedToGameSfx:!!panner})};
  actor.audioV210=api;owners.set(audio,api);
  if(!audio.attendantPauseHookV210){const old=audio.setPaused;audio.setPaused=function(v){if(v)owners.get(this)?.stop();return old.call(this,v);};audio.attendantPauseHookV210=true;}
  // Prime local source bytes without creating a new context or blocking the mall.

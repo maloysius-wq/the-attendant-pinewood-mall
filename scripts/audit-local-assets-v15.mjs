@@ -128,3 +128,5 @@ if(attendantAudioManifest.sources.length!==12)fail('V210 recording count');
 for(const s of attendantAudioManifest.sources){for(const [file,hash]of [[s.raw,s.sha256],[s.processed,s.processedSha256]])if(sha256(await readFile('review/attendant-v208/assets/'+file))!==hash)fail('V210 input hash '+file);if(!attendantAudioCode.includes(s.sha256)||!attendantAudioCode.includes(s.processedSha256))fail('V210 source pin '+s.id);}
 for(const s of attendantAudioManifest.steps)if(sha256(await readFile('review/attendant-v208/assets/'+s.file))!==s.sha256)fail('V210 legacy footstep pin '+s.file);
 console.log('V210_AUDIO_LOCAL_PASS');
+
+const echoCodeV211=await readFile('mall/attendant-echo-v211.mjs','utf8');if(/https?:\/\//.test(echoCodeV211))fail('V211 remote reflection dependency');

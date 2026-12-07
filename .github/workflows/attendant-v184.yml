@@ -5,6 +5,7 @@ on:
     paths:
       - 'mall/attendant-runtime-v184.js'
       - 'mall/attendant-audio-v210.js'
+      - 'mall/attendant-echo-v211.mjs'
       - 'mall/attendant-audio-rules-v210.mjs'
       - 'scripts/test-attendant-audio-v210.mjs'
       - 'mall/hiding-cabinet-v201.js'
