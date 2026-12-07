@@ -6,6 +6,7 @@ on:
       - 'review/attendant-v208/index.html'
       - 'review/attendant-v208/preview-v209.js'
       - 'review/attendant-v208/corruption-v209.mjs'
+      - 'review/attendant-v208/thuds-v209.mjs'
       - 'scripts/smoke-attendant-corruption-v209.mjs'
       - '.github/workflows/attendant-corruption-v209.yml'
 permissions:
