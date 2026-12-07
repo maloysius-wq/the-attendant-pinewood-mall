@@ -1,0 +1,41 @@
+name: V206 isolated Attendant specimen lab
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'review/attendant-v206/**'
+      - 'scripts/smoke-attendant-specimens-v206.mjs'
+      - '.github/workflows/attendant-specimens-v206.yml'
+permissions:
+  contents: read
+concurrency:
+  group: attendant-specimens-v206-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check review/attendant-v206/preview.js
+          node --check review/attendant-v206/specimens.js
+          node scripts/audit-local-assets-v15.mjs
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v206.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-attendant-specimens-v206.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v206-specimens
+          path: artifacts/v206/
+          retention-days: 14
