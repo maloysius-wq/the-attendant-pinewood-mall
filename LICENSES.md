@@ -1,5 +1,26 @@
 # Third-party asset provenance
 
+## V208 Attendant audio audition (review only)
+
+Twelve source recordings, all creator-page license verified as CC0 1.0 on acquisition run #47878035983. These are the publicly offered high-quality MP3 previews, not account-required full-resolution downloads. The local manifest `review/attendant-v208/assets/manifest.json` pins the source page, downloaded preview URL, raw and processed SHA-256, effect parameters and duration. Processing retains pitch, applies low-pass muffling and bitcrushing to vocals, and separates two recorded thuds from NeoSpica's selected sample. No synthetic audio or third-party runtime requests. All 26 files decoded in desktop Chromium and HRTF positional playback passed. No gameplay integration in this revision.
+
+- **Muffled thud**, NeoSpica: [source](https://freesound.org/people/NeoSpica/sounds/512241/), CC0 1.0. Local `512241.mp3` SHA-256 `2a0fe0a5cf15d2995a5ee5c61ab3d3b9ecd56e99b5837fee3f3c1b990558ddd3`; `512241-processed.ogg` SHA-256 `200f4aa0a77aa6d409457ce1a9c0d585f51a1599962767d92dd52d4a29d29093`.
+- **Gagged Scream**, Kreastricon62: [source](https://freesound.org/people/Kreastricon62/sounds/759435/), CC0 1.0. Local `759435.mp3` SHA-256 `f8fa64cf22d6ac0293fa2cd364d872685a5c712144ba40516823d48701f6354c`; `759435-processed.ogg` SHA-256 `2148bb176f546f47c9ebfde871a22ccb8bc2faa39b644ce3e26501173050a0ef`.
+- **Male Screams**, marc3122: [source](https://freesound.org/people/marc3122/sounds/556976/), CC0 1.0. Local `556976.mp3` SHA-256 `a7c4abd986ee308854ac33b6d5cad5f67d5d4c2b0eb36bd1a2231d3f93597dc4`; `556976-processed.ogg` SHA-256 `c58d51aba0744c8998134bdc3b8786d738c5c33207e95669f4aa08b4ed56ee29`.
+- **Death Scream 08**, MrFossy: [source](https://freesound.org/people/MrFossy/sounds/547185/), CC0 1.0. Local `547185.mp3` SHA-256 `2058e912e65d4431cd356fe8678c5783f0f84fa9b33440fad3925684d12e35e2`; `547185-processed.ogg` SHA-256 `3c88818be629b87d5f1ffd7617373be103f5f8a0d26f626cb88e8635ff58deac`.
+- **Death Scream 01**, MrFossy: [source](https://freesound.org/people/MrFossy/sounds/547184/), CC0 1.0. Local `547184.mp3` SHA-256 `8674f8f2cdba3cd6fb2a57b6f603403908df8c642ae6064452554da92eee169e`; `547184-processed.ogg` SHA-256 `dab8a6991faa82e6acacb02bc3602ed23f850dfdac7c505a95c751b292313cfc`.
+- **Male Grunts**, Kodack: [source](https://freesound.org/people/Kodack/sounds/256603/), CC0 1.0. Local `256603.mp3` SHA-256 `f0235bb72fc4a549a6ecfb0e237c271e91a4ed845c25f4ebb70735bb3c9b3d76`; `256603-processed.ogg` SHA-256 `bc41be091944e9b7e1251dc23eb43364043c7aa9a417253d41bf3dc9aa0badb1`.
+- **Grunt 1**, vmgraw: [source](https://freesound.org/people/vmgraw/sounds/257710/), CC0 1.0. Local `257710.mp3` SHA-256 `678c86ebcc5200f6d188d1b21a6a2e505900dcbbd65870c998d6212b41f9786f`; `257710-processed.ogg` SHA-256 `b857f3278dc7789a79a2a9731d04d5ac26dec92e254bf90d80429535b3b5dba6`.
+- **Pain Grunt 07**, MrFossy: [source](https://freesound.org/people/MrFossy/sounds/547205/), CC0 1.0. Local `547205.mp3` SHA-256 `c602f97bdb52b64093e389192bb85c65303f2e128503742779d39e48d9d1851a`; `547205-processed.ogg` SHA-256 `e10a806ff1573bbb736ce62d38743fc095eeffbbbae85a32148103275f6a29b3`.
+- **Pain Grunt 12**, MrFossy: [source](https://freesound.org/people/MrFossy/sounds/547195/), CC0 1.0. Local `547195.mp3` SHA-256 `8b38e3a885bc8c914fa2dadc7d01e17a31b0ce8c0f042f62d575aabaef0f85d5`; `547195-processed.ogg` SHA-256 `bac5ab31aca4b0ad24cdbf3b6c4a388c4fd255349835833e0d44834b7f613986`.
+- **Pain Grunt 13**, MrFossy: [source](https://freesound.org/people/MrFossy/sounds/547192/), CC0 1.0. Local `547192.mp3` SHA-256 `1faaafc205ba9e9c66c244dfed90ad849628f6e72e021246bc0dcffddca55b80`; `547192-processed.ogg` SHA-256 `81d557da7bc97e69fe3d960fc91b03c3654a928786f64a60a11e25fa2aaec3c2`.
+- **Loud Distorted Entity Scream**, Traftz: [source](https://freesound.org/people/Traftz/sounds/852202/), CC0 1.0. Local `852202.mp3` SHA-256 `77e04a5f4c9741f14a8f00810a6b643f21957f099684bcbaff90b71a34a9856b`; `852202-processed.ogg` SHA-256 `d1e0efcd114720cf480c47a0ea3ceeddc034805693d38a3022b81e9786efc670`.
+- **Muffled Cries**, Specul8Publishing: [source](https://freesound.org/people/Specul8Publishing/sounds/848650/), CC0 1.0. Local `848650.mp3` SHA-256 `655ea28b980264e01802f5c3b80f854277cb39d0c4bdd0a9d7d2935da4ff55a0`; `848650-processed.ogg` SHA-256 `7bee63acfd86751a1c7eeedf27735f08228ebfcdc3ff1d890be1bba087319c3f`.
+
+- NeoSpica recorded impact split: `step-a.ogg`, SHA-256 `893e15e69b2f1e5adb4c3509dbd882bf8247f2aded2a5c86a052723072cbdc6d`.
+- NeoSpica recorded impact split: `step-b.ogg`, SHA-256 `cd22f933a3c290d0920de11ada991f6446b7ef8d4108bed9905433dc5a2080af`.
+
+
 ## V207 independent Attendant candidates (review only)
 
 All four unmodified downloads were acquired from the listed CC0 source pages, with source-page license text checked before acquisition in Actions #47860825432. The exact byte counts, SHA-256 hashes, source filenames and archive members are recorded in `review/attendant-v207/assets/manifest.json`. No third-party requests are made during preview rendering. No candidate is yet integrated into production gameplay.
