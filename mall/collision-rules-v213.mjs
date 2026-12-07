@@ -7,7 +7,7 @@ export function fountainCollidersV213(){
  // slightly; the square surrounding circulation remains available.
  for(let i=0;i<n;i++){
   const lo=-r+2*r*i/n,hi=-r+2*r*(i+1)/n,nearest=lo<=0&&hi>=0?0:Math.min(Math.abs(lo),Math.abs(hi)),half=Math.sqrt(Math.max(0,r*r-nearest*nearest));
-  boxes.push({id:'atrium_fountain_v213_'+i,kind:'fountain-basin',minX:f.x-half,maxX:f.x+half,minZ:f.z+lo,maxZ:f.z+hi});
+  boxes.push({id:'atrium_fountain_v213_'+i,kind:'fountain-basin',minX:f.x-half,maxX:f.x+half,minZ:f.z+lo-.004,maxZ:f.z+hi+.004});
  }
  return boxes;
 }
