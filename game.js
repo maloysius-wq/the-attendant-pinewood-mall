@@ -4,6 +4,7 @@ import {mountRetailHidingV186} from './mall/retail-hiding-v186.js';
 import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js';
 import {patchStrideSourceV200,updatePlayerStrideV200,resetPlayerStrideV200} from './mall/stride-v200.mjs';
 import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
+import {patchAttendantAudioV210} from './mall/attendant-audio-rules-v210.mjs';
 import {findComposerV176,installComposerSyncV176,syncComposerV176} from './mall/analog-pipeline-v176.mjs';
 import {bindGraphicsMenuV175} from './mall/graphics-profile-v175.mjs';
 import {performanceModeV166,applyGameRenderBudgetV166} from './mall/performance-profile-v166.mjs';
@@ -351,6 +352,7 @@ try{
   // V152: do not let old Renee/PCAS speech leak into a new original chapter.
   unifiedSource=patchChapterHandoffVoiceV152(unifiedSource);
   unifiedSource=patchAttendantSourceV184(unifiedSource);
+  unifiedSource=patchAttendantAudioV210(unifiedSource);
   unifiedSource=patchStrideSourceV200(unifiedSource);
   // V111 is the renderer both the film and the game use. Its selected
   // publication or explicit same-browser Builder preview persists across
@@ -425,7 +427,7 @@ try{
      installChapter1StaffBelongingsV150(args.game);
      installChapter1StaffInspectionV151(args.game);
     }
-    installWrappedAttendantV184(args.game);
+    installWrappedAttendantV184(args.game,args.audio);
     // Read-only, opt-in automated desktop handoff probe. Not a game API.
     if(new URLSearchParams(location.search).has('vestibuleQA')){
      const game=args.game;
