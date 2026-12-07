@@ -1,7 +1,7 @@
 /** V210 exact owner-approved Broken DSP and revised two thuds, local pinned recordings. */
 import * as THREE from '../vendor/three/build/three.module.js';
 import {processVoice} from '../review/attendant-v208/corruption-v209.mjs';
-import {brighterThuds} from '../review/attendant-v208/thuds-v209.mjs';
+import {clearerThudsV212} from './attendant-footstep-tone-v212.mjs';
 import {SOUND_V210 as cfg,VOICE_IDS_V210,stepContactsV210,voiceWindowsV210,fadeSliceV210} from './attendant-audio-rules-v210.mjs';
 import {reflectionPathsV211} from './attendant-echo-v211.mjs';
 const localBase=new URL('../review/attendant-v208/assets/',import.meta.url);
@@ -115,7 +115,7 @@ export function prepareAttendantAudioV210(ctx){
   // Sequential DSP avoids a decode burst; cached once per shared AudioContext.
   for(const s of SOURCES_V210){
    const raw=await decode(s.raw),x=mono(raw);
-   if(s.kind==='step'){const legacy=await decode(s.processed),t=brighterThuds(x,mono(legacy),raw.sampleRate);steps=t.steps.map(y=>makeBuffer(ctx,y,raw.sampleRate));report.push({id:s.id,kind:s.kind,count:steps.length,durations:steps.map(b=>b.duration),shelf:t.shelfDb});continue;}
+   if(s.kind==='step'){const legacy=await decode(s.processed),t=clearerThudsV212(x,mono(legacy),raw.sampleRate);steps=t.steps.map(y=>makeBuffer(ctx,y,raw.sampleRate));report.push({id:s.id,kind:s.kind,count:steps.length,durations:steps.map(b=>b.duration),shelf:t.shelfDb,clarity:t.clarity,alignment:t.alignment,correlation:t.correlation});continue;}
    const d=processVoice(x,raw.sampleRate,'broken'),collection=s.id===556976||s.id===256603;
    const windows=voiceWindowsV210(x,raw.sampleRate,collection,s.kind==='grunt'?1.45:s.kind==='idle'?2.7:2.05);
    const buffers=windows.map(([a,b])=>makeBuffer(ctx,fadeSliceV210(d.samples,a,b,raw.sampleRate),raw.sampleRate));

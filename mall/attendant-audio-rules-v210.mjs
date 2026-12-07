@@ -1,5 +1,5 @@
 /** Only recorded cues. Travel is measured on the authoritative enemy root. */
-export const SOUND_V210=Object.freeze({walkLength:.90,runLength:1.05,walkGain:.67,runGain:.84,screamGain:.74,attackGain:.58,idleGain:.32,idleMin:8,idleMax:15,refDistance:2,rolloff:1.25,maxDistance:30});
+export const SOUND_V210=Object.freeze({walkLength:.90,runLength:1.05,walkGain:.8375,runGain:1.05,screamGain:.74,attackGain:.58,idleGain:.32,idleMin:8,idleMax:15,refDistance:2,rolloff:1.25,maxDistance:30});
 export const VOICE_IDS_V210=Object.freeze({scream:[759435,556976,547185,547184,852202],grunt:[256603,257710,547205,547195,547192],idle:[848650,257710,547205,547195,547192]});
 export function stepContactsV210(state,distance,clip,dt){
  if((clip!=='walk'&&clip!=='run')||!Number.isFinite(distance)||distance<=.0005||distance>Math.max(.45,Math.max(0,dt)*9)){state.travel=0;return 0;}
