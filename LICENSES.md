@@ -1,5 +1,15 @@
 # Third-party asset provenance
 
+## V207 independent Attendant candidates (review only)
+
+All four unmodified downloads were acquired from the listed CC0 source pages, with source-page license text checked before acquisition in Actions #47860825432. The exact byte counts, SHA-256 hashes, source filenames and archive members are recorded in `review/attendant-v207/assets/manifest.json`. No third-party requests are made during preview rendering. No candidate is yet integrated into production gameplay.
+
+- `review/attendant-v207/assets/scissorman.zip` — **Scissorman**, Goth Scarecrow, CC0 1.0; [source](https://goth-scarecrow.itch.io/scissorman); original `Scissorman.zip`; SHA-256 `d112f75bcc70f587c0cb54e6535335a77d312ab6e0a190f7fa8ae894f4d41968`. Original rig and animation data retained.
+- `review/attendant-v207/assets/zombie.glb` — **Lowpoly Stylized Zombie**, Midnight Atoms, CC0 1.0; [source](https://midnight-atoms.itch.io/lowpoly-stylized-zombie); original `Zombie_Anim_v3.glb`; SHA-256 `b0b4a237406e8ff8a7eddad74cfb5e5994971845a5c83ae4c8f18bc5be87eefd`. Original rig and animation data retained.
+- `review/attendant-v207/assets/nightmare.zip` — **Nightmare Monsters**, Teh_Bucket, CC0 1.0; [source](https://opengameart.org/content/nightmare-monsters); original `vividcharacters.zip`; SHA-256 `961c5918c4420382e1dacae3272f2154514540e16b3178ad0abaed42a556f4f1`. Original author credits: models by Teh_Bucket, textures by Joao Paulo (3dtextures.me), Sonask concept by raymoohawk with permission for public-domain release. Gydedmany is archived but not selectable because its source texture dependency mechj_n.png is unavailable.
+- `review/attendant-v207/assets/pale.glb` — **Low Poly Horror Monster**, Mint, CC0 1.0; [source](https://mint.gg/free-3d-models/low-poly-horror-monster); original `low-poly-horror-monster.glb`; SHA-256 `fa29f2c7167aacb822e38032d7df6bc8a5edc5f543ce428aa32ae538526d32eb`. Mint Modeler generated asset; unrigged static candidate.
+
+
 ## V181 review-only Wrapped character
 
 - `review/attendant-v181/wrapped-source.zip` — **The Wrapped** by Codyanka, CC0 1.0 Universal as explicitly stated on the [creator's asset page](https://codyanka.itch.io/the-wrapped). Unmodified `TheWrapper V2.zip`, SHA-256 `ae8e0203e6b887dcc072521ca5a04c96858280a25e4b4559f1fc1e3669c4ca92`. Contains the original 1,200-triangle FBX, diffuse material texture and Blender file. All six actual embedded animation clips remain intact; locally served original archive. V184 also uses this same pinned archive for the actual gameplay Attendant; no external runtime fetch.
