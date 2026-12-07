@@ -1,5 +1,10 @@
 # Third-party asset provenance
 
+## V210 approved Attendant gameplay audio
+
+Uses the exact V208 source pins listed below and the V209 `broken` DSP (2-bit, 2.3 kHz sample-and-hold, hard clip, deterministic repeats/dropouts) and 260 Hz +3 dB footstep shelf. All transforms run on locally decoded recorded samples once per shared audio context; short fades and source-region slicing for cue timing. No synthesis, external runtime URL, or newly downloaded source. Existing preview files remain the authoritative source bytes.
+
+
 ## V208 Attendant audio audition (review only)
 
 Twelve source recordings, all creator-page license verified as CC0 1.0 on acquisition run #47878035983. These are the publicly offered high-quality MP3 previews, not account-required full-resolution downloads. The local manifest `review/attendant-v208/assets/manifest.json` pins the source page, downloaded preview URL, raw and processed SHA-256, effect parameters and duration. Processing retains pitch, applies low-pass muffling and bitcrushing to vocals, and separates two recorded thuds from NeoSpica's selected sample. No synthetic audio or third-party runtime requests. All 26 files decoded in desktop Chromium and HRTF positional playback passed. No gameplay integration in this revision.

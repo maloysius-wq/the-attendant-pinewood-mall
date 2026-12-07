@@ -119,3 +119,12 @@ const wrappedBytes=await readFile('review/attendant-v181/wrapped-source.zip');if
 const wrappedRuntime=await readFile('mall/attendant-runtime-v184.js','utf8');if(!wrappedRuntime.includes("new URL('../review/attendant-v181/wrapped-source.zip',import.meta.url)")||/https?:\/\//.test(wrappedRuntime))fail('V184 non-local creature dependency');
 for(const path of ['vendor/three/examples/jsm/loaders/FBXLoader.js','vendor/three/examples/jsm/utils/SkeletonUtils.js','vendor/three/examples/jsm/libs/fflate.module.js'])if(!(await readFile(path)).length)fail('V184 local loader missing '+path);
 console.log('V184 authentic local archive PASS');
+
+// V210: exact approved pinned audio inputs; only same-origin reviewed recordings.
+const attendantAudioManifest=JSON.parse(await readFile('review/attendant-v208/assets/manifest.json','utf8'));
+const attendantAudioCode=await readFile('mall/attendant-audio-v210.js','utf8');
+if(!attendantAudioCode.includes("new URL('../review/attendant-v208/assets/',import.meta.url)")||/https?:\/\//.test(attendantAudioCode))fail('V210 nonlocal Attendant audio');
+if(attendantAudioManifest.sources.length!==12)fail('V210 recording count');
+for(const s of attendantAudioManifest.sources){for(const [file,hash]of [[s.raw,s.sha256],[s.processed,s.processedSha256]])if(sha256(await readFile('review/attendant-v208/assets/'+file))!==hash)fail('V210 input hash '+file);if(!attendantAudioCode.includes(s.sha256)||!attendantAudioCode.includes(s.processedSha256))fail('V210 source pin '+s.id);}
+for(const s of attendantAudioManifest.steps)if(sha256(await readFile('review/attendant-v208/assets/'+s.file))!==s.sha256)fail('V210 legacy footstep pin '+s.file);
+console.log('V210_AUDIO_LOCAL_PASS');

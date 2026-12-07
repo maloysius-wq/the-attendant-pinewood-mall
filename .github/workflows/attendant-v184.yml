@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'mall/attendant-runtime-v184.js'
+      - 'mall/attendant-audio-v210.js'
+      - 'mall/attendant-audio-rules-v210.mjs'
+      - 'scripts/test-attendant-audio-v210.mjs'
       - 'mall/hiding-cabinet-v201.js'
       - 'mall/chapter1-stealth-v139.js'
       - 'mall/retail-checkout-v188.js'
@@ -32,7 +35,8 @@ jobs:
       - run: |
           node --check mall/attendant-runtime-v184.js
           node --check game.js
-          node --test scripts/test-attendant-v184.mjs
+          node --check mall/attendant-audio-v210.js
+          node --test scripts/test-attendant-v184.mjs scripts/test-attendant-audio-v210.mjs
           node scripts/audit-runtime.mjs
           node scripts/audit-local-assets-v15.mjs
       - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
