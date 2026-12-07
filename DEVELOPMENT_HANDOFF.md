@@ -1,5 +1,10 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
+## CURRENT REVIEW PRIORITY: V206 Attendant specimen laboratory (2026-12-07)
+
+Owner clarified they want actual animated real-time 3D models, not concept artwork. Isolated `review/attendant-v206/` compares current 2.34m Wrapped baseline and six derivative prototypes (Veil-Hung, Shuddering Mimic, Hollow Uniform, Smiling Collapse, Split Face, Bent-Limbed Stalker). Existing pinned CC0 source and six clips, authored low-poly meshes, bone offsets, .45 darkness, 480x270 Deep Analog, orbit/lighting/distance/animation controls. The standalone corridor approximates the gameplay lighting; no production enemy, AI, canon, or gameplay changes. Exact candidate `b2a328bc8c98f565a29247de4de5f5f9ce802553` [focused #47856566492](https://github.com/maloysius-wq/the-attendant-pinewood-mall/actions/runs/47856566492) SUCCESS; seven models switched, all six clips exercised on Veil, no external requests/errors, 20 desktop captures available in artifact 16077070352. Merged [PR #217](https://github.com/maloysius-wq/the-attendant-pinewood-mall/pull/217) as `4ed7a95f368c5a0d9338de17ecf1b9a5a7f5fccf`; Pages #47859504915 queued at last check. Owner visual feedback required before any production integration; these are derivative prototypes rather than independently sculpted assets. Review URL after successful Pages: https://maloysius-wq.github.io/the-attendant-pinewood-mall/review/attendant-v206/.
+
+
 ## CURRENT HANDOFF — V204 published and verified (2026-12-04)
 
 **Canonical runtime baseline:** main `1e01247f431ed8f9ba587b74a80c8dd40fadcb96`, merged [PR #215](https://github.com/maloysius-wq/the-attendant-pinewood-mall/pull/215), [Pages #47419224722](https://github.com/maloysius-wq/the-attendant-pinewood-mall/actions/runs/47419224722) SUCCESS. Main unified gameplay #47419227503 and runtime audit #47419227436 SUCCESS. Exact PR head `9fb56b0fc92eb99daeb41ec52c632111fb885b6d` passed analog #47412231895, cinematic #47412232018, public entrance/freight #47412231758, unified #47412231917 and runtime #47412231698.
