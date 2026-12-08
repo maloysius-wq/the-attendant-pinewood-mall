@@ -1,5 +1,9 @@
 # Third-party asset provenance
 
+## V217 recorded terminal glitch (review only)
+
+- **Error**, xkeril, Freesound #631555, [source](https://freesound.org/people/xkeril/sounds/631555/), CC0 1.0 verified 2026-12-08. Owner supplied original `631555__xkeril__error(1).wav`, 0.900 s, 48 kHz, mono, 24-bit PCM; source SHA-256 `3c5a92408854c1944d38e2f1505cab8e704f75ca3ef1b41e47685f63e3072afb`. Local `review/death-v214/assets/631555-error.ogg` is an Ogg Opus 32 kbps CBR transcode, metadata removed, SHA-256 `ba9b44ff6f8affc7952ef16e5bddc4891b3bfe3e1fe089f4397aedd636e43661`. No trimming or pitch changes; gain .75 at playback, scheduled to end at shared blackout. Repository-local decode and pinned hash verified by focused smoke; no third-party runtime fetch.
+
 ## V210 approved Attendant gameplay audio
 
 Uses the exact V208 source pins listed below and the V209 `broken` DSP (2-bit, 2.3 kHz sample-and-hold, hard clip, deterministic repeats/dropouts) and 260 Hz +3 dB footstep shelf. All transforms run on locally decoded recorded samples once per shared audio context; short fades and source-region slicing for cue timing. No synthesis, external runtime URL, or newly downloaded source. Existing preview files remain the authoritative source bytes.
