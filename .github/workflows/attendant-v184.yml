@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'mall/attendant-runtime-v184.js'
+      - 'mall/death-runtime-v218.js'
+      - 'mall/death-rules-v218.mjs'
+      - 'mall/death-signal-v218.js'
+      - 'scripts/test-death-v218.mjs'
       - 'mall/collision-rules-v213.mjs'
       - 'mall/collision-audit-v213.js'
       - 'scripts/test-collision-v213.mjs'
@@ -40,6 +44,8 @@ jobs:
           node --check mall/attendant-runtime-v184.js
           node --check game.js
           node --check mall/attendant-audio-v210.js
+          node --check mall/death-runtime-v218.js
+          node --test scripts/test-death-v218.mjs
           node --test scripts/test-attendant-v184.mjs scripts/test-attendant-audio-v210.mjs scripts/test-collision-v213.mjs
           node scripts/audit-runtime.mjs
           node scripts/audit-local-assets-v15.mjs

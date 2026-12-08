@@ -1,5 +1,7 @@
 import {yieldToBrowserV194,installLoadingRenderGateV194} from './mall/responsive-loading-v194.mjs';
 import {preloadWrappedV184,installWrappedAttendantV184} from './mall/attendant-runtime-v184.js';
+import {installDeathV218} from './mall/death-runtime-v218.js';
+import {patchDeathSourceV218} from './mall/death-rules-v218.mjs';
 import {mountRetailHidingV186} from './mall/retail-hiding-v186.js';
 import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js';
 import {patchStrideSourceV200,updatePlayerStrideV200,resetPlayerStrideV200} from './mall/stride-v200.mjs';
@@ -356,6 +358,7 @@ try{
   unifiedSource=patchAttendantSourceV184(unifiedSource);
   unifiedSource=patchAttendantAudioV210(unifiedSource);
   unifiedSource=patchStrideSourceV200(unifiedSource);
+  unifiedSource=patchDeathSourceV218(unifiedSource);
   // V111 is the renderer both the film and the game use. Its selected
   // publication or explicit same-browser Builder preview persists across
   // chapters without touching chapter events or the immutable game bundle.
@@ -430,6 +433,7 @@ try{
      installChapter1StaffInspectionV151(args.game);
     }
     installWrappedAttendantV184(args.game,args.audio);
+    installDeathV218(args.game,args.audio);
     installPlayerSweepV213(args.game);
     if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('collisionQA')){
      const game=args.game;
