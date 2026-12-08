@@ -186,7 +186,7 @@ export function installAttendantAudioV210(game,actor,audio){
   for(let i=0,n=stepContactsV210(state,d,clip,dt);i<n;i++){const index=stepIndex++%2;play(bank.steps[index],'step',clip==='run'?cfg.runGain:cfg.walkGain,512241,index);}
   if(clip!==previous){
    if(clip==='scream')vocal('scream');
-   else if(clip==='attack')vocal('grunt');
+   else if(clip==='attack'&&!game.deathV218)vocal('grunt');
    previous=clip;
   }
   if(!idleAt)idleAt=game.time+cfg.idleMin;
