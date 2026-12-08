@@ -31,4 +31,4 @@ export function frameV214(mode,time,motion=1,intensity=.75,reduced=false){
  z:mix(2.7,z,v),eye:Math.max(FLOOR_EYE,mix(1.7,eye,v)),x:v*(recoil*.045+jitter+.21*drift+.035*settle),roll:v*(recoil*.055+drift*1.09+.13*settle),aimY:mix(1.92,1.19,fall)+v*.09*settle,pitch:v*.075*settle,
  attackTime:Math.min(t,.84),still:t>=2.3,shade:clamp(severity*.65+fall*.16),glitch:reduced?severity*.12:severity,cut:ease((t-3.10)/.40),line:mode==='signal'&&t>3.12&&t<3.38,fall,bounce,impact:m.fall?impact:null,severity,reduced};
 }
-export function cuesV214(mode){const m=MODES[mode]||MODES.hybrid;return [{at:.19,key:'impact',gain:.82},{at:.24,key:'grunt',gain:.62},...(m.grab?[{at:.83,key:'voice',gain:.69}]:[{at:.65,key:'voice',gain:.45}]),...(m.fall?[{at:impactTimeV215(mode),key:'fall',gain:1.02}]:[]),{at:.55,key:'static',gain:.31}];}
+export function cuesV214(mode){const m=MODES[mode]||MODES.hybrid;return [{at:.19,key:'impact',gain:.82},{at:.24,key:'grunt',gain:.62},...(m.grab?[{at:.83,key:'voice',gain:.69}]:[{at:.65,key:'voice',gain:.45}]),...(m.fall?[{at:impactTimeV215(mode),key:'fall',gain:1.02}]:[]),{at:0,key:'static',gain:1}];}

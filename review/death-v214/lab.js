@@ -7,6 +7,7 @@ import {makeEyes,makeCorruption} from './actor-visual.js';
 import {LENGTH,MODES,frameV214,cuesV214,severityV215} from './timeline.mjs';
 import {createSignalV215} from './signal-v215.js';
 import {CrusherV215,crusherSettingsV215} from './crusher-v215.mjs';
+import {makeStaticV216,STATIC_V216} from './static-v216.mjs';
 const $=id=>document.getElementById(id),screen=$('screen'),renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(480,270,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;screen.prepend(renderer.domElement);
 const signal=createSignalV215(renderer);
@@ -20,12 +21,15 @@ for(let z=-14;z<9;z+=4){box(0,3.29,z,1.25,.16,.34,metal);box(0,3.20,z,1.08,.035,
 scene.add(new THREE.HemisphereLight(0xbfcdb7,0x171b17,.75));const overhead=new THREE.PointLight(0xbacbae,8,11,2);overhead.position.set(-1.6,3,-2.5);scene.add(overhead);
 const flashlight=new THREE.SpotLight(0xd9e3cb,12,11,.66,.65,1.7),target=new THREE.Object3D();flashlight.target=target;scene.add(flashlight,target);
 const holder=new THREE.Group();scene.add(holder);
-let asset,model,head,eyes,particles,mixer,attack,watch,ready=false,time=0,playing=false,start=0,lastFrame=null,finished=false,muted=false,ctx,master,bus,crusher,fade,noiseGain,bank,audioTask=null,sources=new Set(),audioEvents=[],generation=0;
+let asset,model,head,eyes,particles,mixer,attack,watch,ready=false,time=0,playing=false,start=0,lastFrame=null,finished=false,muted=false,ctx,master,bus,crusher,fade,noiseGain,cutGate,staticMeter,outputMeter,bank,audioTask=null,sources=new Set(),audioEvents=[],generation=0;
 const chains=new Set(),up=new THREE.Vector3(),dir=new THREE.Vector3(),quat=new THREE.Quaternion();
 const walls=[{id:'left',axis:'x',at:-3.4,start:-16,end:10,bottom:0,top:3.4,thickness:.2,material:'concrete'},{id:'right',axis:'x',at:3.4,start:-16,end:10,bottom:0,top:3.4,thickness:.2,material:'concrete'},{id:'rear',axis:'z',at:-16,start:-3.4,end:3.4,bottom:0,top:3.4,thickness:.2,material:'concrete'}];
 function volume(){const value=Number($('volume').value);$('volumeVal').value=Math.round(value*100)+'%';if(master)master.gain.value=muted?0:value;}
-function stopAudio(){generation++;for(const n of sources){try{n.stop()}catch{}n.disconnect();}sources.clear();for(const n of chains){try{n.disconnect()}catch{}}chains.clear();}
-function analogNoise(){const len=Math.round(ctx.sampleRate*2.95),b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let seed=214;for(let i=0;i<len;i++){seed=(seed*1664525+1013904223)>>>0;const t=i/ctx.sampleRate;d[i]=(seed/4294967296*2-1)*.32*(.12+.88*i/len)*(.3+.7*(Math.sin(t*93)>.1));}return b;}
+function stopAudio(){generation++;if(cutGate){const now=ctx.currentTime;cutGate.gain.cancelScheduledValues(now);cutGate.gain.setValueAtTime(0,now);}for(const n of sources){try{n.stop()}catch{}n.disconnect();}sources.clear();for(const n of chains){try{n.disconnect()}catch{}}chains.clear();}
+function analogNoise(){const samples=makeStaticV216(ctx.sampleRate,LENGTH),b=ctx.createBuffer(1,samples.length,ctx.sampleRate);b.copyToChannel(samples,0);return b;}
+const isQA=['localhost','127.0.0.1'].includes(location.hostname),audioTrace=[];
+function meterRMS(analyser){if(!analyser)return 0;const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);let sum=0;for(const v of a)sum+=v*v;return Math.sqrt(sum/a.length);}
+function captureAudio(){if(isQA&&outputMeter)audioTrace.push({t:time,staticRMS:meterRMS(staticMeter),outputRMS:meterRMS(outputMeter),gate:cutGate.gain.value});}
 // Review-only, deterministic stereo DSP on the ordinary Web Audio graph.
  // Chromium's worklet module load stalled in two CI runs. Use the standard
  // main-thread callback for this short isolated audition; no worklet prerequisite.
@@ -38,20 +42,25 @@ function analogNoise(){const len=Math.round(ctx.sampleRate*2.95),b=ctx.createBuf
  function bounded(p,label,ms=15000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' timed out')),ms);})]).finally(()=>clearTimeout(timer));}
  async function audioReady(){
   if(!audioTask){
-   ctx=new AudioContext();master=ctx.createGain();bus=ctx.createGain();fade=ctx.createGain();noiseGain=ctx.createGain();
-   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-4;limiter.ratio.value=12;master.connect(limiter);limiter.connect(ctx.destination);volume();
+   ctx=new AudioContext();master=ctx.createGain();bus=ctx.createGain();fade=ctx.createGain();noiseGain=ctx.createGain();cutGate=ctx.createGain();cutGate.gain.value=0;
+   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-4;limiter.ratio.value=12;master.connect(limiter);limiter.connect(cutGate);if(isQA){staticMeter=ctx.createAnalyser();outputMeter=ctx.createAnalyser();staticMeter.fftSize=outputMeter.fftSize=1024;noiseGain.connect(staticMeter);staticMeter.connect(master);cutGate.connect(outputMeter);outputMeter.connect(ctx.destination);}else{noiseGain.connect(master);cutGate.connect(ctx.destination);}volume();
    // Keep the approved source preparation, with no asynchronous module
    // installation in the playback path.
    audioTask=bounded(prepareAttendantAudioV210(ctx),'Recorded audio preparation').then(b=>{
     bank=b;crusher=liveCrusher(ctx,clock=>{crusherValue=playing?severityV215(mode(),Math.max(0,audioFrom+clock-audioStart),Number($('corruption').value)):0;return crusherValue;},(input,output)=>{if(!playing)return;audioBlocks++;for(let i=0;i<output[0].length;i++)audioPeak=Math.max(audioPeak,Math.abs(output[0][i]),Math.abs(output[1][i]));});
-    bus.connect(crusher);noiseGain.connect(bus);crusher.connect(fade);fade.connect(master);return b;
+    bus.connect(crusher);crusher.connect(fade);fade.connect(master);return b;
    }).catch(e=>{audioTask=null;void ctx.close().catch(()=>{});throw e;});
   }
   await bounded(ctx.resume(),'Audio context resume',6000);await audioTask;
  }
  function automate(from,clock=ctx.currentTime){
   if(!crusher)return;audioFrom=from;audioStart=clock;const duration=Math.max(.001,LENGTH-from),n=64,intensity=Number($('corruption').value);
-  const p=fade.gain;p.cancelScheduledValues(clock);p.setValueAtTime(1-THREE.MathUtils.smoothstep(from,3.08,3.5),clock);for(let i=1;i<n;i++){const t=from+duration*i/(n-1);p.linearRampToValueAtTime(1-THREE.MathUtils.smoothstep(t,3.08,3.5),clock+duration*i/(n-1));}
+  const p=fade.gain,fx=t=>1-THREE.MathUtils.smoothstep(t,2.77,STATIC_V216.effectsEnd);
+  p.cancelScheduledValues(clock);p.setValueAtTime(fx(from),clock);for(let i=1;i<n;i++){const t=from+duration*i/(n-1);p.linearRampToValueAtTime(fx(t),clock+duration*i/(n-1));}
+  // Hard final gate is downstream of the compressor, crusher and static.
+  // No reverberation or processor latency can leak past blackout.
+  const g=cutGate.gain;g.cancelScheduledValues(clock);g.setValueAtTime(1,clock);g.setValueAtTime(0,clock+duration);
+
   noiseGain.gain.setValueAtTime(intensity,clock);
  }
 function position(node,p){node.positionX.value=p.x;node.positionY.value=p.y;node.positionZ.value=p.z;}
@@ -60,12 +69,12 @@ function syncListener(){if(!ctx)return;camera.getWorldDirection(dir);camera.getW
 function schedule(from){if(!bank)return;const clock=ctx.currentTime+.025;automate(from,clock);for(const cue of cuesV214($('mode').value)){
  const buffer=cue.key==='impact'?bank.steps[0]:cue.key==='fall'?bank.steps[1]:cue.key==='grunt'?bank.voices.get(256603)[0]:cue.key==='voice'?bank.voices.get(759435)[0]:analogNoise();
  const offset=Math.max(0,from-cue.at);if(offset>=buffer.duration)continue;
- const n=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();n.buffer=buffer;n.playbackRate.value=1;filter.type='lowpass';filter.frequency.value=cue.key==='fall'?1300:cue.key==='impact'?2100:15000;g.gain.value=cue.gain;n.connect(filter);filter.connect(g);sources.add(n);chains.add(g);chains.add(filter);
+ const n=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();n.buffer=buffer;n.playbackRate.value=1;filter.type='lowpass';filter.frequency.value=cue.key==='fall'?1300:cue.key==='impact'?2100:cue.key==='static'?Math.min(16000,ctx.sampleRate*.45):15000;g.gain.value=cue.gain;n.connect(filter);filter.connect(g);sources.add(n);chains.add(g);chains.add(filter);
  const f=frameV214($('mode').value,cue.at,Number($('motion').value),Number($('corruption').value),$('reduce').checked),p=cue.key==='fall'?{x:0,y:.15,z:f.z}: {x:0,y:cue.key==='impact'?1.15:1.7,z:0};
  if(cue.key==='static')g.connect(noiseGain);else{const pan=spatial(p);g.connect(pan);pan.connect(bus);chains.add(pan);}
  const echoes=cue.key!=='static'&&$('soundEcho').checked?reflectionPathsV211(p,{x:f.x,y:f.eye,z:f.z},walls,cue.key==='impact'||cue.key==='fall'?'step':'scream'):[];
  for(const e of echoes){const delay=ctx.createDelay(.5),low=ctx.createBiquadFilter(),level=ctx.createGain(),pan=spatial(e.position);delay.delayTime.value=e.delay;low.type='lowpass';low.frequency.value=e.cutoff;level.gain.value=e.gain;g.connect(delay);delay.connect(low);low.connect(level);level.connect(pan);pan.connect(bus);for(const k of [delay,low,level,pan])chains.add(k);}
- n.onended=()=>sources.delete(n);n.start(clock+Math.max(0,cue.at-from),offset);audioEvents.push({key:cue.key,at:cue.at,rate:1,echoes:echoes.length});
+ n.onended=()=>sources.delete(n);n.start(clock+Math.max(0,cue.at-from),offset);audioEvents.push({key:cue.key,at:cue.at,rate:1,echoes:echoes.length,route:cue.key==='static'?'clean-static':'spatial-crusher'});
  }}
 const mode=()=>$('mode').value;
 let headBase=null;
@@ -83,9 +92,9 @@ function pose(t){
  flashlight.position.copy(camera.position);target.position.set(0,Math.max(.1,f.aimY-f.fall*1.05),0);flashlight.intensity=12*(1-.6*f.fall)*(1-.6*f.cut);
  $('shade').style.opacity=f.shade*.8;$('glitch').style.opacity=f.glitch;$('cut').style.opacity=f.cut;$('cut').classList.toggle('line',f.line);$('phase').textContent=f.phase;$('time').textContent=t.toFixed(2)+' / 3.50 s';$('seek').value=t;syncListener();signal.render(scene,camera,f);lastFrame=f;const d=crusherSettingsV215(f.severity,ctx?.sampleRate||48000);$('signalState').textContent='Signal degradation '+Math.round(f.severity*100)+'% · '+d.bits+' bit / '+Math.round((ctx?.sampleRate||48000)/d.hold)+' Hz';
 }
-function update(){requestAnimationFrame(update);if(playing){time=Math.min(LENGTH,(performance.now()-start)/1000);pose(time);if(time>=LENGTH){playing=false;finished=true;stopAudio();$('pause').textContent='Pause';$('status').textContent='Signal lost · replay ready';}}}
+function update(){requestAnimationFrame(update);if(playing){time=Math.min(LENGTH,Math.max(audioFrom,audioFrom+ctx.currentTime-audioStart));pose(time);captureAudio();if(time>=LENGTH){playing=false;finished=true;stopAudio();$('pause').textContent='Pause';$('status').textContent='Signal lost · replay ready';}}}
 function reset(){playing=false;finished=false;stopAudio();time=0;audioEvents=[];pose(0);$('pause').textContent='Pause';$('status').textContent='Ready · click Play';}
-async function play(restart=true){const token=++generation;playing=false;$('status').textContent='Preparing local recorded audio…';try{await audioReady();if(token!==generation)return;stopAudio();if(restart||finished){time=0;audioEvents=[];audioBlocks=0;audioPeak=0;}finished=false;start=performance.now()-time*1000;playing=true;pose(time);schedule(time);$('status').textContent='Playing · '+MODES[mode()].name;$('pause').textContent='Pause';}catch(e){playing=false;$('status').textContent='Audio unavailable: '+e.message;console.error(e);}}
+async function play(restart=true){const token=++generation;playing=false;$('status').textContent='Preparing local recorded audio…';try{await audioReady();if(token!==generation)return;stopAudio();if(restart||finished){time=0;audioEvents=[];audioTrace.length=0;audioBlocks=0;audioPeak=0;}finished=false;start=performance.now()-time*1000;playing=true;schedule(time);pose(time);$('status').textContent='Playing · '+MODES[mode()].name;$('pause').textContent='Pause';}catch(e){playing=false;$('status').textContent='Audio unavailable: '+e.message;console.error(e);}}
 $('play').onclick=()=>play(true);$('pause').onclick=()=>{if(playing){playing=false;stopAudio();$('pause').textContent='Resume';$('status').textContent='Paused';}else if(time<LENGTH)void play(false);};$('reset').onclick=reset;
 $('seek').oninput=()=>{playing=false;finished=false;stopAudio();time=Number($('seek').value);pose(time);$('pause').textContent='Resume';$('status').textContent='Scrub · silent preview';};
 $('mode').onchange=()=>{$('modeDesc').textContent=MODES[mode()].description;reset();};
@@ -95,7 +104,7 @@ $('corruption').addEventListener('input',()=>{if(playing&&crusher)noiseGain.gain
 $('reduce').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;$('reduce').onchange=()=>pose(time);$('profile').onchange=()=>{const w=Number($('profile').value);renderer.setSize(w,Math.round(w*9/16),false);signal.resize(w,Math.round(w*9/16));pose(time);};
 $('modeDesc').textContent=MODES[mode()].description;volume();
 try{asset=await preloadWrappedV184();model=cloneSkeleton(asset.template);model.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});holder.add(model);({head,eyes}=makeEyes(model,holder));particles=makeCorruption(holder);mixer=new THREE.AnimationMixer(model);attack=mixer.clipAction(asset.clips.attack);watch=mixer.clipAction(asset.clips.idle);for(const a of [attack,watch]){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();a.paused=true;}ready=true;for(const id of ['play','pause','reset'])$(id).disabled=false;reset();update();}catch(e){$('status').textContent='Actor load failed: '+e.message;console.error(e);}
-if(['localhost','127.0.0.1'].includes(location.hostname))window.__DEATH_LAB_V214__={state:()=>({ready,time,playing,finished,mode:mode(),frame:lastFrame,triangles:asset?.triangles,eyes:eyes?.length,motes:particles?.mesh.count,audioReady:!!bank,audioEvents:audioEvents.slice(),nodes:sources.size,renderer:renderer.getSize(new THREE.Vector2()).toArray(),crusher:!!crusher,crusherValue,audioBlocks,audioPeak,audioContextState:ctx?.state,status:$('status').textContent}),pixels:()=>renderer.domElement.toDataURL(),async auditionDSP(s){
+if(['localhost','127.0.0.1'].includes(location.hostname))window.__DEATH_LAB_V214__={state:()=>({ready,time,playing,finished,mode:mode(),frame:lastFrame,triangles:asset?.triangles,eyes:eyes?.length,motes:particles?.mesh.count,audioReady:!!bank,audioEvents:audioEvents.slice(),nodes:sources.size,renderer:renderer.getSize(new THREE.Vector2()).toArray(),crusher:!!crusher,crusherValue,audioBlocks,audioPeak,audioContextState:ctx?.state,status:$('status').textContent}),pixels:()=>renderer.domElement.toDataURL(),audioTrace:()=>audioTrace.slice(),audioMeters:()=>({staticRMS:meterRMS(staticMeter),outputRMS:meterRMS(outputMeter),gate:cutGate?.gain.value}),async auditionDSP(s){
  if(!ctx||!crusher||ctx.state!=='running')throw Error('Play the lab before probing audio');
  const osc=ctx.createOscillator(),amp=ctx.createGain(),silent=ctx.createGain();osc.frequency.value=697;amp.gain.value=.23;silent.gain.value=0;
  let resolve;const result=new Promise(r=>{resolve=r;});let blocks=0;
