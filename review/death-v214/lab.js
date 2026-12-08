@@ -6,7 +6,7 @@ import {reflectionPathsV211} from '../../mall/attendant-echo-v211.mjs';
 import {makeEyes,makeCorruption} from './actor-visual.js';
 import {LENGTH,MODES,frameV214,cuesV214,severityV215} from './timeline.mjs';
 import {createSignalV215} from './signal-v215.js';
-import {crusherSettingsV215} from './crusher-v215.mjs';
+import {CrusherV215,crusherSettingsV215} from './crusher-v215.mjs';
 const $=id=>document.getElementById(id),screen=$('screen'),renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(480,270,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;screen.prepend(renderer.domElement);
 const signal=createSignalV215(renderer);
@@ -26,12 +26,34 @@ const walls=[{id:'left',axis:'x',at:-3.4,start:-16,end:10,bottom:0,top:3.4,thick
 function volume(){const value=Number($('volume').value);$('volumeVal').value=Math.round(value*100)+'%';if(master)master.gain.value=muted?0:value;}
 function stopAudio(){generation++;for(const n of sources){try{n.stop()}catch{}n.disconnect();}sources.clear();for(const n of chains){try{n.disconnect()}catch{}}chains.clear();}
 function analogNoise(){const len=Math.round(ctx.sampleRate*2.95),b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);let seed=214;for(let i=0;i<len;i++){seed=(seed*1664525+1013904223)>>>0;const t=i/ctx.sampleRate;d[i]=(seed/4294967296*2-1)*.32*(.12+.88*i/len)*(.3+.7*(Math.sin(t*93)>.1));}return b;}
-const workletURL=new URL('./crusher-worklet-v215.js',import.meta.url);
-async function audioReady(){if(!audioTask){ctx=new AudioContext();master=ctx.createGain();bus=ctx.createGain();fade=ctx.createGain();noiseGain=ctx.createGain();const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-4;limiter.ratio.value=12;master.connect(limiter);limiter.connect(ctx.destination);volume();audioTask=Promise.all([ctx.audioWorklet.addModule(workletURL),prepareAttendantAudioV210(ctx)]).then(([,b])=>{bank=b;crusher=new AudioWorkletNode(ctx,'pinewood-death-crusher-v215',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'});bus.connect(crusher);noiseGain.connect(bus);crusher.connect(fade);fade.connect(master);return b;});}await ctx.resume();await audioTask;}
-function automate(from,clock=ctx.currentTime){if(!crusher)return;const duration=Math.max(.001,LENGTH-from),n=64,s=new Float32Array(n),f=new Float32Array(n),intensity=Number($('corruption').value);
- for(let i=0;i<n;i++){const t=from+duration*i/(n-1);s[i]=severityV215(mode(),t,intensity);f[i]=1-THREE.MathUtils.smoothstep(t,3.08,3.5);}
- const p=crusher.parameters.get('severity');for(const [param,curve]of [[p,s],[fade.gain,f]]){param.cancelScheduledValues(clock);param.setValueAtTime(curve[0],clock);for(let i=1;i<n;i++)param.linearRampToValueAtTime(curve[i],clock+duration*i/(n-1));}noiseGain.gain.setValueAtTime(intensity,clock);
-}
+// Review-only, deterministic stereo DSP on the ordinary Web Audio graph.
+ // Chromium's worklet module load stalled in two CI runs. Use the standard
+ // main-thread callback for this short isolated audition; no worklet prerequisite.
+ function liveCrusher(context,readSeverity,onBlock){
+  const node=context.createScriptProcessor(1024,2,2),dsp=new CrusherV215();
+  node.onaudioprocess=e=>{const s=readSeverity(e.playbackTime),input=[e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1)],output=[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)];dsp.process(input,output,s,context.sampleRate);onBlock?.(input,output,s);};
+  return node;
+ }
+ let audioStart=0,audioFrom=0,crusherValue=0,audioBlocks=0,audioPeak=0;
+ function bounded(p,label,ms=15000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(label+' timed out')),ms);})]).finally(()=>clearTimeout(timer));}
+ async function audioReady(){
+  if(!audioTask){
+   ctx=new AudioContext();master=ctx.createGain();bus=ctx.createGain();fade=ctx.createGain();noiseGain=ctx.createGain();
+   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-4;limiter.ratio.value=12;master.connect(limiter);limiter.connect(ctx.destination);volume();
+   // Keep the approved source preparation, with no asynchronous module
+   // installation in the playback path.
+   audioTask=bounded(prepareAttendantAudioV210(ctx),'Recorded audio preparation').then(b=>{
+    bank=b;crusher=liveCrusher(ctx,clock=>{crusherValue=playing?severityV215(mode(),Math.max(0,audioFrom+clock-audioStart),Number($('corruption').value)):0;return crusherValue;},(input,output)=>{if(!playing)return;audioBlocks++;for(let i=0;i<output[0].length;i++)audioPeak=Math.max(audioPeak,Math.abs(output[0][i]),Math.abs(output[1][i]));});
+    bus.connect(crusher);noiseGain.connect(bus);crusher.connect(fade);fade.connect(master);return b;
+   }).catch(e=>{audioTask=null;void ctx.close().catch(()=>{});throw e;});
+  }
+  await bounded(ctx.resume(),'Audio context resume',6000);await audioTask;
+ }
+ function automate(from,clock=ctx.currentTime){
+  if(!crusher)return;audioFrom=from;audioStart=clock;const duration=Math.max(.001,LENGTH-from),n=64,intensity=Number($('corruption').value);
+  const p=fade.gain;p.cancelScheduledValues(clock);p.setValueAtTime(1-THREE.MathUtils.smoothstep(from,3.08,3.5),clock);for(let i=1;i<n;i++){const t=from+duration*i/(n-1);p.linearRampToValueAtTime(1-THREE.MathUtils.smoothstep(t,3.08,3.5),clock+duration*i/(n-1));}
+  noiseGain.gain.setValueAtTime(intensity,clock);
+ }
 function position(node,p){node.positionX.value=p.x;node.positionY.value=p.y;node.positionZ.value=p.z;}
 function spatial(p){const pan=ctx.createPanner();pan.panningModel='HRTF';pan.distanceModel='inverse';pan.refDistance=2;pan.rolloffFactor=1.25;pan.maxDistance=30;position(pan,p);return pan;}
 function syncListener(){if(!ctx)return;camera.getWorldDirection(dir);camera.getWorldQuaternion(quat);up.set(0,1,0).applyQuaternion(quat);position(ctx.listener,camera.position);for(const [axis,k] of [['X','x'],['Y','y'],['Z','z']]){ctx.listener['forward'+axis].value=dir[k];ctx.listener['up'+axis].value=up[k];}}
@@ -63,23 +85,21 @@ function pose(t){
 }
 function update(){requestAnimationFrame(update);if(playing){time=Math.min(LENGTH,(performance.now()-start)/1000);pose(time);if(time>=LENGTH){playing=false;finished=true;stopAudio();$('pause').textContent='Pause';$('status').textContent='Signal lost · replay ready';}}}
 function reset(){playing=false;finished=false;stopAudio();time=0;audioEvents=[];pose(0);$('pause').textContent='Pause';$('status').textContent='Ready · click Play';}
-async function play(restart=true){const token=++generation;playing=false;$('status').textContent='Preparing local recorded audio…';try{await audioReady();if(token!==generation)return;stopAudio();if(restart||finished){time=0;audioEvents=[];}finished=false;start=performance.now()-time*1000;playing=true;pose(time);schedule(time);$('status').textContent='Playing · '+MODES[mode()].name;$('pause').textContent='Pause';}catch(e){$('status').textContent='Audio unavailable: '+e.message;console.error(e);}}
+async function play(restart=true){const token=++generation;playing=false;$('status').textContent='Preparing local recorded audio…';try{await audioReady();if(token!==generation)return;stopAudio();if(restart||finished){time=0;audioEvents=[];audioBlocks=0;audioPeak=0;}finished=false;start=performance.now()-time*1000;playing=true;pose(time);schedule(time);$('status').textContent='Playing · '+MODES[mode()].name;$('pause').textContent='Pause';}catch(e){playing=false;$('status').textContent='Audio unavailable: '+e.message;console.error(e);}}
 $('play').onclick=()=>play(true);$('pause').onclick=()=>{if(playing){playing=false;stopAudio();$('pause').textContent='Resume';$('status').textContent='Paused';}else if(time<LENGTH)void play(false);};$('reset').onclick=reset;
 $('seek').oninput=()=>{playing=false;finished=false;stopAudio();time=Number($('seek').value);pose(time);$('pause').textContent='Resume';$('status').textContent='Scrub · silent preview';};
 $('mode').onchange=()=>{$('modeDesc').textContent=MODES[mode()].description;reset();};
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Unmute':'Mute';volume();};$('volume').oninput=volume;
 for(const id of ['motion','corruption'])$(id).oninput=()=>{$(id+'Val').value=Math.round(Number($(id).value)*100)+'%';pose(time);};
-$('corruption').addEventListener('input',()=>{if(playing&&crusher)automate(time);});
+$('corruption').addEventListener('input',()=>{if(playing&&crusher)noiseGain.gain.setTargetAtTime(Number($('corruption').value),ctx.currentTime,.025);});
 $('reduce').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;$('reduce').onchange=()=>pose(time);$('profile').onchange=()=>{const w=Number($('profile').value);renderer.setSize(w,Math.round(w*9/16),false);signal.resize(w,Math.round(w*9/16));pose(time);};
 $('modeDesc').textContent=MODES[mode()].description;volume();
 try{asset=await preloadWrappedV184();model=cloneSkeleton(asset.template);model.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});holder.add(model);({head,eyes}=makeEyes(model,holder));particles=makeCorruption(holder);mixer=new THREE.AnimationMixer(model);attack=mixer.clipAction(asset.clips.attack);watch=mixer.clipAction(asset.clips.idle);for(const a of [attack,watch]){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();a.paused=true;}ready=true;for(const id of ['play','pause','reset'])$(id).disabled=false;reset();update();}catch(e){$('status').textContent='Actor load failed: '+e.message;console.error(e);}
-if(['localhost','127.0.0.1'].includes(location.hostname))window.__DEATH_LAB_V214__={state:()=>({ready,time,playing,finished,mode:mode(),frame:lastFrame,triangles:asset?.triangles,eyes:eyes?.length,motes:particles?.mesh.count,audioReady:!!bank,audioEvents:audioEvents.slice(),nodes:sources.size,renderer:renderer.getSize(new THREE.Vector2()).toArray(),crusher:!!crusher,crusherValue:crusher?.parameters.get('severity').value}),pixels:()=>renderer.domElement.toDataURL(),async auditionDSP(s){
- // Use the already-unlocked production AudioContext and exact registered
- // worklet. OfflineAudioContext + addModule hung in CI. No audible test tone.
+if(['localhost','127.0.0.1'].includes(location.hostname))window.__DEATH_LAB_V214__={state:()=>({ready,time,playing,finished,mode:mode(),frame:lastFrame,triangles:asset?.triangles,eyes:eyes?.length,motes:particles?.mesh.count,audioReady:!!bank,audioEvents:audioEvents.slice(),nodes:sources.size,renderer:renderer.getSize(new THREE.Vector2()).toArray(),crusher:!!crusher,crusherValue,audioBlocks,audioPeak,audioContextState:ctx?.state,status:$('status').textContent}),pixels:()=>renderer.domElement.toDataURL(),async auditionDSP(s){
  if(!ctx||!crusher||ctx.state!=='running')throw Error('Play the lab before probing audio');
- const n=new AudioWorkletNode(ctx,'pinewood-death-crusher-v215',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'}),osc=ctx.createOscillator(),amp=ctx.createGain(),analyser=ctx.createAnalyser(),silent=ctx.createGain();
- n.parameters.get('severity').value=s;osc.frequency.value=697;amp.gain.value=.23;silent.gain.value=0;analyser.fftSize=2048;osc.connect(amp);amp.connect(n);n.connect(analyser);analyser.connect(silent);silent.connect(ctx.destination);osc.start();
- try{const start=ctx.currentTime,until=performance.now()+3500;while(ctx.currentTime-start<.15){if(performance.now()>until)throw Error('Real-time audio clock did not advance');await new Promise(r=>setTimeout(r,25));}
- const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);let energy=0,changes=0;for(let i=0;i<data.length;i++){energy+=data[i]**2;if(i&&Math.abs(data[i]-data[i-1])>1e-6)changes++;}return {rms:Math.sqrt(energy/data.length),changes,samples:data.length,severity:s,clockAdvance:ctx.currentTime-start};
- }finally{osc.stop();for(const node of [osc,amp,n,analyser,silent])node.disconnect();}
+ const osc=ctx.createOscillator(),amp=ctx.createGain(),silent=ctx.createGain();osc.frequency.value=697;amp.gain.value=.23;silent.gain.value=0;
+ let resolve;const result=new Promise(r=>{resolve=r;});let blocks=0;
+ const n=liveCrusher(ctx,()=>s,(input,output)=>{if(++blocks<5)return;const data=output[0];let energy=0,changes=0;for(let i=0;i<data.length;i++){energy+=data[i]**2;if(i&&Math.abs(data[i]-data[i-1])>1e-6)changes++;}resolve({rms:Math.sqrt(energy/data.length),changes,samples:data.length,severity:s,blocks});});
+ osc.connect(amp);amp.connect(n);n.connect(silent);silent.connect(ctx.destination);osc.start();
+ try{return await bounded(result,'Live stereo DSP callback',5000);}finally{osc.stop();n.onaudioprocess=null;for(const node of [osc,amp,n,silent])node.disconnect();}
  },seek:t=>{$('seek').value=t;$('seek').dispatchEvent(new Event('input'));}};
