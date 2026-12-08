@@ -7,7 +7,7 @@ import {makeEyes,makeCorruption} from './actor-visual.js';
 import {LENGTH,MODES,frameV214,cuesV214,severityV215} from './timeline.mjs';
 import {createSignalV215} from './signal-v215.js';
 import {CrusherV215,crusherSettingsV215} from './crusher-v215.mjs';
-import {makeStaticV216,STATIC_V216} from './static-v216.mjs';
+import {makeStaticV217,STATIC_V217} from './static-v217.mjs';
 const $=id=>document.getElementById(id),screen=$('screen'),renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(480,270,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;screen.prepend(renderer.domElement);
 const signal=createSignalV215(renderer);
@@ -26,7 +26,7 @@ const chains=new Set(),up=new THREE.Vector3(),dir=new THREE.Vector3(),quat=new T
 const walls=[{id:'left',axis:'x',at:-3.4,start:-16,end:10,bottom:0,top:3.4,thickness:.2,material:'concrete'},{id:'right',axis:'x',at:3.4,start:-16,end:10,bottom:0,top:3.4,thickness:.2,material:'concrete'},{id:'rear',axis:'z',at:-16,start:-3.4,end:3.4,bottom:0,top:3.4,thickness:.2,material:'concrete'}];
 function volume(){const value=Number($('volume').value);$('volumeVal').value=Math.round(value*100)+'%';if(master)master.gain.value=muted?0:value;}
 function stopAudio(){generation++;if(cutGate){const now=ctx.currentTime;cutGate.gain.cancelScheduledValues(now);cutGate.gain.setValueAtTime(0,now);}for(const n of sources){try{n.stop()}catch{}n.disconnect();}sources.clear();for(const n of chains){try{n.disconnect()}catch{}}chains.clear();}
-function analogNoise(){const samples=makeStaticV216(ctx.sampleRate,LENGTH),b=ctx.createBuffer(1,samples.length,ctx.sampleRate);b.copyToChannel(samples,0);return b;}
+function analogNoise(){const samples=makeStaticV217(ctx.sampleRate,LENGTH),b=ctx.createBuffer(1,samples.length,ctx.sampleRate);b.copyToChannel(samples,0);return b;}
 const isQA=['localhost','127.0.0.1'].includes(location.hostname),audioTrace=[];
 function meterRMS(analyser){if(!analyser)return 0;const a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);let sum=0;for(const v of a)sum+=v*v;return Math.sqrt(sum/a.length);}
 function captureAudio(){if(isQA&&outputMeter)audioTrace.push({t:time,staticRMS:meterRMS(staticMeter),outputRMS:meterRMS(outputMeter),gate:cutGate.gain.value});}
@@ -55,7 +55,7 @@ function captureAudio(){if(isQA&&outputMeter)audioTrace.push({t:time,staticRMS:m
  }
  function automate(from,clock=ctx.currentTime){
   if(!crusher)return;audioFrom=from;audioStart=clock;const duration=Math.max(.001,LENGTH-from),n=64,intensity=Number($('corruption').value);
-  const p=fade.gain,fx=t=>1-THREE.MathUtils.smoothstep(t,2.77,STATIC_V216.effectsEnd);
+  const p=fade.gain,fx=t=>1-THREE.MathUtils.smoothstep(t,2.77,STATIC_V217.effectsEnd);
   p.cancelScheduledValues(clock);p.setValueAtTime(fx(from),clock);for(let i=1;i<n;i++){const t=from+duration*i/(n-1);p.linearRampToValueAtTime(fx(t),clock+duration*i/(n-1));}
   // Hard final gate is downstream of the compressor, crusher and static.
   // No reverberation or processor latency can leak past blackout.
@@ -74,7 +74,7 @@ function schedule(from){if(!bank)return;const clock=ctx.currentTime+.025;automat
  if(cue.key==='static')g.connect(noiseGain);else{const pan=spatial(p);g.connect(pan);pan.connect(bus);chains.add(pan);}
  const echoes=cue.key!=='static'&&$('soundEcho').checked?reflectionPathsV211(p,{x:f.x,y:f.eye,z:f.z},walls,cue.key==='impact'||cue.key==='fall'?'step':'scream'):[];
  for(const e of echoes){const delay=ctx.createDelay(.5),low=ctx.createBiquadFilter(),level=ctx.createGain(),pan=spatial(e.position);delay.delayTime.value=e.delay;low.type='lowpass';low.frequency.value=e.cutoff;level.gain.value=e.gain;g.connect(delay);delay.connect(low);low.connect(level);level.connect(pan);pan.connect(bus);for(const k of [delay,low,level,pan])chains.add(k);}
- n.onended=()=>sources.delete(n);n.start(clock+Math.max(0,cue.at-from),offset);audioEvents.push({key:cue.key,at:cue.at,rate:1,echoes:echoes.length,route:cue.key==='static'?'clean-static':'spatial-crusher'});
+ n.onended=()=>sources.delete(n);n.start(clock+Math.max(0,cue.at-from),offset);audioEvents.push({key:cue.key,at:cue.at,rate:1,echoes:echoes.length,route:cue.key==='static'?'progressive-static-crusher':'spatial-crusher',scheduledAt:clock+Math.max(0,cue.at-from),scheduledEnd:cue.key==='static'?clock+LENGTH-from:null});
  }}
 const mode=()=>$('mode').value;
 let headBase=null;
