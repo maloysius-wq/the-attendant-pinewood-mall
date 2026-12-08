@@ -1,5 +1,10 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
+## CURRENT REVIEW PRIORITY: V215 impact bounce and progressive signal loss (2026-12-08)
+
+Owner likes V214 hybrid but reports unrealistically smooth laydown and ineffectual corruption slider. V214 merged f21434208a76e6909a4b5c0f4422fe099fedcc1b, exact head passed #48103950808; Pages #48113337971 SUCCESS. V215 updates same review URL, gravity-driven head fall to .19m with two diminishing ballistic rebounds, damped lateral/roll motion, floor impact sound exactly at contact, real scene-render shader macroblocking/tear/color degradation, stereo AudioWorklet bit depth/sample hold on spatial mix, growing static bed and synchronized fade to black. Slider changes both actual render and audio, retains original Broken vocals at zero additional corruption; reduced motion retained. No live gameplay changes, no new third-party assets. Verify real browser pixel difference, offline worklet audio difference/hold, contact and bounce measurements, all five modes and actual replay before merge. Owner listening remains required.
+
+
 ## CURRENT REVIEW PRIORITY: V214 death sequence laboratory (2026-12-08)
 
 Owner likes V213 and wants actual audiovisual previews of new kills. V213 merged 45a239bad4401664b842bddd4366c3c3a097c058, Pages #47912663785 SUCCESS; main runtime and unified checks successful. V214 isolated review at review/death-v214/ presents Embrace, Corruption, Collapse, Signal Loss and recommended hybrid with actual pinned Wrapped source and clips, production eye fitting and motes, approved Broken vocal bank and V212 thuds, directional reflections in a controlled corridor approximation, camera choreography, original procedural CRT noise/cutoff, timeline scrub and reduced motion. No live kill or story changes; new CC0 grab/fall candidates not yet acquired; no custom grab animation. Focused desktop automated review and asset audit required before publication; owner audition/selection required before integrating. 
