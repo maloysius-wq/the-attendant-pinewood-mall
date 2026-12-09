@@ -1,5 +1,9 @@
 # Third-party asset provenance
 
+## V237 owner-supplied title start bass blast
+
+- `193028__waveplaysfx__boom-sfx-massive-bass-blastdropbomb.wav`: supplied directly by owner on 2026-12-09; filename identifies WavePlaySFX, Freesound #193028, Boom SFX Massive Bass Blastdropbomb. Original WAV: 192 kHz stereo 32-bit float, 3.001541667 seconds, SHA-256 `7ce04c52cfdc402fd2e3ecc048fd9d2e6f9548279d4314d7d5558fd3f16f2bd3`. Browser copy encoded using FFmpeg libopus, 48 kHz stereo, 24 kbps CBR, no trim, speed, normalization, or gain alteration. Local `assets/audio/menu-v237/menustart.ogg`, SHA-256 `0866e94c66e07e8138294f6a648b33bef92e16fc3980add862d4a67cf12c354f`. Owner supplied; no external source fetched or independent license classification asserted. No remote runtime dependency.
+
 ## V236 owner-supplied menu UI recordings
 
 - `menuhover.wav`: supplied directly by owner on 2026-12-09; WAV 44.1 kHz mono signed 16-bit, 551 samples (12.494 ms), source SHA-256 `8ead2d798186e81e2726507b28e870fac9a664ad68f326c45c4078f426b9eb5a`. Source embedded metadata credits Foxfire, *Click / Pop*, 2022. Preserve identical PCM samples and strip non-audio metadata for compact transfer. Local `assets/audio/menu-v236/menuhover.wav`, SHA-256 `140817c9875b8164e6c27fba90df5f1557233565442d5bdf9613da18ca9097b2`.
