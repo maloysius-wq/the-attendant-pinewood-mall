@@ -14,6 +14,16 @@ const counts={hover:{requested:0,started:0,blocked:0,muted:0},click:{requested:0
 let inputMode='pointer';
 const startFade=document.getElementById('titleStartFadeV237'),title=document.getElementById('titleScreen');
 const START_DURATION_MS=3001.5416667,REVEAL_MS=600;
+// Chromium may estimate HTMLMediaElement Ogg duration from bitrate/headers.
+// Decode the locally pinned recordings to actual sample frames for the start pair.
+let startPair=null,pairError=null,pairContext=null,pairSources=[];
+const pairReady=(async()=>{try{const decoder=new OfflineAudioContext(2,1,48000);const buffers=await Promise.all(['click','start'].map(async kind=>{const response=await fetch(ASSETS[kind].url);if(!response.ok)throw Error('Missing start pair '+kind);return decoder.decodeAudioData(await response.arrayBuffer());}));if(Math.abs(buffers[1].duration*1000-START_DURATION_MS)>50)throw Error('Unexpected decoded start duration '+buffers[1].duration);startPair={click:buffers[0],start:buffers[1]};}catch(error){pairError=String(error);}})();
+function playStartPair(el){
+ const volume=master();if(!startPair||volume===0){play('click',el);play('start',el);return;}
+ try{pairContext??=new AudioContext();const resumed=pairContext.resume();const at=pairContext.currentTime+.015;audio.click.pause();audio.start.pause();
+ for(const kind of ['click','start']){const count=counts[kind];count.requested++;const event={kind,target:el.id,volume,status:'requested',scheduledAt:at};events.push(event);if(events.length>80)events.shift();const source=pairContext.createBufferSource(),gain=pairContext.createGain();source.buffer=startPair[kind];gain.gain.value=volume;source.connect(gain).connect(pairContext.destination);const item={source,gain};pairSources.push(item);source.onended=()=>{source.disconnect();gain.disconnect();pairSources=pairSources.filter(x=>x!==item);};source.start(at);Promise.resolve(resumed).then(()=>{count.started++;event.status='started';},error=>{count.blocked++;event.status=error?.name||'blocked';});}
+ }catch(error){console.warn('Start pair could not be scheduled',error);}
+}
 let transition=null,previousTransition=null,transitionCount=0,fadeAnimation=null;
 const clock=()=>performance.now();
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -27,10 +37,10 @@ async function animateFade(from,to,ms){
  if(fadeAnimation===animation){startFade.style.opacity=String(to);animation.cancel();fadeAnimation=null;}
 }
 async function startTransition(el){
- const duration=Number.isFinite(audio.start.duration)&&Math.abs(audio.start.duration*1000-START_DURATION_MS)<100?audio.start.duration*1000:START_DURATION_MS;
+ const duration=startPair?startPair.start.duration*1000:START_DURATION_MS;
  const run={id:++transitionCount,target:el.id,phase:'fade-out',began:clock(),duration,replayed:false,handedOff:false};transition=run;
  // Both play() calls happen in the same trusted activation task, before any await.
- play('click',el);play('start',el);audio.hover.pause();
+ playStartPair(el);audio.hover.pause();
  startFade.style.opacity='0';startFade.hidden=false;title.inert=true;
  document.dispatchEvent(new CustomEvent('pinewood-title-exit-fade',{detail:{duration}}));
  try{
@@ -96,8 +106,8 @@ document.addEventListener('change',e=>{
  if(!e.isTrusted||inputMode!=='keyboard')return;
  const el=control(e.target);if(el?.tagName==='SELECT')play('click',el);
 },true);
-function syncVolume(){for(const a of Object.values(audio)){a.volume=master();if(a.volume===0)a.pause();}}
+function syncVolume(){for(const a of Object.values(audio)){a.volume=master();if(a.volume===0)a.pause();}for(const item of pairSources)item.gain.gain.value=master();}
 document.getElementById('volumeRange')?.addEventListener('input',syncVolume);
 document.getElementById('volumeRange')?.addEventListener('change',syncVolume);
-addEventListener('pagehide',()=>{transition=null;fadeAnimation?.cancel();fadeAnimation=null;title.inert=false;startFade.hidden=true;for(const a of Object.values(audio)){a.pause();a.currentTime=0;}});
-if(['localhost','127.0.0.1'].includes(location.hostname))window.__PINEWOOD_MENU_AUDIO_V236_QA__={state:()=>({transition:transition?{...transition,opacity:Number(getComputedStyle(startFade).opacity)}:null,previousTransition,transitionCount,curtainHidden:startFade.hidden,counts:structuredClone(counts),events:structuredClone(events),assets:Object.fromEntries(Object.entries(audio).map(([k,a])=>[k,{duration:a.duration,ready:a.readyState,paused:a.paused,volume:a.volume,src:a.currentSrc,loop:a.loop,error:a.error?.code??null}]))})};
+addEventListener('pagehide',()=>{transition=null;fadeAnimation?.cancel();fadeAnimation=null;title.inert=false;startFade.hidden=true;for(const item of pairSources){try{item.source.stop();}catch{}}pairSources=[];if(pairContext&&pairContext.state!=='closed')void pairContext.close().catch(()=>{});pairContext=null;for(const a of Object.values(audio)){a.pause();a.currentTime=0;}});
+if(['localhost','127.0.0.1'].includes(location.hostname))window.__PINEWOOD_MENU_AUDIO_V236_QA__={state:()=>({transition:transition?{...transition,opacity:Number(getComputedStyle(startFade).opacity)}:null,previousTransition,transitionCount,curtainHidden:startFade.hidden,decodedStartDuration:startPair?.start.duration??null,pairError,pairSources:pairSources.length,counts:structuredClone(counts),events:structuredClone(events),assets:Object.fromEntries(Object.entries(audio).map(([k,a])=>[k,{duration:a.duration,ready:a.readyState,paused:a.paused,volume:a.volume,src:a.currentSrc,loop:a.loop,error:a.error?.code??null}]))})};
