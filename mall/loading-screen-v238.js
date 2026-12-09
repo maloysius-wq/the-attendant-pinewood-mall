@@ -12,7 +12,7 @@ const update=()=>{
  const failed=/\b(?:failed|unable to load|could not load|error:|not ready)\b/i.test(status.textContent);
  screen.dataset.loadFailedV238=String(failed);
 };
-const observe=new MutationObserver(update);observe.observe(fill,{attributes:true,attributeFilter:['style']});observe.observe(status,{childList:true,characterData:true,subtree:true});observe.observe(screen,{attributes:true,attributeFilter:['class']});update();
+if(screen&&fill&&bar&&pct&&status){const observe=new MutationObserver(update);observe.observe(fill,{attributes:true,attributeFilter:['style']});observe.observe(status,{childList:true,characterData:true,subtree:true});observe.observe(screen,{attributes:true,attributeFilter:['class']});update();}
 export function setIntroLoadingProgressV238(preload,value){
  if(!preload)return;const n=Math.max(0,Math.min(100,Math.round(value)));
  const track=preload.querySelector('.load-track-v238'),fill=preload.querySelector('.load-fill-v238'),pct=preload.querySelector('[data-intro-load-pct]');
