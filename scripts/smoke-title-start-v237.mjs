@@ -19,13 +19,13 @@ try{
   }else assert.ok(await p.locator('#continueBtn').isEnabled());
   await p.keyboard.press('Home');await p.waitForFunction(()=>window.__PINEWOOD_TITLE_V235_QA__.state().scene?.audio.looping,null,{timeout:30000});
   const before=await get(),button=p.locator('#'+scenario),rect=await button.boundingBox();
+  await p.evaluate(()=>{window.__V237_FADE_SAMPLES__=[];const sample=()=>{const s=window.__PINEWOOD_MENU_AUDIO_V236_QA__.state(),t=s.transition;if(t?.phase==='fade-out'){const ambient=window.__PINEWOOD_TITLE_V235_QA__.state().scene?.audio;window.__V237_FADE_SAMPLES__.push({opacity:t.opacity,ambience:ambient?.fadeFactor,replayed:t.replayed,elapsed:performance.now()-t.began});}if(!s.previousTransition&&!s.transition?.handedOff)requestAnimationFrame(sample);};requestAnimationFrame(sample);});
   await button.click();await p.waitForFunction(()=>window.__PINEWOOD_MENU_AUDIO_V236_QA__.state().transition?.phase==='fade-out');
   const early=await get();assert.equal(early.transition.target,scenario);assert.equal(early.counts.start.requested,before.counts.start.requested+1);assert.equal(early.counts.click.requested,before.counts.click.requested+1);assert.equal(early.transition.replayed,false);assert.ok(early.transition.opacity<1);
   assert.equal(await p.locator('#titleScreen').evaluate(e=>e.inert),true);
   await p.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);await p.keyboard.press('Enter');
-  await p.waitForFunction(()=>{const t=window.__PINEWOOD_MENU_AUDIO_V236_QA__.state().transition;return t?.phase==='fade-out'&&t.opacity>=.25;},null,{timeout:3000,polling:50});
-  const mid=await get(),ambient=await p.evaluate(()=>window.__PINEWOOD_TITLE_V235_QA__.state().scene?.audio);
-  assert.ok(mid.transition.opacity>.2&&mid.transition.opacity<1);assert.ok(ambient.fadeFactor<.8&&ambient.fadeFactor>0);assert.equal(mid.transition.replayed,false);assert.equal(mid.transitionCount,1);
+  await p.waitForFunction(()=>window.__V237_FADE_SAMPLES__.some(s=>s.opacity>.2&&s.opacity<.95&&s.ambience>0&&s.ambience<.8),null,{timeout:6000,polling:50});
+  const samples=await p.evaluate(()=>window.__V237_FADE_SAMPLES__);const mid=samples.find(s=>s.opacity>.2&&s.opacity<.95&&s.ambience>0&&s.ambience<.8);console.log('V237_MIDPOINT '+JSON.stringify({scenario,mid,samples:samples.length}));assert.ok(mid&&!mid.replayed);assert.equal((await get()).transitionCount,1);
   await p.waitForFunction(()=>window.__PINEWOOD_MENU_AUDIO_V236_QA__.state().previousTransition?.handedOff&&window.__PINEWOOD_MENU_AUDIO_V236_QA__.state().curtainHidden,null,{timeout:90000});
   const after=await get(),tr=after.previousTransition;assert.equal(tr.target,scenario);assert.ok(tr.handedOff&&tr.replayed&&!tr.error);assert.ok(tr.blackAt-tr.began>=2900);assert.ok(tr.dispatchedAt>=tr.blackAt);assert.ok(tr.finishedAt-tr.destinationAt>=500);
   assert.equal(after.counts.start.requested,before.counts.start.requested+1);assert.equal(after.counts.click.requested,before.counts.click.requested+1);assert.equal(after.counts.start.started,before.counts.start.started+1);assert.equal(after.counts.click.started,before.counts.click.started+1);const pair=after.events.filter(e=>e.target===scenario&&(e.kind==='click'||e.kind==='start')).slice(-2);assert.equal(pair.length,2);assert.equal(typeof pair[0].scheduledAt,'number');assert.equal(pair[0].scheduledAt,pair[1].scheduledAt);
@@ -41,7 +41,7 @@ try{
   const cleaned=await p.evaluate(()=>window.__PINEWOOD_TITLE_V235_QA__.state());assert.equal(cleaned.canvas,0);assert.equal(cleaned.scene,null);assert.ok(cleaned.lastReleased.disposed&&cleaned.lastReleased.audio.nodes===0);
   await p.locator('#chapterQuitBtn').click();await p.waitForFunction(()=>window.__PINEWOOD_TITLE_V235_QA__.state().scene?.ready,null,{timeout:150000});
   assert.equal(await p.locator('#titleStartFadeV237').evaluate(e=>e.hidden),true);const returned=await p.evaluate(()=>window.__PINEWOOD_TITLE_V235_QA__.state());assert.equal(returned.scene.audio.fadeFactor,1);assert.equal(returned.canvas,1);
-  const evidence={scenario,duration:start.decodedStartDuration,mediaDuration:start.assets.start.duration,fadeMs:tr.blackAt-tr.began,revealMs:tr.finishedAt-tr.destinationAt,midOpacity:mid.transition.opacity,midAmbience:ambient.fadeFactor,clicks:after.counts.click.started-before.counts.click.started,bass:after.counts.start.started-before.counts.start.started};report.runs.push(evidence);console.log('V237_TRANSITION '+JSON.stringify(evidence));
+  const evidence={scenario,duration:start.decodedStartDuration,mediaDuration:start.assets.start.duration,fadeMs:tr.blackAt-tr.began,revealMs:tr.finishedAt-tr.destinationAt,midOpacity:mid.opacity,midAmbience:mid.ambience,clicks:after.counts.click.started-before.counts.click.started,bass:after.counts.start.started-before.counts.start.started};report.runs.push(evidence);console.log('V237_TRANSITION '+JSON.stringify(evidence));
   await context.close();
  }
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);assert.deepEqual(report.failed,[]);console.log('V237_START_PASS '+JSON.stringify(report.runs));

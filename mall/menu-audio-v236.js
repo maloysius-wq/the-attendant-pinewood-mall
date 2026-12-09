@@ -83,7 +83,7 @@ function play(kind,el){
  catch(error){count.blocked++;event.status=error?.name||'blocked';}
 }
 document.addEventListener('pointerdown',e=>{if(e.isTrusted)inputMode='pointer';},true);
-document.addEventListener('keydown',e=>{if(transition&&e.isTrusted){e.preventDefault();e.stopImmediatePropagation();return;}if(e.isTrusted)inputMode='keyboard';},true);
+document.addEventListener('keydown',e=>{if(transition&&e.isTrusted&&transition.phase!=='fade-in'){e.preventDefault();e.stopImmediatePropagation();return;}if(e.isTrusted)inputMode='keyboard';},true);
 document.addEventListener('pointerover',e=>{
  if(!e.isTrusted||e.pointerType==='touch')return;
  inputMode='pointer';const el=control(e.target,{label:true});if(el&&el!==control(e.relatedTarget,{label:true}))play('hover',el);
