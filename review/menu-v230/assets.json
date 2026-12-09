@@ -1,0 +1,23 @@
+{
+  "wall": "assets/vendor/builder/materials-v91/damaged_plaster_diff_1k.jpg",
+  "floor": "assets/vendor/runtime/5e2a13faf5d98437/floor_tiles_06_diff_1k.jpg",
+  "ceiling": "opening/assets/v80/stained-plaster-ceiling-albedo.jpg",
+  "metal": "assets/vendor/builder/materials-v91/rusty_painted_metal_diff_1k.jpg",
+  "cart": "assets/vendor/builder/vestibule-v98/models/utility-push-cart.glb",
+  "chest": "assets/vendor/builder/vestibule-v98/models/rolling-tool-chest.glb",
+  "box": "assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxopen.glb",
+  "rubble": "assets/vendor/builder/models/era-v87/tile-rubble-pile.glb",
+  "bin": "assets/vendor/builder/models/era-v87/spilled-trash-can.glb",
+  "fixture": "assets/vendor/builder/models/liminal-spaces-kit/three-d-liminal-spaces-kit-liminal-spaces-kit-ceiling-fluorescent-0299417a.glb",
+  "shelf": "assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-bookcaseopen.glb",
+  "magazines": "assets/vendor/builder/models/era-v87/period-magazines.glb",
+  "roomtone": "assets/audio/cc0/electrical-roomtone.ogg",
+  "buzz": "assets/audio/cc0/electric-buzz.ogg",
+  "metalHit": "assets/audio/cc0/metal-impact-2.ogg",
+  "stepA": "review/attendant-v208/assets/step-a.ogg",
+  "stepB": "review/attendant-v208/assets/step-b.ogg",
+  "wrapped": "review/attendant-v181/wrapped-source.zip",
+  "closedBox": "assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxclosed.glb",
+  "trashCan": "assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-trashcan.glb",
+  "tower": "assets/vendor/builder/models/era-v87/old-pc-compact-tower.glb"
+}
