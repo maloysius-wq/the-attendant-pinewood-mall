@@ -1,0 +1,42 @@
+name: V222 title menu preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'review/menu-v222/**'
+      - 'scripts/smoke-menu-v222.mjs'
+      - '.github/workflows/menu-v222.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: menu-v222-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check review/menu-v222/menu.js
+          node --check review/menu-v222/atmosphere.mjs
+          node --check review/menu-v222/eyes.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/menu-v222.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-menu-v222.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-v222
+          path: artifacts/menu-v222/
+          retention-days: 14
