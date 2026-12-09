@@ -1,0 +1,15 @@
+{
+  "wall": "assets/vendor/builder/materials-v91/damaged_plaster_diff_1k.jpg",
+  "floor": "assets/vendor/runtime/5e2a13faf5d98437/floor_tiles_06_diff_1k.jpg",
+  "floorNormal": "assets/vendor/runtime/963db0da1ffbab17/floor_tiles_06_nor_gl_1k.jpg",
+  "floorRough": "assets/vendor/runtime/465619dc64de605e/floor_tiles_06_rough_1k.jpg",
+  "ceiling": "opening/assets/v80/aged-acoustic-ceiling-albedo.jpg",
+  "metal": "assets/vendor/builder/materials-v91/rusty_painted_metal_diff_1k.jpg",
+  "cart": "assets/vendor/builder/vestibule-v98/models/utility-push-cart.glb",
+  "chest": "assets/vendor/builder/vestibule-v98/models/rolling-tool-chest.glb",
+  "box": "assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxopen.glb",
+  "rubble": "assets/vendor/builder/models/era-v87/tile-rubble-pile.glb",
+  "bin": "assets/vendor/builder/models/era-v87/spilled-trash-can.glb",
+  "bags": "assets/vendor/builder/models/era-v87/refuse-bags.glb",
+  "fixture": "assets/vendor/builder/models/liminal-spaces-kit/three-d-liminal-spaces-kit-liminal-spaces-kit-ceiling-fluorescent-0299417a.glb"
+}
