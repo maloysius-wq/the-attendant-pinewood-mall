@@ -32,7 +32,9 @@ const ceilingSlab=mesh(worldBoxUV(new THREE.BoxGeometry(10.6,.15,16),[0,3.38,0],
 wallBox(-5.2,1.65,0,.18,3.3,16);wallBox(5.2,1.65,0,.18,3.3,16);
 // The back wall has three actual open apertures, each leading into a dark recess.
 const recessBlack=new THREE.MeshBasicMaterial({color:0x020303});
-const openings=[{id:'left-hall',lo:-4.30,hi:-2.95,h:2.44,eye:[-3.52,1.91,-7.57]},{id:'service-door',lo:-1.47,hi:-.30,h:2.30,eye:[-.62,1.86,-7.57]},{id:'rear-hall',lo:1.50,hi:3.80,h:2.66,eye:[2.72,1.91,-7.65]}];
+// Center the left sighting along the actual oblique camera ray, not the rear recess center.
+// The right widened eye otherwise intersects the near right jamb/return at x=-2.95.
+const openings=[{id:'left-hall',lo:-4.30,hi:-2.95,h:2.44,eye:[-3.93,1.91,-7.57]},{id:'service-door',lo:-1.47,hi:-.30,h:2.30,eye:[-.62,1.86,-7.57]},{id:'rear-hall',lo:1.50,hi:3.80,h:2.66,eye:[2.72,1.91,-7.65]}];
 const rearSolids=[[-5.2,-4.30],[-2.95,-1.47],[-.30,1.50],[3.80,5.2]];
 for(const [lo,hi] of rearSolids){wallBox((lo+hi)/2,1.65,-5.45,hi-lo,3.3,.20);box((lo+hi)/2,.16,-5.31,hi-lo,.32,.06,trim);box((lo+hi)/2,1.05,-5.32,hi-lo,.10,.04,paint);}
 for(const o of openings){const c=(o.lo+o.hi)/2,w=o.hi-o.lo;wallBox(c,(o.h+3.3)/2,-5.45,w,3.3-o.h,.2);box(o.lo-.04,o.h/2,-5.29,.075,o.h,.14,rust);box(o.hi+.04,o.h/2,-5.29,.075,o.h,.14,rust);box(c,o.h+.035,-5.29,w+.16,.075,.14,rust);for(const x of [o.lo-.07,o.hi+.07])box(x,1.5,-6.66,.12,3,2.35,dark);box(c,1.5,-7.9,w+.25,3,.18,recessBlack);}
