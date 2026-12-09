@@ -25,7 +25,13 @@ jobs:
           node-version: '22'
       - name: Acquire verified CC0 recording for local vendoring (first run only)
         run: |
-          if [ ! -f review/menu-v231/assets/366888-creepy-ambience-loop.ogg ]; then python3 scripts/vendor-menu-v231-ambience.py; fi
+          if [ ! -f review/menu-v231/assets/366888-creepy-ambience-loop.ogg ]; then
+            if ! command -v ffmpeg >/dev/null; then
+              sudo apt-get update -qq
+              sudo apt-get install -y --no-install-recommends ffmpeg
+            fi
+            python3 scripts/vendor-menu-v231-ambience.py
+          fi
       - run: |
           node --check review/menu-v231/menu.js
           node --check review/menu-v231/atmosphere.mjs
