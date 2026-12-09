@@ -17,6 +17,7 @@ import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
 import {HandheldCheckInPhone} from './phone-v62.js?v=62';
 import {mountFilmLightingV203} from './film-lighting-v203.mjs';
 import {buildCaptionTrack,captionAt} from './caption-sync-v45.js?v=45';
+import {setIntroLoadingProgressV238} from '../mall/loading-screen-v238.js?v=238';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -41,6 +42,7 @@ class Intro{
   this.root.dataset.preloadState='loading';this.root.setAttribute('aria-busy','true');
   this.preload=this.root.querySelector('[data-intro-preload]');
   this.preload.hidden=false;this.preloading=true;this.firstFrameRendered=false;
+  this.preloadCompletedV238=0;setIntroLoadingProgressV238(this.preload,0);
   this.preload.querySelector('[data-intro-preload-title]').textContent='PREPARING YOUR SHIFT';
   this.preload.querySelector('[data-intro-preload-message]').textContent='Loading Pinewood Mall, the enclosed car, and scene textures…';
   this.preloadSkip=this.root.querySelector('[data-intro-preload-skip]');
@@ -147,9 +149,10 @@ class Intro{
  }
  async prepareAssets(){
   try{
+   const advance=()=>{if(!this.finished)setIntroLoadingProgressV238(this.preload,100*(++this.preloadCompletedV238)/12);};
    const [environment,interior]=await Promise.all([
     this.stage.assetReady,this.interiorReady,this.handheld.handLoad,this.keypadReach.ready,this.ambience.ready,this.sfx.ready,this.steps.ready
-   ]);
+   ].map(task=>Promise.resolve(task).then(result=>{advance();return result;})));
    this.interiorBuilding=interior;
    if(this.finished){this.disposeScenes();return;}
    if(environment?.state!=='ready'||environment.car!=='loaded'||environment.maps?.length!==3)
@@ -178,7 +181,7 @@ class Intro{
    // before it appears later at check-in; restore the first camera frame.
    this.handheld.update(openingLine.id,seconds*.44,seconds,{reducedMotion:this.reduced});
    this.selectiveDetail.draw(this.stage.scene,this.camera,this.phoneScene,this.phoneCamera);
-   this.handheld.update(openingLine.id,0,seconds,{reducedMotion:this.reduced});
+   this.handheld.update(openingLine.id,0,seconds,{reducedMotion:this.reduced});advance();
    // Prewarm all indoor model shaders before any scene is visible.
    const originalPos=this.camera.position.clone(),originalQuat=this.camera.quaternion.clone();
    this.camera.position.set(11.8,1.73,-25.2);
@@ -198,14 +201,14 @@ class Intro{
    this.filmVisibility=mountFilmVisibilityV166(interior);
    this.filmVisibility.setEntryVisible(true);
    this.selectiveDetail.draw(this.interiorScene,this.camera);
-   this.filmVisibility.setEntryVisible(false);
+   this.filmVisibility.setEntryVisible(false);advance();
    // Compile the licensed keypad hand under the same opaque cover as the
    // real mall, so the physical contact animation cannot flash on first use.
    this.camera.position.set(13.25,1.63,-20.73);
    this.camera.lookAt(13.65,1.37,-21.68);
    this.keypadReach.update(.375,true,this.camera);
    this.selectiveDetail.draw(this.stage.scene,this.camera);
-   this.keypadReach.update(0,false,this.camera);
+   this.keypadReach.update(0,false,this.camera);advance();
    // One continuous 3D world: transfer the measured, already prepared mall.
    this.filmLightingV203=mountFilmLightingV203(this.stage.scene);
    this.stage.scene.add(canonical);
@@ -222,10 +225,10 @@ class Intro{
    this.stage.scene.fog.density=previousFog;
    this.filmLightingV203.update(originalPos.z);
    this.interiorBuilding.vestibuleDoorV112.setFilmFractionV202(0);
-   this.filmVisibility.setConcourseVisible(false);this.filmVisibility.setEntryVisible(false);
+   this.filmVisibility.setConcourseVisible(false);this.filmVisibility.setEntryVisible(false);advance();
    this.camera.position.copy(originalPos);this.camera.quaternion.copy(originalQuat);
    this.selectiveDetail.draw(this.stage.scene,this.camera);
-   this.firstFrameRendered=true;this.eyeRig=new HumanCameraRig();
+   this.firstFrameRendered=true;this.eyeRig=new HumanCameraRig();advance();
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    if(this.finished){this.disposeScenes();return;}
    this.revealReady();
@@ -235,6 +238,7 @@ class Intro{
   }
  }
  revealReady(){
+  setIntroLoadingProgressV238(this.preload,100);
   this.preloading=false;this.bootMs=performance.now()-this.bootStarted;this.root.dataset.preloadState='ready';
   this.root.removeAttribute('aria-busy');this.transport.inert=false;
   this.root.querySelector('[data-intro-pause]').focus({preventScroll:true});

@@ -37,6 +37,8 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 <link rel="stylesheet" href="./opening/opening.css?v=202" />
 <link rel="stylesheet" href="./mall/title-menu-v235.css?v=235" />
 <link rel="stylesheet" href="./mall/title-start-v237.css?v=237" />
+<link rel="stylesheet" href="./mall/loading-screen-v238.css?v=238" />
+<link rel="preload" as="image" href="./assets/ui/loading-v238/pinewood-front.jpg" />
 </head>
 <body class="modal-open">
 <div id="fx"><div id="vignette"></div><div id="scanlines"></div><div id="static"></div><div id="flash"></div></div>
@@ -59,7 +61,8 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 <section id="pauseScreen" class="screen"><div class="panel"><div class="kicker">PAUSED</div><div class="title" style="font-size:34px">The mall waits.</div><div class="copy">Everything, including audio and The Attendant, is frozen while this menu is open.</div><div class="buttons"><button id="resumeBtn" class="primary">Resume</button><button id="pauseJournalBtn">Journal</button><button id="restartBtn">Restart Chapter</button><button id="quitBtn">Quit to Title</button></div></div></section>
 <section id="chapterScreen" class="screen"><div class="panel"><div class="kicker" id="chapterKicker">WORK ORDER</div><div class="title" style="font-size:38px" id="chapterTitle"></div><div class="copy" id="chapterCopy"></div><div class="buttons"><button id="chapterStartBtn" class="primary">Begin Shift</button><button id="chapterQuitBtn">Back to Title</button></div></div></section>
 <section id="deathScreen" class="screen"><div class="panel"><div id="deathTitle">YOU’VE BEEN<br>ATTENDED TO</div><div class="copy" id="deathCopy">Pinewood has updated your employment status.</div><div class="buttons"><button id="deathRestartBtn" class="primary">Restart Chapter</button><button id="deathQuitBtn">Quit to Title</button></div></div></section>
-<section id="loadingScreen" class="screen"><div class="panel"><div class="kicker">PLEASE WAIT BEHIND THE YELLOW LINE</div><div class="title" style="font-size:34px">Loading Pinewood</div><div class="copy" id="loadText">Restoring emergency lighting…</div><div id="loadBar"><div id="loadFill"></div></div></div></section>
+<section id="loadingScreen" class="screen load-scene-v238" aria-label="Loading Pinewood Mall"><img class="load-photo-v238" src="./assets/ui/loading-v238/pinewood-front.jpg" alt="" decoding="async"><div class="load-shade-v238" aria-hidden="true"></div><h1 class="load-logo-v238" aria-label="The Attendant: Pinewood Mall"><span class="the">THE</span><span class="name" aria-hidden="true">ATTENDANT</span><span class="subtitle">PINEWOOD MALL</span></h1><div class="load-scan-v238" aria-hidden="true"></div><div class="load-group-v238"><div class="load-label-v238"><span>PREPARING ENTRY</span><span id="loadPctV238" class="load-pct-v238">12%</span></div><div id="loadBar" class="load-track-v238" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><div id="loadFill" class="load-fill-v238"></div></div></div><div class="load-status-v238" id="loadText" role="status" aria-live="polite">Restoring emergency lighting…</div></section>
+<svg class="load-defs-v238" aria-hidden="true" width="0" height="0"><defs><filter id="loading-distress-v238" x="-8%" y="-20%" width="116%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".055 .23" numOctaves="3" seed="17" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 5 -1.5" result="holes"/><feComposite in="SourceGraphic" in2="holes" operator="in" result="worn"/><feDisplacementMap in="worn" in2="noise" scale="1.7" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
 
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <!-- New Game plays The Call before entering the unified mall service vestibule. -->
@@ -81,21 +84,22 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
   <div class="pwm-preview-note">NEW SHIFT / PROPERTY ACCESS GRANTED</div>
   <div class="pwm-footer">ALT + S TO SKIP · ESC TO PAUSE</div>
   <div class="pwm-timebar"><div class="pwm-progress"></div></div>
-  <div class="pwm-preload" data-intro-preload aria-live="polite">
-    <div class="pwm-preload-panel">
-      <div class="pwm-preload-kicker">PINEWOOD MALL / AFTER HOURS</div>
-      <div class="pwm-preload-title" data-intro-preload-title>PREPARING YOUR SHIFT</div>
-      <div class="pwm-preload-message" data-intro-preload-message>Loading the parking lot, car, and scene textures…</div>
-      <div class="pwm-preload-track" aria-hidden="true"><div class="pwm-preload-sweep"></div></div>
+  <div class="pwm-preload load-scene-v238" data-intro-preload aria-label="Loading Pinewood Mall">
+    <img class="load-photo-v238" src="./assets/ui/loading-v238/pinewood-front.jpg" alt="" decoding="async"><div class="load-shade-v238" aria-hidden="true"></div><h1 class="load-logo-v238" aria-label="The Attendant: Pinewood Mall"><span class="the">THE</span><span class="name" aria-hidden="true">ATTENDANT</span><span class="subtitle">PINEWOOD MALL</span></h1><div class="load-scan-v238" aria-hidden="true"></div>
+    <div class="load-group-v238">
       <button type="button" class="pwm-preload-skip" data-intro-preload-skip>Skip intro</button>
+      <div class="load-label-v238"><span>PREPARING ENTRY</span><span data-intro-load-pct class="load-pct-v238">00%</span></div>
+      <div class="pwm-preload-track load-track-v238" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pwm-preload-sweep load-fill-v238"></div></div>
     </div>
+    <div class="load-failure-v238" role="status" aria-live="polite"><div data-intro-preload-title>PREPARING YOUR SHIFT</div><div data-intro-preload-message>Loading the parking lot, car, and scene textures…</div></div>
   </div>
 </section>
 
 <div id="titleStartFadeV237" hidden aria-hidden="true"></div>
 <script type="module" src="./mall/menu-audio-v236.js?v=237b"></script>
 <script type="module" src="./mall/title-menu-v235.js?v=237"></script>
-<script type="module" src="./opening/intro-v65.js?v=235"></script>
+<script type="module" src="./mall/loading-screen-v238.js?v=238"></script>
+<script type="module" src="./opening/intro-v65.js?v=238"></script>
 <script type="module" src="./game.js?v=176"></script>
 </body>
 </html>
