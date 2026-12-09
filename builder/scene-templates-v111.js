@@ -9,9 +9,10 @@ import {isDecalV97} from './decals-v97.js';
 import {isSourcePeripheralV93,isolateSourcePeripheralV93} from './source-peripherals-v93.mjs';
 import {makeCrtPoweredOffV96} from './crt-powered-off-v96.js';
 import {weatherSourceBoardV100,attachBoardGrimeV100} from './peeling-poster-v100.mjs';
+import {runtimePropKindV233,finishRuntimePropV233} from '../mall/prop-finishes-v233.mjs';
 import {ageRealPlantV101} from './mood-materials-v101.mjs';
 
-export function createSceneTemplatesV111({decalFactory,materialEnhancer}){
+export function createSceneTemplatesV111({decalFactory,materialEnhancer,runtimeFinishes=false}){
  if(!decalFactory?.make||!materialEnhancer?.enhance)
   throw Error('Scene templates require original decal and texture enhancer');
  const loader=new GLTFLoader(),cached=new Map();
@@ -31,7 +32,8 @@ export function createSceneTemplatesV111({decalFactory,materialEnhancer}){
   // standalone keyboards/mice. Do not conflate them with the image-mapped
   // keyboard and mouse already included in the licensed 1990s CRT GLB.
   if(isSourcePeripheralV93(sourceId))isolateSourcePeripheralV93(o,sourceId);
-  if(item.materialStyle!=='image-mapped'&&!item.skipMaterialEnhancement)await materialEnhancer.enhance(o,item.label||id);
+  if(runtimeFinishes&&runtimePropKindV233(item.path))await finishRuntimePropV233(o,item.path,materialEnhancer);
+  else if(item.materialStyle!=='image-mapped'&&!item.skipMaterialEnhancement)await materialEnhancer.enhance(o,item.label||id);
   weatherSourceBoardV100(o,sourceId);
   ageRealPlantV101(THREE,o,sourceId);
   const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());

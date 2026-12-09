@@ -19,6 +19,7 @@ import {EDITOR_CATALOG_BY_ID} from './editor-catalog-v1.mjs';
 import {loadSceneCatalogV111} from '../builder/scene-catalog-v111.js';
 import {loadActiveSceneLayoutV111} from './scene-layout-v111.mjs';
 import {createSceneTemplatesV111} from '../builder/scene-templates-v111.js';
+import {runtimePropKindV233,finishRuntimePropV233} from './prop-finishes-v233.mjs';
 import {createBuilderMaterialEnhancerV91} from '../builder/prop-materials-v91.js';
 import {createDecalFactoryV97,isDecalV97} from '../builder/decals-v97.js';
 import {createRoomFinishesV87} from '../builder/room-finishes-v87.js';
@@ -44,7 +45,7 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
  automaticLighting=true,random=Math.random}={}){
  if(!draft||!['browser-preview','published'].includes(source))throw Error('Unvalidated authored scene');
  const decalFactory=createDecalFactoryV97(),materialEnhancer=createBuilderMaterialEnhancerV91();
- const templates=createSceneTemplatesV111({decalFactory,materialEnhancer});
+ const templates=createSceneTemplatesV111({decalFactory,materialEnhancer,runtimeFinishes:true});
  const created=new THREE.Group();created.name='V111 published / private preview Builder placements';
  building.group.add(created);
  const baseline=new Map(),basePoses=new Map(),authored=new Map(),checkpoint=loadingSlicerV194();
@@ -63,7 +64,8 @@ export async function attachAuthoredSceneV111(building,{draft,source='published'
   // Its v91 physical-material enhancement runs on ALL baseline objects,
   // not just newly dragged catalog props.
   // Keep concurrency bounded while allowing input and paint between batches.
-  const entries=[...baseline];for(let i=0;i<entries.length;i+=8){await Promise.all(entries.slice(i,i+8).map(([id,object])=>materialEnhancer.enhance(object,id)));await checkpoint();}
+  const sources=new Map(originals.map(f=>[f.id,f]));
+  const entries=[...baseline];for(let i=0;i<entries.length;i+=8){await Promise.all(entries.slice(i,i+8).map(([id,object])=>{const f=sources.get(id);const kind=runtimePropKindV233(f?.model);return kind&&!object.userData.mediaShelfV158&&!(['empty_rack','low_empty_rack'].includes(f?.role)&&['cassette_castle','video_planet'].includes(f?.room))?finishRuntimePropV233(object,f.model,materialEnhancer):materialEnhancer.enhance(object,id);}));await checkpoint();}
   markPhaseV168('baselineMaterialMs');
   // The Builder has one fitted source-pinned dry fountain. It hides ONLY
   // the old centre art, never the canonical basin, drain or floor opening.

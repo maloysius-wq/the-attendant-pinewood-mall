@@ -1,0 +1,58 @@
+name: V233 title menu preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'review/menu-v233/**'
+      - 'scripts/smoke-menu-v233.mjs'
+      - 'scripts/smoke-runtime-props-v233.mjs'
+      - 'mall/prop-finishes-v233.mjs'
+      - 'mall/authored-scene-v111.js'
+      - 'mall/public-dressing-v203.js'
+      - 'builder/scene-templates-v111.js'
+      - '.github/workflows/menu-v233.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: menu-v233-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify vendored local ambience checksum
+        run: |
+          echo 'c1f5338da76f3348074419ad8237f97e420af52ec875f9ddc748eadad9ec9871  review/menu-v231/assets/366888-creepy-ambience-loop.ogg' | sha256sum -c -
+      - run: |
+          node --check review/menu-v233/menu.js
+          node --check review/menu-v233/atmosphere.mjs
+          node --check review/menu-v233/eyes.mjs
+          node --check review/menu-v233/room-details.mjs
+          node --check review/menu-v233/surfaces.mjs
+          node --check mall/prop-finishes-v233.mjs
+          node --check mall/public-dressing-v203.js
+          node --check mall/authored-scene-v111.js
+          node --check builder/scene-templates-v111.js
+          node --test scripts/test-builder-cardboard-peripherals-v93.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/menu-v233.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-menu-v233.mjs
+      - run: node scripts/smoke-runtime-props-v233.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-v233
+          path: artifacts/menu-v233/
+          retention-days: 14
