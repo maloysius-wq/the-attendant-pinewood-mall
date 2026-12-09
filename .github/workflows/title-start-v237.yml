@@ -1,0 +1,44 @@
+name: V237 bass synced title start
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/menu-audio-v236.js'
+      - 'mall/title-start-v237.css'
+      - 'assets/audio/menu-v237/**'
+      - 'scripts/smoke-title-start-v237.mjs'
+      - '.github/workflows/title-start-v237.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: title-start-v237-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check mall/menu-audio-v236.js
+          node --check mall/title-menu-v235.js
+          node --check mall/title-scene-v235.js
+          node scripts/audit-local-assets-v15.mjs
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/title-start-v237.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-title-start-v237.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: title-start-v237
+          path: artifacts/title-start-v237/
+          retention-days: 14
