@@ -12,7 +12,7 @@
   "bin": "assets/vendor/builder/models/era-v87/spilled-trash-can.glb",
   "bags": "assets/vendor/builder/models/era-v87/refuse-bags.glb",
   "fixture": "assets/vendor/builder/models/liminal-spaces-kit/three-d-liminal-spaces-kit-liminal-spaces-kit-ceiling-fluorescent-0299417a.glb",
-  "shelf": "assets/kenney_furniture-kit/Models/GLTF format/bookcaseOpen.glb",
+  "shelf": "assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-bookcaseopen.glb",
   "magazines": "assets/vendor/builder/models/era-v87/period-magazines.glb",
   "roomtone": "assets/audio/cc0/electrical-roomtone.ogg",
   "buzz": "assets/audio/cc0/electric-buzz.ogg",
