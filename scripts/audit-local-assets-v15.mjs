@@ -138,5 +138,9 @@ const menuAudioCode=await readFile('mall/menu-audio-v236.js','utf8');
 for(const [file,hash] of [['menuhover.wav','140817c9875b8164e6c27fba90df5f1557233565442d5bdf9613da18ca9097b2'],['menuclick.ogg','0db26c324af42109b9f5f1c6fff0d6c6021a3517b3da8b06aa25c702248d92de']]){
  if(sha256(await readFile('assets/audio/menu-v236/'+file))!==hash||!menuAudioCode.includes(hash)||!menuAudioCode.includes("new URL('../assets/audio/menu-v236/"+file+"',import.meta.url)"))fail('V236 local menu recording pin '+file);
 }
-if(/https?:\/\//.test(menuAudioCode)||!index.includes('./mall/menu-audio-v236.js?v=236'))fail('V236 menu audio nonlocal or not mounted');
+if(/https?:\/\//.test(menuAudioCode)||!index.includes('./mall/menu-audio-v236.js?v=237'))fail('V236 menu audio nonlocal or not mounted');
 console.log('V236_MENU_AUDIO_LOCAL_PASS');
+
+const titleStartHashV237='0866e94c66e07e8138294f6a648b33bef92e16fc3980add862d4a67cf12c354f';
+if(sha256(await readFile('assets/audio/menu-v237/menustart.ogg'))!==titleStartHashV237||!menuAudioCode.includes(titleStartHashV237)||!menuAudioCode.includes("new URL('../assets/audio/menu-v237/menustart.ogg',import.meta.url)"))fail('V237 menu start audio pin');
+console.log('V237_TITLE_START_LOCAL_PASS');

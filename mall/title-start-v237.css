@@ -1,0 +1,3 @@
+/* Owner-approved bass-synchronized title exit; no change to title scene. */
+#titleStartFadeV237{position:fixed;inset:0;background:#000;z-index:3000;opacity:0;pointer-events:auto}
+#titleStartFadeV237[hidden]{display:none!important}

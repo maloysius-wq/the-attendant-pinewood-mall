@@ -7,7 +7,7 @@ const defaults={brightness:1,volume:.40,motion:!matchMedia('(prefers-reduced-mot
 const clamp=(v,min,max,fallback)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):fallback;
 let saved={};try{saved=JSON.parse(localStorage.getItem(prefKey)||'{}')||{};}catch{}
 let prefs={brightness:clamp(saved.brightness??1,.65,1.6,1),volume:clamp(saved.volume??.40,0,1,.40),motion:typeof saved.motion==='boolean'?saved.motion:defaults.motion,sound:typeof saved.sound==='boolean'?saved.sound:true,master:1};
-let controller=null,scene=null,introPending=false,session=false,gestureSeen=false,failed=null,attempts=0,releases=0,finalState=null;
+let controller=null,scene=null,introPending=false,session=false,gestureSeen=false,failed=null,attempts=0,releases=0,finalState=null,fadeUntil=0;
 const shown=id=>$(id)?.classList.contains('show')===true;
 const titleVisible=()=>shown('titleScreen')&&$('pwm-opening')?.hidden!==false&&!introPending;
 const submenuVisible=()=>submenus.some(shown);
@@ -23,6 +23,7 @@ function syncMaster(){if(!master)return;const v=Number(master.value);if(Number.i
 master?.addEventListener('input',syncMaster);master?.addEventListener('change',syncMaster);
 function stop(){
  if(!controller&&!scene&&!room.firstChild)return;
+ fadeUntil=0;
  if(controller){controller.abort();controller=null;releases++;}
  if(scene){finalState=scene.state();scene.dispose();finalState=scene.state();scene=null;}
  room.replaceChildren();status.hidden=true;
@@ -31,11 +32,11 @@ async function start(){
  if(controller||failed)return;
  const token=new AbortController();controller=token;attempts++;status.hidden=false;status.textContent='Entering Pinewood…';
  try{
-  const {mountTitleSceneV235}=await import('./title-scene-v235.js');
+  const {mountTitleSceneV235}=await import('./title-scene-v235.js?v=237');
   if(token.signal.aborted)return;
   const mounted=await mountTitleSceneV235({room,signal:token.signal,prefs:{...prefs},profile:graphicsProfileV175(),visible:titleVisible()});
   if(controller!==token||token.signal.aborted){mounted.dispose();return;}
-  scene=mounted;applyPrefs();scene.setVisible(titleVisible());if(gestureSeen)scene.gesture();status.hidden=true;
+  scene=mounted;applyPrefs();if(fadeUntil)scene.fadeOut(Math.max(0,fadeUntil-performance.now()));scene.setVisible(titleVisible());if(gestureSeen)scene.gesture();status.hidden=true;
  }catch(error){if(token.signal.aborted)return;failed=String(error);controller=null;room.replaceChildren();status.textContent='Title scene unavailable';status.hidden=false;console.warn('Pinewood title scene unavailable; native menu remains usable',error);}
 }
 function sync(){
@@ -50,6 +51,8 @@ function sync(){
  if(session){session=false;gestureSeen=false;stop();}
 }
 new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+document.addEventListener('pinewood-title-exit-fade',e=>{fadeUntil=performance.now()+e.detail.duration;scene?.fadeOut(e.detail.duration);});
+document.addEventListener('pinewood-title-exit-cancel',()=>{fadeUntil=0;scene?.cancelFade();});
 document.addEventListener('pinewood-intro-starting',()=>{introPending=true;session=false;gestureSeen=false;stop();});
 function gesture(e){if(!e.isTrusted||!session||introPending||!titleVisible()&&!submenuVisible())return;gestureSeen=true;scene?.gesture();}
 document.addEventListener('pointerdown',gesture,{passive:true});document.addEventListener('keydown',gesture);
