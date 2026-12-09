@@ -2,7 +2,7 @@
 
 ## V231 menu ambience (review only)
 
-- **Creepy ambience.wav**, Marissrar, Freesound #366888, [original source](https://freesound.org/s/366888/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) verified 2026-12-09. Owner supplied 14.887 s, 48 kHz stereo 24-bit PCM WAV, SHA-256 `d5c19748418e0c23424b2de044a166134ca23458fa3d3c7b03cc8ecd44cbeed1`. Silent tail begins 13.887 s. Intended local Ogg Opus loop trims to 13.887 s then overlaps 0.30 s with raised-cosine crossfade, approximately 13.587 s. Public high-quality preview of same recording may be used for vendoring after fingerprint verification; encoded asset SHA-256 pending acquisition. No external runtime fetch.
+- **Creepy ambience.wav**, Marissrar, Freesound #366888, [original source](https://freesound.org/s/366888/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) verified 2026-12-09. Owner supplied 14.887 s, 48 kHz stereo 24-bit PCM WAV, SHA-256 `d5c19748418e0c23424b2de044a166134ca23458fa3d3c7b03cc8ecd44cbeed1`. Silent tail begins 13.887 s. Intended local Ogg Opus loop trims to 13.887 s then overlaps 0.30 s with raised-cosine crossfade, approximately 13.587 s. Vendored from official high-quality MP3 preview https://cdn.freesound.org/previews/366/366888_6050874-hq.mp3 (SHA-256 `98e71cec57d7d5a7a5fc483a7440fd0a0d33bef56761d583bfa91030b5a13156`), waveform RMS-envelope correlation 0.999999696 against owner-supplied WAV. Local 96 kbps Ogg Opus `review/menu-v231/assets/366888-creepy-ambience-loop.ogg` SHA-256 `c1f5338da76f3348074419ad8237f97e420af52ec875f9ddc748eadad9ec9871`, 13.587208 s; preview is not byte-identical to owner WAV. No external runtime fetch.
 
 ## V217 recorded terminal glitch (review only)
 
