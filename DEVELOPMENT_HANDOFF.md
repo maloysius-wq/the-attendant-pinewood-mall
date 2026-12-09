@@ -1,8 +1,12 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
+## CURRENT REVIEW PRIORITY: V228 approximately double peripheral brightness (2026-12-09)
+
+V227 merged e19bf6b8788396605d28876b8d1a4ff1df831570; focused #48384415473 and Pages #48385266037 SUCCESS. Measured left/center/right mean 1.70/5.50/.97, blackout zero. Owner requests roughly twice current brightness in surrounding areas. Separate `/review/menu-v228/`: fixture-dependent indirect coefficient .30 to .60 (double numerical intensity; rendered brightness nonlinear). Keep 40 spotlight, no point fills, full blackout, all geometry/audio/eyes/ceiling/UI. Verify actual peripheral means 1.7–2.5x V227 with mean <10 and p95 <30; center remains dominant, direct source fixed. Focused desktop CI and visual approval pending. Production unchanged.
+
 ## CURRENT REVIEW PRIORITY: V227 small peripheral light increase (2026-12-09)
 
-V226 merged de89b502ffe320a75aa890f56766af908ca07819; corrected focused #48382343276 and Pages #48383256534 SUCCESS. Rendered mean left/center/right 1.10/5.24/.59, zero in blackout. Owner requests surrounding area a little brighter again. Separate `/review/menu-v227/`: increase fixture-dependent diffuse return .22 to .30 (+36% numerical indirect intensity, not a measured brightness percentage). Keep spotlight 40, ceiling, ballast, eyes, dust, reflection, audio, geometry and UI unchanged. No point fills or independent lighting. Compare rendered peripheral bands to V226, keep mean <10 and p95 <30 and full blackout. Focused desktop CI and visual approval pending. Gameplay unchanged.
+V226 merged de89b502ffe320a75aa890f56766af908ca07819; corrected focused #48382343276 and Pages #48383256534 SUCCESS. Rendered mean left/center/right 1.10/5.24/.59, zero in blackout. Owner requests surrounding area a little brighter again. Separate `/review/menu-v227/`: increase fixture-dependent diffuse return .22 to .30 (+36% numerical indirect intensity, not a measured brightness percentage). Keep spotlight 40, ceiling, ballast, eyes, dust, reflection, audio, geometry and UI unchanged. No point fills or independent lighting. Compare rendered peripheral bands to V226, keep mean <10 and p95 <30 and full blackout. Focused desktop CI #48384415473 and Pages #48385266037 passed; owner requests further peripheral lift in V228. Gameplay unchanged.
 
 ## CURRENT REVIEW PRIORITY: V226 subtle fixture-dependent indirect light (2026-12-09)
 
