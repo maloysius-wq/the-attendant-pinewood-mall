@@ -1,5 +1,11 @@
 # Third-party asset provenance
 
+## V236 owner-supplied menu UI recordings
+
+- `menuhover.wav`: supplied directly by owner on 2026-12-09; WAV 44.1 kHz mono signed 16-bit, 551 samples (12.494 ms), source SHA-256 `8ead2d798186e81e2726507b28e870fac9a664ad68f326c45c4078f426b9eb5a`. Source embedded metadata credits Foxfire, *Click / Pop*, 2022. Preserve identical PCM samples and strip non-audio metadata for compact transfer. Local `assets/audio/menu-v236/menuhover.wav`, SHA-256 `140817c9875b8164e6c27fba90df5f1557233565442d5bdf9613da18ca9097b2`.
+- `menuclick.wav`: supplied directly by owner on 2026-12-09; WAV 44.1 kHz stereo signed 16-bit, 22,652 frames (.513651 s), source SHA-256 `298a484126390a40007e30525902dfd3b00a1947ac391c9b695eaa3fc95262ee`. Source embedded title `Starry_UI_Click_011`. Encoded from owner WAV using FFmpeg libopus, 64 kbps constrained VBR stereo, no trim, gain or timing edits. Local `assets/audio/menu-v236/menuclick.ogg`, SHA-256 `0db26c324af42109b9f5f1c6fff0d6c6021a3517b3da8b06aa25c702248d92de`. 
+- Owner-supplied assets; no external source fetched, and no independently established license classification. No runtime remote dependencies.
+
 ## V231 menu ambience (review only)
 
 - **Creepy ambience.wav**, Marissrar, Freesound #366888, [original source](https://freesound.org/s/366888/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) verified 2026-12-09. Owner supplied 14.887 s, 48 kHz stereo 24-bit PCM WAV, SHA-256 `d5c19748418e0c23424b2de044a166134ca23458fa3d3c7b03cc8ecd44cbeed1`. Silent tail begins 13.887 s. Intended local Ogg Opus loop trims to 13.887 s then overlaps 0.30 s with raised-cosine crossfade, approximately 13.587 s. Vendored from official high-quality MP3 preview https://cdn.freesound.org/previews/366/366888_6050874-hq.mp3 (SHA-256 `98e71cec57d7d5a7a5fc483a7440fd0a0d33bef56761d583bfa91030b5a13156`), waveform RMS-envelope correlation 0.999999696 against owner-supplied WAV. Local 96 kbps Ogg Opus `review/menu-v231/assets/366888-creepy-ambience-loop.ogg` SHA-256 `c1f5338da76f3348074419ad8237f97e420af52ec875f9ddc748eadad9ec9871`, 13.587208 s; preview is not byte-identical to owner WAV. No external runtime fetch.

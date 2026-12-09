@@ -132,3 +132,11 @@ const deathAsset=await readFile('review/death-v214/assets/631555-error.ogg');if(
 const deathCode=await readFile('mall/death-runtime-v218.js','utf8');if(!deathCode.includes("new URL('../review/death-v214/assets/631555-error.ogg',import.meta.url)")||/https?:\/\//.test(deathCode))fail('V218 nonlocal death audio');console.log('V218_DEATH_LOCAL_PASS');
 
 const echoCodeV211=await readFile('mall/attendant-echo-v211.mjs','utf8');if(/https?:\/\//.test(echoCodeV211))fail('V211 remote reflection dependency');
+
+// V236 owner-provided UI recordings are pinned to the local runtime module.
+const menuAudioCode=await readFile('mall/menu-audio-v236.js','utf8');
+for(const [file,hash] of [['menuhover.wav','140817c9875b8164e6c27fba90df5f1557233565442d5bdf9613da18ca9097b2'],['menuclick.ogg','0db26c324af42109b9f5f1c6fff0d6c6021a3517b3da8b06aa25c702248d92de']]){
+ if(sha256(await readFile('assets/audio/menu-v236/'+file))!==hash||!menuAudioCode.includes(hash)||!menuAudioCode.includes("new URL('../assets/audio/menu-v236/"+file+"',import.meta.url)"))fail('V236 local menu recording pin '+file);
+}
+if(/https?:\/\//.test(menuAudioCode)||!index.includes('./mall/menu-audio-v236.js?v=236'))fail('V236 menu audio nonlocal or not mounted');
+console.log('V236_MENU_AUDIO_LOCAL_PASS');
