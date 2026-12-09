@@ -10,6 +10,8 @@ import {applyAuthoredCollidersV111} from './authored-colliders-v111.mjs';
 import {panelApproachV177} from './chapter1-wall-panels-v141.mjs';
 import {planMassageClusterV204} from './massage-cluster-v204.mjs';
 import {FLOOR_PROP_GAP_V204, floorHeightV204} from './floor-depth-v204.mjs';
+import {createBuilderMaterialEnhancerV91} from '../builder/prop-materials-v91.js';
+import {finishRuntimePropV233,inspectRuntimePropV233} from './prop-finishes-v233.mjs';
 import {loadingSlicerV194} from './responsive-loading-v194.mjs';
 const E='assets/vendor/builder/models/era-v87/',V='assets/vendor/builder/vestibule-v98/models/',F='assets/vendor/builder/models/furniture-kit/',R='assets/vendor/builder/models/retro-arcade-and-mall-1989/three-d-retro-arcade-and-mall-1989-retro-arcade-and-mall-1989-';
 const ASSETS={magazines:E+'period-magazines.glb',rubble:E+'tile-rubble-pile.glb',bin:E+'spilled-trash-can.glb',payphones:R+'payphone-bank-101247c7.glb',cart:V+'utility-push-cart.glb',cone:V+'weathered-traffic-cone.glb',toolchest:V+'rolling-tool-chest.glb',box:F+'kenney-furniture-kit-cardboardboxopen.glb',computer:E+'retro-crt-pc-1990s.glb'};
@@ -22,6 +24,7 @@ const rnd=(seed)=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed
 export async function mountPublicDressingV203(building){
  const root=new THREE.Group();root.name='V203 abandoned public services and retail islands';building.geometryGroups.G.add(root);
  const materials=new Set(),geometries=new Set(),textures=new Set(),models=new Map(),groups=[],solids=[],posters=[],scatter=[],omitted=[],supports=[],extra=[];
+ const cardboardEnhancer=createBuilderMaterialEnhancerV91();
  const checkpoint=loadingSlicerV194(),loader=new GLTFLoader(),layout=applyAuthoredCollidersV111(buildGameplayLayoutV70({chapter:1}),building.authored);
  const protectedSites=[...layout.storyAnchors,...['A','B','C'].map(panelApproachV177).filter(Boolean),{x:6,z:-81},{x:17,z:-113},{x:12.5,z:-32.75},{x:10,z:-41.4},{x:10,z:-40.8},{x:12,z:-23.6},{x:-2,z:-44},{x:-2,z:-38},{x:-10.5,z:-30},{x:-10.5,z:-26},{x:-10.5,z:-24},{x:-13,z:-32},{x:.8,z:-34.8}];
  const mat=(c,opts={})=>{const m=new THREE.MeshStandardMaterial({color:c,roughness:.91,...opts});materials.add(m);return m;};
@@ -34,7 +37,7 @@ export async function mountPublicDressingV203(building){
   const m=mat(0xd8d2c0,{map:t,alphaTest:.1,side:THREE.DoubleSide});const geom=new THREE.PlaneGeometry(w,h);geometries.add(geom);
   const o=new THREE.Mesh(geom,m);o.name=name;o.position.set(x,y,z);g.add(o);return o;
  }
- async function load(){await Promise.all(Object.entries(ASSETS).map(async([key,path])=>{const gltf=await loader.loadAsync(new URL('../'+path,import.meta.url).href);const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);const age=m=>{if(cache.has(m))return cache.get(m);const aged=m.clone();if(aged.color)aged.color.multiplyScalar(.72);if('roughness'in aged)aged.roughness=Math.max(.75,aged.roughness);if('emissiveIntensity'in aged)aged.emissiveIntensity=0;materials.add(aged);materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);cache.set(m,aged);return aged;};o.material=Array.isArray(o.material)?o.material.map(age):age(o.material);o.castShadow=false;o.receiveShadow=true;});models.set(key,gltf.scene);}));}
+ async function load(){await Promise.all(Object.entries(ASSETS).map(async([key,path])=>{const gltf=await loader.loadAsync(new URL('../'+path,import.meta.url).href);const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;geometries.add(o.geometry);const age=m=>{if(cache.has(m))return cache.get(m);const aged=m.clone();if(aged.color)aged.color.multiplyScalar(.72);if('roughness'in aged)aged.roughness=Math.max(.75,aged.roughness);if('emissiveIntensity'in aged)aged.emissiveIntensity=0;materials.add(aged);materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);cache.set(m,aged);return aged;};o.material=Array.isArray(o.material)?o.material.map(age):age(o.material);o.castShadow=false;o.receiveShadow=true;});if(key==='box'){await finishRuntimePropV233(gltf.scene,path,cardboardEnhancer);gltf.scene.traverse(o=>{if(o.isMesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});}models.set(key,gltf.scene);}));}
  function fit(key,height,maxW=Infinity,maxD=Infinity,yaw=0){const o=models.get(key).clone(true);o.rotation.y=yaw;o.updateMatrixWorld(true);const b=bounds(o),s=b.getSize(new THREE.Vector3());const k=Math.min(height/Math.max(s.y,.001),maxW/Math.max(s.x,.001),maxD/Math.max(s.z,.001));if(!Number.isFinite(k)||k<=0)throw Error('V203 invalid pinned '+key);o.scale.setScalar(k);return o;}
  function ground(o,x,z,y=0){o.position.set(0,0,0);o.updateMatrixWorld(true);const b=bounds(o),c=b.getCenter(new THREE.Vector3());o.position.set(x-c.x,y-b.min.y,z-c.z);o.updateMatrixWorld(true);return bounds(o);}
  function allowed(b,room){
@@ -167,7 +170,7 @@ export async function mountPublicDressingV203(building){
    if(!layout.canStand(x,z,.23))continue;const o=fit(key,.075,.55,.55,.71*i),b=ground(o,x,z,(floorHeightV204(layout.shell.floorPlates,x,z)??0)+FLOOR_PROP_GAP_V204);o.name='v203_floor_prop_'+i;root.add(o);groups.push(o);scatter.push({room,kind:key,count:1,asset:ASSETS[key],grounded:Math.abs(b.min.y-FLOOR_PROP_GAP_V204)<.001,baseY:b.min.y});
   }
   building.authored.publicDressingV203=extra;
-  const manifest={version:204,cluster,solids,posters,scatter,supports,omitted,resources:{groups:groups.length,materials:materials.size,geometries:geometries.size,textures:textures.size,addedLights:0}};
-  return {manifest,renderGroups:groups,dispose(){root.removeFromParent();for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();}};
- }catch(e){root.removeFromParent();for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();throw e;}
+  const manifest={version:204,cartonFinish:groups.filter(o=>o.name==='v203_lobby_magazine_box').flatMap(inspectRuntimePropV233),cluster,solids,posters,scatter,supports,omitted,resources:{groups:groups.length,materials:materials.size,geometries:geometries.size,textures:textures.size,addedLights:0}};
+  return {manifest,renderGroups:groups,dispose(){root.removeFromParent();cardboardEnhancer.dispose();for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();}};
+ }catch(e){root.removeFromParent();cardboardEnhancer.dispose();for(const t of textures)t.dispose();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();throw e;}
 }
