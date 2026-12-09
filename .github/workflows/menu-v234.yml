@@ -1,0 +1,48 @@
+name: V234 title menu caption font
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'review/menu-v234/**'
+      - 'scripts/smoke-menu-v234.mjs'
+      - '.github/workflows/menu-v234.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: menu-v234-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify vendored local ambience checksum
+        run: |
+          echo 'c1f5338da76f3348074419ad8237f97e420af52ec875f9ddc748eadad9ec9871  review/menu-v231/assets/366888-creepy-ambience-loop.ogg' | sha256sum -c -
+      - run: |
+          node --check review/menu-v234/menu.js
+          node --check review/menu-v234/atmosphere.mjs
+          node --check review/menu-v234/eyes.mjs
+          node --check review/menu-v234/room-details.mjs
+          node --check review/menu-v234/surfaces.mjs
+          test -s opening/fonts/VCR_OSD_MONO_1.001.ttf
+          node scripts/audit-local-assets-v15.mjs
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/menu-v234.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-menu-v234.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-v234
+          path: artifacts/menu-v234/
+          retention-days: 14
