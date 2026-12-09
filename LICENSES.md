@@ -1,5 +1,9 @@
 # Third-party asset provenance
 
+## V231 menu ambience (review only)
+
+- **Creepy ambience.wav**, Marissrar, Freesound #366888, [original source](https://freesound.org/s/366888/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) verified 2026-12-09. Owner supplied 14.887 s, 48 kHz stereo 24-bit PCM WAV, SHA-256 `d5c19748418e0c23424b2de044a166134ca23458fa3d3c7b03cc8ecd44cbeed1`. Silent tail begins 13.887 s. Intended local Ogg Opus loop trims to 13.887 s then overlaps 0.30 s with raised-cosine crossfade, approximately 13.587 s. Vendored from official high-quality MP3 preview https://cdn.freesound.org/previews/366/366888_6050874-hq.mp3 (SHA-256 `98e71cec57d7d5a7a5fc483a7440fd0a0d33bef56761d583bfa91030b5a13156`), waveform RMS-envelope correlation 0.999999696 against owner-supplied WAV. Local 96 kbps Ogg Opus `review/menu-v231/assets/366888-creepy-ambience-loop.ogg` SHA-256 `c1f5338da76f3348074419ad8237f97e420af52ec875f9ddc748eadad9ec9871`, 13.587208 s; preview is not byte-identical to owner WAV. No external runtime fetch.
+
 ## V217 recorded terminal glitch (review only)
 
 - **Error**, xkeril, Freesound #631555, [source](https://freesound.org/people/xkeril/sounds/631555/), CC0 1.0 verified 2026-12-08. Owner supplied original `631555__xkeril__error(1).wav`, 0.900 s, 48 kHz, mono, 24-bit PCM; source SHA-256 `3c5a92408854c1944d38e2f1505cab8e704f75ca3ef1b41e47685f63e3072afb`. Local `review/death-v214/assets/631555-error.ogg` is an Ogg Opus 32 kbps CBR transcode, metadata removed, SHA-256 `ba9b44ff6f8affc7952ef16e5bddc4891b3bfe3e1fe089f4397aedd636e43661`. No trimming or pitch changes; gain .75 at playback, scheduled to end at shared blackout. Repository-local decode and pinned hash verified by focused smoke; no third-party runtime fetch.
