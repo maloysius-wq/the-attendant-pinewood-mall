@@ -1,0 +1,44 @@
+name: V224 title menu preview
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'review/menu-v224/**'
+      - 'scripts/smoke-menu-v224.mjs'
+      - '.github/workflows/menu-v224.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: menu-v224-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check review/menu-v224/menu.js
+          node --check review/menu-v224/atmosphere.mjs
+          node --check review/menu-v224/eyes.mjs
+          node --check review/menu-v224/room-details.mjs
+          node --check review/menu-v224/surfaces.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/menu-v224.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-menu-v224.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-v224
+          path: artifacts/menu-v224/
+          retention-days: 14
