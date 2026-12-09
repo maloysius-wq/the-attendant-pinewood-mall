@@ -483,6 +483,7 @@ function intercept(e){
  if(!target||bypass||query.has('openingDisabled'))return;
  e.preventDefault();e.stopImmediatePropagation();e.stopPropagation();
  if(active&&!active.finished)return;
+ document.dispatchEvent(new CustomEvent('pinewood-intro-starting'));
  loadResources().then(([script,voices])=>{
   if(!script?.lines?.length)throw Error('No opening lines');
   active=new Intro(script,voices);
