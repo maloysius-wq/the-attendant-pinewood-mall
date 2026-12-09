@@ -95,7 +95,7 @@ const emitter=lensBounds.getCenter(new THREE.Vector3());emitter.y=lensBounds.min
 // weak indirect diffuse reflection with a uniform, non-directional light.
 // No point fills, no independent intensity, no light at the right shelf.
 const lamp=new THREE.SpotLight(0xe3e4c9,40,10,.69,.75,1.6);lamp.position.copy(emitter);lamp.target.position.set(.7,.05,-1.25);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.0004;lamp.shadow.normalBias=.025;scene.add(lamp,lamp.target);
-const INDIRECT_RATIO=.60/40;
+const INDIRECT_RATIO=.48/40;
 const reflectedLight=new THREE.HemisphereLight(0xb6b3aa,0x4c453e,0);reflectedLight.name='Fluorescent indirect diffuse return';scene.add(reflectedLight);
 // Original textured architectural pipework and a recessed secondary dark bay.
 const pipeMat=mat(0x72716b,{map:rustTex,metalness:.55});function pipe(a,b,r){const p=new THREE.Vector3(...a),q=new THREE.Vector3(...b),v=q.clone().sub(p),o=mesh(new THREE.CylinderGeometry(r,r,v.length(),12),pipeMat,...p.clone().add(q).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o;}
