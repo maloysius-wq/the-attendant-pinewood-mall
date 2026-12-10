@@ -144,3 +144,10 @@ console.log('V236_MENU_AUDIO_LOCAL_PASS');
 const titleStartHashV237='0866e94c66e07e8138294f6a648b33bef92e16fc3980add862d4a67cf12c354f';
 if(sha256(await readFile('assets/audio/menu-v237/menustart.ogg'))!==titleStartHashV237||!menuAudioCode.includes(titleStartHashV237)||!menuAudioCode.includes("new URL('../assets/audio/menu-v237/menustart.ogg',import.meta.url)"))fail('V237 menu start audio pin');
 console.log('V237_TITLE_START_LOCAL_PASS');
+
+// V238 exact approved in-game exterior capture and local shared loading UI.
+const loadingArtV238='assets/ui/loading-v238/pinewood-front.jpg';
+if(sha256(await readFile(loadingArtV238))!=='66063882fb3630b44b581e7bb0e99bf8eb18bae1cbfa21ea841c9447b4f086d5')fail('V238 approved exterior crop hash');
+if((index.match(/src="\.\/assets\/ui\/loading-v238\/pinewood-front\.jpg"/g)||[]).length!==2||!index.includes('./mall/loading-screen-v238.css?v=238')||!index.includes('./mall/loading-screen-v238.js?v=238'))fail('V238 shared local loader assets not mounted twice');
+const loadingCssV238=await readFile('mall/loading-screen-v238.css','utf8');if(/url\(\s*['"]?https?:\/\//i.test(loadingCssV238))fail('V238 nonlocal loading artwork');
+console.log('V238_LOADING_LOCAL_PASS');

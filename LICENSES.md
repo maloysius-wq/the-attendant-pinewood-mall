@@ -1,5 +1,9 @@
 # Third-party asset provenance
 
+## V238 owner-approved loading screen artwork
+
+- `assets/ui/loading-v238/pinewood-front.jpg`: original Pinewood in-engine V165 exterior render, captured by exact repository architecture test #46691875165, artifact 15511471568 `frontOblique.png`, source SHA-256 `cff4915a5358b8460b94bdcdc37dc6c087472d4c4b10b7e1a7927739ae4fa436`. Cropped (0,185,1160,838) and encoded using Pillow 12.3.0, JPEG quality 95, subsampling 0, optimized. Result SHA-256 `66063882fb3630b44b581e7bb0e99bf8eb18bae1cbfa21ea841c9447b4f086d5`, exactly matches approved standalone HTML. All underlying game assets retain existing license records. No newly sourced third-party image or network dependency. Logo reuses existing production V235 title CSS/markup/filter.
+
 ## V237 owner-supplied title start bass blast
 
 - `193028__waveplaysfx__boom-sfx-massive-bass-blastdropbomb.wav`: supplied directly by owner on 2026-12-09; filename identifies WavePlaySFX, Freesound #193028, Boom SFX Massive Bass Blastdropbomb. Original WAV: 192 kHz stereo 32-bit float, 3.001541667 seconds, SHA-256 `7ce04c52cfdc402fd2e3ecc048fd9d2e6f9548279d4314d7d5558fd3f16f2bd3`. Browser copy encoded using FFmpeg libopus, 48 kHz stereo, 24 kbps CBR, no trim, speed, normalization, or gain alteration. Local `assets/audio/menu-v237/menustart.ogg`, SHA-256 `0866e94c66e07e8138294f6a648b33bef92e16fc3980add862d4a67cf12c354f`. Owner supplied; no external source fetched or independent license classification asserted. No remote runtime dependency.

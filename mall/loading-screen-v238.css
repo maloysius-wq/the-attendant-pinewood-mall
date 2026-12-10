@@ -1,0 +1,29 @@
+/* Approved cinematic minimalism, shared by all full-screen production loaders.
+ * Art is the exact owner-approved V165 in-engine render crop, pinned locally.
+ * Preserve native screen display/inert state and loader progress IDs. */
+#loadingScreen.load-scene-v238,#pwm-opening .pwm-preload.load-scene-v238{container-type:size;isolation:isolate;overflow:hidden;padding:0;background:#030404;color:#d8d0c5;text-align:center}
+#loadingScreen.load-scene-v238.show{display:block}
+#pwm-opening .pwm-preload.load-scene-v238:not([hidden]){display:block}
+.load-scene-v238 .load-photo-v238{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;filter:brightness(.83) saturate(.68);z-index:0}
+.load-scene-v238 .load-shade-v238{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#03040566 0%,#0304050a 23%,#02030448 48%,#02030430 61%,#020304ae 83%,#020304e0 100%),radial-gradient(ellipse at 50% 48%,#0000 28%,#0002 62%,#000a 100%);pointer-events:none}
+.load-scene-v238 .load-logo-v238{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(55cqw,900px);margin:0;display:flex;flex-direction:column;align-items:center;font-family:Georgia,'Times New Roman',serif;font-weight:normal;line-height:.92;filter:drop-shadow(0 5px 18px #160000);text-align:center;z-index:3}
+.load-scene-v238 .load-logo-v238 .the,.load-scene-v238 .load-logo-v238 .name{color:#d8cdc1;background:linear-gradient(180deg,#c4b6ab 4%,#f0dfd0 46%,#9b7670 76%,#782e29 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:url(#loading-distress-v238)}
+.load-scene-v238 .load-logo-v238 .the{font-size:clamp(24px,4.1cqw,68px);letter-spacing:.19em;margin-bottom:1.1cqh}
+.load-scene-v238 .load-logo-v238 .name{font-size:clamp(38px,7.45cqw,125px);letter-spacing:-.045em;font-weight:700;white-space:nowrap;transform:scaleX(.96) scaleY(1.15);transform-origin:50% 90%;text-shadow:0 1px 0 #5e233d40}
+.load-scene-v238 .load-logo-v238 .subtitle{display:flex;align-items:center;justify-content:center;width:93%;gap:1.1cqw;font-size:clamp(13px,1.95cqw,32px);letter-spacing:.27em;color:#bb7d75;margin-top:2.6cqh;white-space:nowrap}
+.load-scene-v238 .load-logo-v238 .subtitle:before,.load-scene-v238 .load-logo-v238 .subtitle:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#aa5852)}
+.load-scene-v238 .load-logo-v238 .subtitle:after{transform:scaleX(-1)}
+.load-scene-v238 .load-group-v238{position:absolute;z-index:4;left:33%;right:33%;bottom:16.5%;font-family:Consolas,'Courier New',monospace;text-shadow:0 2px 10px #000}
+.load-scene-v238 .load-label-v238{display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.17em;color:#bcb0a6;font-size:clamp(10px,1.05cqw,16px);margin-bottom:1cqw;white-space:nowrap}
+.load-scene-v238 .load-pct-v238{color:#c8b6ad;font-variant-numeric:tabular-nums;letter-spacing:.07em}
+#loadingScreen #loadBar,#pwm-opening .load-scene-v238 .pwm-preload-track{position:relative;height:2px;max-width:none;background:#6d524c62;overflow:hidden;border-radius:0;margin:0}
+#loadingScreen #loadFill,#pwm-opening .load-scene-v238 .pwm-preload-sweep{height:100%;background:#ae5149;box-shadow:0 0 9px #b14b40;border-radius:0;transition:width .18s linear;animation:none;transform:none}
+#pwm-opening .load-scene-v238 .pwm-preload-sweep{width:0}
+.load-scene-v238 .load-scan-v238{position:absolute;inset:0;pointer-events:none;z-index:5;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px);opacity:.13;mix-blend-mode:multiply}
+.load-scene-v238 .load-scan-v238:after{content:'';position:absolute;inset:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.load-defs-v238{position:absolute;pointer-events:none}
+.load-status-v238,.load-failure-v238{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#loadingScreen[data-load-failed-v238="true"] .load-status-v238,#pwm-opening[data-preload-state="failed"] .load-scene-v238 .load-failure-v238{clip-path:none;position:absolute;left:25%;right:25%;width:auto;height:auto;bottom:30%;z-index:6;white-space:normal;color:#e5c2b8;font:14px/1.5 Consolas,'Courier New',monospace;background:#100b0bd9;border:1px solid #78504b;padding:12px}
+#pwm-opening .load-scene-v238 .pwm-preload-skip{position:absolute;bottom:calc(100% + 18px);left:50%;transform:translateX(-50%);min-height:32px;padding:6px 14px;border:1px solid #6b514d;background:#110d0bd9;color:#bcb0a6;font:12px Consolas,'Courier New',monospace;white-space:nowrap;border-radius:2px;box-shadow:none}
+#pwm-opening .load-scene-v238 .pwm-preload-skip:hover,#pwm-opening .load-scene-v238 .pwm-preload-skip:focus-visible{color:#f0dfd0;border-color:#ae5149;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#loadingScreen #loadFill,#pwm-opening .load-scene-v238 .pwm-preload-sweep{transition:none!important}}
