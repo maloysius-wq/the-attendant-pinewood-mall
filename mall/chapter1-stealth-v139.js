@@ -4,6 +4,7 @@
  */
 import * as THREE from '../vendor/three/build/three.module.js';
 import {configureCabinetV201} from './hiding-cabinet-v201.js';
+import {secondLookReadyV247,huntProtectedV247} from './chapter1-pacing-v247.mjs';
 import {FURNISHINGS_V69} from './furnishing-plan-v69.mjs';
 import {CHAPTER1_STEALTH_V139,chooseDistantRevealV139} from './chapter1-stealth-plan-v139.mjs';
 const SOURCE=FURNISHINGS_V69.fixtures.find(f=>f.id===CHAPTER1_STEALTH_V139.cabinet.id);
@@ -148,12 +149,12 @@ export function installChapter1StealthV139(game){
   }
   // Prevent any real hunt before the sighting is over and the player has
   // received a recoverable breathing/hiding/decoy tutorial window.
-  if(!phase.secondLook&&game.breakers>=2&&game.pcasNamedV247&&game.time>=phase.graceUntil&&this.state!=='stalk'){
+  if(secondLookReadyV247({secondLook:phase.secondLook,breakers:game.breakers,named:game.pcasNamedV247,now:game.time,graceUntil:phase.graceUntil,state:this.state})){
    const p=game.controls.yaw.position,forward=game.camera.getWorldDirection(new THREE.Vector3());forward.y=0;forward.normalize();
    const at=chooseDistantRevealV139({player:p,forward,walk:game.world.walk,passable:(x,z)=>game.world.navPassable(x,z),sight:pt=>game.world.hasLOS(p,pt),allowSide:true});
    if(at){this.awake=true;this.root.position.set(at.x,game.mallLevelYV70??0,at.z);this.prevPos.copy(this.root.position);this.root.visible=true;this.root.lookAt(p.x,game.mallLevelYV70??0,p.z);this.state='stalk';this.path=[];this.pathIndex=0;this.peekUntil=game.time+3;this.nextStalk=20;phase.secondLook=true;phase.secondAt=game.time;phase.graceUntil=game.time+12;}
   }
-  if((!phase.secondLook||game.time<phase.graceUntil)&&this.state!=='stalk')return;
+  if(huntProtectedV247(phase,game.time)&&this.state!=='stalk')return;
   return origUpdate.apply(this,args);
  };
  const origInteract=game.interact;

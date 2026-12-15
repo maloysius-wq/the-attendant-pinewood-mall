@@ -30,3 +30,13 @@ test('actual local audio adapter constructs buffers for all live speech, retains
  assert.equal(await audio.loadCharacterV27('ch5_start'),r);
  assert.equal(await audio.loadCharacterV27('recording_eli_ls08'),'archive');assert.equal(fallback,1);
 });
+
+import {secondLookReadyV247,huntProtectedV247} from '../mall/chapter1-pacing-v247.mjs';
+test('both sightings gate the original hunt; named page and first grace are required',()=>{
+ const base={secondLook:false,breakers:2,named:true,now:44,graceUntil:43,state:'dormant'};
+ assert.ok(secondLookReadyV247(base));
+ for(const override of [{breakers:1},{named:false},{now:42},{state:'stalk'},{secondLook:true}])assert.equal(secondLookReadyV247({...base,...override}),false);
+ assert.ok(huntProtectedV247({secondLook:false,graceUntil:43},100));
+ assert.ok(huntProtectedV247({secondLook:true,graceUntil:56},55));
+ assert.equal(huntProtectedV247({secondLook:true,graceUntil:56},56),false);
+});
