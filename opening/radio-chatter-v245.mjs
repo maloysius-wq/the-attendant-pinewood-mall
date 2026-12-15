@@ -4,6 +4,8 @@
  * The author-approved sound supplies the timbre; words only determine cadence.
  */
 export const RADIO_SAMPLE_RATE=16000;
+export const RADIO_LEAD_SECONDS=.24,RADIO_TAIL_SECONDS=.32;
+export function radioSpeechWindow(duration){const lead=Math.min(RADIO_LEAD_SECONDS,duration*.14),tail=Math.min(RADIO_TAIL_SECONDS,duration*.14);return {start:lead,end:duration-tail};}
 const PULSE_8K='gICAgICAgYGAfn6AgYGBgIB/fX+DgH+BgICBfYKAfYCBgYGAgICCgH99f4CCgX9/gIGBgH+Bf3+AgICAgIGBgH+Af4CAgYF/gIB/f4CAgIB/gIGAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGCg4KEg3pydXyBhIWGiImFf3h1dX2HiomIjY+JaUVRcXh6dlil49Gce2licUgtNVV9lp+jqKygiXJnaHmMkY6Mk5uZZzIyX3hzhFiR5N61emlTZEkqK0V0lJ2gqq+mkX5saHWGlJCKj5aZcz0xVnVzh2B33ODBhXFUZFQvLEBqjJufpaqnln9wa3OCkJGPjZOXfUczUHVwhXBp0OLHiXRZYF44Lj5ihpebo6mkmIZ3b3F+jY6IipCUh1U2THR3fnRgveTMkXZiYGdBLzxhg5OYnaOlmod3bXJ7iY+NjI+Si2E8R295enxep+PRnXtoXmxMMzxdfY6UmaKkmop8cW96h42KiYyPj3BEQ2l7d4Nkh9vYqn9zX2xZOTtVdYqUl52hm46AdXF3gYyMh4iOkX9VQlx5eYB0bMLfvIh4ZWhpSDpKaoWRk5ecnpODeXJ0e4eNiYaLkItrSU9wenqCZZLb0J18cWRwX0FCW3eIkZKYnpiMgHdzdYGJi4iJjIuCYUhceXp+e2it3L+Mem1pcFVBSmaAjI+SmJuViX52c3mBiImHiIqMfVtNZHt7gXhttNm3iHpsa29WRVFrgYyQkZSVkoh8d3Z6g4mIhYeKioBhT2N6e4B9bajXuYp7cGpyXklPaH6KjZCVlpOIf3d1eoGGh4WGiYmFblRddnx+gW2NzsSXfnZqc2xSTGB3ho2NkJSTjoR8d3d8goaGhYeJiXtgV2x9fIF8cajPsIh6cG50ZVBWa36KjIyQk5GIf3p4eX6Eh4WEhomIeF5cdH18gXh2scqlhHtxcHRjUlxvf4mLi4+RjoeAenh6f4WGhISGiIZ4Yl5zf32Be3Wrx6WEe3FwdmhXXG5+h4qMj5CNiYF6eHp+g4aEg4SGhnxoYHF9fYF/c5jErol9dm91b11ba3qFioqLjo6Jg316eHyChYWDg4aHg3JiaXp+f4F3gbS5lX96cnR2Z11ldYGHiYqMjYqFgHx6fH+ChIKChIWEfXBrd35+gYB4j66ehX55dXl3bGpzfYKFhoeIh4WCf319foCCgoGBgoOBfHR1fX+AgX5+kZqLgX57e315dHZ7f4KDg4OEg4KBf39/f4CBgYCBgYGAfXt9gICAgH+Bh4eCgH9+f39+fn5/gICAgICAgICAgICAgICAgICAgICAgICAgA==';
 export const radioSourceBytes=()=>Uint8Array.from(atob(PULSE_8K),v=>v.charCodeAt(0));
 const source=radioSourceBytes();
@@ -34,9 +36,10 @@ export function renderRadioWav(text,duration,id=''){
  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
  view.setUint32(24,RADIO_SAMPLE_RATE,true);view.setUint32(28,RADIO_SAMPLE_RATE*2,true);
  view.setUint16(32,2,true);view.setUint16(34,16,true);ascii(36,'data');view.setUint32(40,frames*2,true);
- const {events,total}=radioCadence(text,id),stretch=duration/total;
+ const speech=radioSpeechWindow(duration);
+ const {events,total}=radioCadence(text,id),stretch=(speech.end-speech.start)/total;
  for(const event of events){
-  const start=Math.round(event.at*stretch*RADIO_SAMPLE_RATE),step=event.pitch*.5;
+  const start=Math.round((speech.start+event.at*stretch)*RADIO_SAMPLE_RATE),step=event.pitch*.5;
   const length=Math.min(Math.floor((source.length-1)/step),Math.floor(event.slot*stretch*RADIO_SAMPLE_RATE*.92),frames-start);
   for(let i=0;i<length;i++){
    const at=i*step,j=Math.floor(at),f=at-j;
@@ -44,6 +47,31 @@ export function renderRadioWav(text,duration,id=''){
    const fade=Math.min(1,i/64,(length-1-i)/96);
    view.setInt16(44+2*(start+i),Math.round(x*event.gain*fade*32767),true);
   }
+ }
+ // Handheld radio: narrow voice band, high compression, 9-bit quantization,
+ // filtered carrier hiss and distinct open/close squelches. All seeded/local.
+ const rand=seeded('radio-channel-v246|'+id+'|'+text);
+ const low=(hz)=>1-Math.exp(-2*Math.PI*hz/RADIO_SAMPLE_RATE);
+ let hp=0,lp=0,hp2=0,lp2=0,nh=0,nl=0,prev=0;
+ const a=low(650),b=low(2150),na=low(480),nb=low(3200);
+ for(let i=0;i<frames;i++){
+  const t=i/RADIO_SAMPLE_RATE,offset=44+2*i,raw=view.getInt16(offset,true)/32768;
+  hp+=a*(raw-hp);lp+=b*((raw-hp)-lp);hp2+=a*(lp-hp2);lp2+=b*((lp-hp2)-lp2);
+  const band=lp2*6,compressed=Math.sign(band)*Math.pow(Math.min(1,Math.abs(band)),.57);
+  const voice=Math.tanh(compressed*2.2)*.63;
+  const white=rand()*2-1;nh+=na*(white-nh);nl+=nb*((white-nh)-nl);
+  const noise=nl*.75+(white-prev)*.12;prev=white;
+  // Crackle when the carrier opens, then a sharper, longer closing hiss.
+  const lead=t<speech.start,tail=t>=speech.end;
+  const edge=lead?t/speech.start:tail?(t-speech.end)/(duration-speech.end):0;
+  const envelope=lead?Math.min(1,edge*12)*(1-.50*edge):tail?Math.min(1,edge*16)*Math.min(1,(1-edge)*7):1;
+  const staticGain=lead?.48:tail?.53:.055;
+  const crackle=(lead||tail)&&rand()<.045?(rand()*2-1)*.18:0;
+  const carrier=(lead||tail)?0:.012*Math.sin(2*Math.PI*1190*t);
+  const out=Math.tanh((voice+noise*staticGain*envelope+crackle*envelope+carrier)*1.2)*.85;
+  const fade=Math.min(1,i/32,(frames-1-i)/64);
+  const quant=Math.round(out*255)/255;
+  view.setInt16(offset,Math.round(quant*fade*32767),true);
  }
  return buffer;
 }

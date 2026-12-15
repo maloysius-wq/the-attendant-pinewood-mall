@@ -175,5 +175,8 @@ console.log('V244_PAUSE_LOCAL_PASS');
 // V245 radio audio is synthesized from the original embedded sample, not fetched.
 const radioV245=await readFile('opening/radio-chatter-v245.mjs','utf8');
 const introV245=await readFile('opening/intro-v65.js','utf8');
-if(!index.includes('./opening/intro-v65.js?v=245')||/https?:\/\//.test(radioV245)||!introV245.includes("./radio-chatter-v245.mjs?v=245")||!introV245.includes("URL.revokeObjectURL(url)"))fail('V245 local generated radio');
+if(!index.includes('./opening/intro-v65.js?v=246')||/https?:\/\//.test(radioV245)||!introV245.includes("./radio-chatter-v245.mjs?v=246")||!introV245.includes("URL.revokeObjectURL(url)"))fail('V245 local generated radio');
 console.log('V245_RADIO_LOCAL_PASS');
+
+if(!radioV245.includes('RADIO_LEAD_SECONDS=.24,RADIO_TAIL_SECONDS=.32')||!introV245.includes('radioSpeechWindow(this.voiceSeconds)'))fail('V246 radio squelch/caption window');
+console.log('V246_RADIO_SQUELCH_LOCAL_PASS');

@@ -17,14 +17,14 @@ import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
 import {HandheldCheckInPhone} from './phone-v62.js?v=62';
 import {mountFilmLightingV203} from './film-lighting-v203.mjs';
 import {buildCaptionTrack,captionAt} from './caption-sync-v45.js?v=45';
-import {renderRadioWav} from './radio-chatter-v245.mjs?v=245';
+import {renderRadioWav,radioSpeechWindow} from './radio-chatter-v245.mjs?v=246';
 import {setIntroLoadingProgressV238} from '../mall/loading-screen-v238.js?v=238';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const scriptURL=new URL('./script.json?v=245',import.meta.url);
-const voiceManifestURL=new URL('./audio/manifest.json?v=245',import.meta.url);
+const voiceManifestURL=new URL('./audio/manifest.json?v=246',import.meta.url);
 let bypass=false,active=null,resources=null;
 async function loadResources(){
  if(!resources)resources=Promise.all([
@@ -299,7 +299,8 @@ class Intro{
   const fallbackSeconds=clamp(this.line.text.split(/\s+/).length/2.35,6,36);
   this.voiceSeconds=Number(voice?.duration)>0?Number(voice.duration):fallbackSeconds;
   this.wait=Math.max(this.voiceSeconds,this.line.minimumWalkSeconds||0)+(this.line.pause||1.5);
-  this.captionTrack=buildCaptionTrack(this.line.text,this.voiceSeconds);
+  this.radioSquelch=voice?.generator==='radio-chatter-v245';
+  this.updateCaptionTrack();
   this.captionSeconds=0;this.captionIndex=0;
   this.audio=this.index===0&&this.primedVoice?this.primedVoice:this.lineAudio(this.line.id);
   if(this.audio===this.primedVoice){
@@ -313,7 +314,7 @@ class Intro{
     if(this.audio!==ref||!Number.isFinite(ref.duration)||ref.duration<=0)return;
     this.voiceSeconds=ref.duration;
     this.wait=Math.max(this.voiceSeconds,this.line.minimumWalkSeconds||0)+(this.line.pause||1.5);
-    this.captionTrack=buildCaptionTrack(this.line.text,this.voiceSeconds);
+    this.updateCaptionTrack();
     this.renderCaption();
    },{once:true});
    // A heavy WebGL render may throttle requestAnimationFrame independently
@@ -333,6 +334,10 @@ class Intro{
   this.handheld?.update(this.line.id,0,this.voiceSeconds,{reducedMotion:this.reduced});
   this.renderCaption();
  }
+ updateCaptionTrack(){
+  this.captionWindow=this.radioSquelch?radioSpeechWindow(this.voiceSeconds):{start:0,end:this.voiceSeconds};
+  this.captionTrack=buildCaptionTrack(this.line.text,this.captionWindow.end-this.captionWindow.start);
+ }
  voiceTime(){
   if(this.scrubOverride!==null)return Math.min(this.scrubOverride,this.voiceSeconds);
   if(this.audio&&!this.audioFailed)return Math.min(this.voiceSeconds,this.audio.currentTime);
@@ -343,10 +348,10 @@ class Intro{
   // The recording owns the caption clock, including load stalls, pauses and
   // playback-rate changes. No wall-clock read-speed or scene-pause estimates.
   this.captionSeconds=this.voiceTime();
-  const cue=captionAt(this.captionTrack,this.captionSeconds);
+  const cue=captionAt(this.captionTrack,this.captionSeconds-this.captionWindow.start);
   this.captionIndex=cue.index;
   const spoken=this.scrubOverride!==null?this.scrubOverride:this.audio&&!this.audioFailed?this.audio.currentTime:this.elapsed;
-  const text=spoken>=this.voiceSeconds?'':'RENEE WARD: '+cue.text;
+  const text=spoken<this.captionWindow.start||spoken>=this.captionWindow.end?'':'RENEE WARD: '+cue.text;
   if($('pwm-caption').textContent!==text)$('pwm-caption').textContent=text;
   this.root.querySelector('.pwm-caption-area').hidden=!text;
  }

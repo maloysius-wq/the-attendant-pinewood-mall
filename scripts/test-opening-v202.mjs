@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-import {renderRadioWav,radioCadence,radioSourceBytes,RADIO_SAMPLE_RATE} from '../opening/radio-chatter-v245.mjs';
+import {renderRadioWav,radioCadence,radioSourceBytes,radioSpeechWindow,RADIO_SAMPLE_RATE} from '../opening/radio-chatter-v245.mjs';
 import {HumanCameraRig} from '../opening/camera-v65.js';
 import {CONCOURSE_HANDOFF_V202 as h} from '../mall/vestibule-handoff-v112.mjs';
 import {buildGameplayLayoutV70} from '../mall/gameplay-layout-v70.mjs';
@@ -21,6 +21,17 @@ test('nine local synthesized transmissions, exact transcript and caption clock',
   assert.ok(pcm.every(x=>Math.abs(x)<32767));
   const cadence=radioCadence(l.text,l.id);assert.ok(new Set(cadence.events.map(e=>e.pitch)).size>1);
   const t=buildCaptionTrack(l.text,v.duration);assert.ok(t.sentences.every(s=>s.length<=64));assert.equal(t.sentences.join(' '),l.text);
+ }
+});
+test('V246 each radio transmission has audible filtered squelch at both ends',()=>{
+ const rms=xs=>Math.sqrt(xs.reduce((sum,x)=>sum+x*x,0)/xs.length);
+ for(const l of script.lines){
+  const d=manifest.files[l.id].duration,pcm=new Int16Array(renderRadioWav(l.text,d,l.id),44),w=radioSpeechWindow(d);
+  const lead=pcm.slice(Math.round(.035*RADIO_SAMPLE_RATE),Math.floor(w.start*RADIO_SAMPLE_RATE));
+  const tail=pcm.slice(Math.ceil(w.end*RADIO_SAMPLE_RATE),pcm.length-64);
+  assert.ok(rms(lead)>800,'opening squelch '+l.id);assert.ok(rms(tail)>800,'closing squelch '+l.id);
+  assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);
+  assert.ok(w.start>0&&w.end<d);
  }
 });
 test('shorter radio lines retain established physical travel time and end in silence',()=>{

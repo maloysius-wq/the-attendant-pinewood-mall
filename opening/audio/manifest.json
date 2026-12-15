@@ -57,5 +57,9 @@
       "speaker": "RENEE WARD",
       "duration": 8
     }
+  },
+  "processing": {
+    "version": 246,
+    "description": "650–2150 Hz radio band, compressed and 9-bit quantized vocal pulses, seeded filtered carrier noise, .24s opening and .32s closing squelch inside existing media duration."
   }
 }
