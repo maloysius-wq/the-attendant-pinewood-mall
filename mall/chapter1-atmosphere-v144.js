@@ -42,7 +42,7 @@ export function installChapter1AtmosphereV144(game){
   game.__chapter1AtmosphereV144.bind();return game.__chapter1AtmosphereV144;
  }
  let boundGroup=null,notices=[];
- const sounded={firstSighting:false,firstHunt:false},playing=new Set();
+ const sounded={unease:false,firstSighting:false,firstHunt:false},playing=new Set();
  const dispose=()=>{
   for(const m of notices){
    m.removeFromParent();m.geometry.dispose();m.material.map.dispose();m.material.dispose();
@@ -82,8 +82,10 @@ export function installChapter1AtmosphereV144(game){
  game.attendant.update=function(...args){
   const result=previousUpdate.apply(this,args);
   if(game.levelIndex!==0||game.dead||game.won)return result;
-  if(!sounded.firstSighting&&game.__chapter1StealthV139.getState().revealed){
-   sounded.firstSighting=true;play('firstSighting',this.root?.position,.19);
+  const beat=game.__chapter1StealthV139.getState();
+  if(!sounded.unease&&beat.firstCircuitAt!==null&&game.time>=beat.firstCircuitAt+14){sounded.unease=true;play('firstSighting',null,.055);}
+  if(!sounded.firstSighting&&beat.revealed){
+   sounded.firstSighting=true;play('firstSighting',this.root?.position,.095);
   }
   if(!sounded.firstHunt&&this.state==='hunt'){
    sounded.firstHunt=true;play('firstHunt',null,.12);
@@ -94,7 +96,7 @@ export function installChapter1AtmosphereV144(game){
  game.resetState=function(...args){
   const result=previousReset.apply(this,args);
   for(const a of playing)a.pause();
-  playing.clear();sounded.firstSighting=false;sounded.firstHunt=false;
+  playing.clear();sounded.unease=false;sounded.firstSighting=false;sounded.firstHunt=false;
   if(this.levelIndex===0)bind();
   return result;
  };

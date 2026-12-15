@@ -7,7 +7,7 @@ export const CHAPTER1_STEALTH_V139=Object.freeze({
   Object.freeze({label:'Noise Maker',room:'west_gallery',x:-17,z:-79}),
   Object.freeze({label:'Pager Decoy',room:'east_gallery',x:16,z:-72})
  ]),
- revealDelay:7,peekSeconds:2.7,graceSeconds:15,sideFallbackSeconds:15
+ revealDelay:28,peekSeconds:2.7,graceSeconds:15,sideFallbackSeconds:15
 });
 export function validateStealthRoutesV139(){
  const layout=buildGameplayLayoutV70({chapter:1});

@@ -1,0 +1,32 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {applyCurrentDialogueV247,prepareDialogueV247,installDialogueAudioV247,RENEE_GAME_GAIN_V247,RENEE_FILM_GAIN_V247,patchDialogueV247} from '../mall/dialogue-runtime-v247.mjs';
+import {CHAPTER1_LINES_V247,CHAPTER1_TIMING_V247 as t} from '../story/chapter1-dialogue-v247.mjs';
+import {renderRadioWav} from '../opening/radio-chatter-v245.mjs';
+import {STORY_DATA_V17} from '../story/story-data.js';
+const read=p=>JSON.parse(readFileSync(p,'utf8'));
+test('current transcript supersedes archived recordings and all live voices share local generator',()=>{
+ const story=structuredClone(STORY_DATA_V17),c=read('assets/audio/characters/manifest.json'),p=read('assets/audio/pa/manifest.json');
+ applyCurrentDialogueV247(story,c,p);
+ assert.equal(story.dialogue.ch1_pcas_hold.text,CHAPTER1_LINES_V247.ch1_pcas_hold);
+ assert.equal(story.dialogue.ch1_pcas_hold.speaker,'PA SYSTEM');
+ assert.equal(c.files.ch4_fake_route.generator,'v247');assert.equal(c.files.ch6_radio_overlap.generator,'v247');
+ assert.equal(c.files.recording_jo_ls06.generator,undefined);assert.equal(c.files.recording_eli_ls08.generator,undefined);
+ assert.ok(Object.values(p.files).every(e=>e.generator==='v247'));
+ const radio=prepareDialogueV247({kind:'radio',who:'RENEE',text:'Fourteen, copy.'},5,c,p);
+ const intercom=prepareDialogueV247({kind:'intercom',who:'PCAS',text:'Test closing notice.'},0,c,p);
+ assert.equal(c.files[radio.audioKey].generator,'v247');assert.equal(p.files[intercom.audioKey].generator,'v247');assert.equal(intercom.who,'PA SYSTEM');
+ const r=renderRadioWav('Test closing notice.',4,'test'),a=renderRadioWav('Test closing notice.',4,'test','pa');
+ assert.notDeepEqual(Buffer.from(r),Buffer.from(a));assert.equal(r.byteLength,a.byteLength);
+ assert.ok(Math.abs(RENEE_GAME_GAIN_V247-.4095)<1e-8);assert.ok(Math.abs(RENEE_FILM_GAIN_V247-.525)<1e-8);
+ assert.ok(t.firstPower<t.ordinaryPA&&t.ordinaryPA<t.securityPA&&t.securityPA<t.firstReveal&&t.maintenancePage<t.namedPage&&t.namedPage<t.dispatchReaction);
+});
+test('actual local audio adapter constructs buffers for all live speech, retains archive fallback',async()=>{
+ const c=read('assets/audio/characters/manifest.json'),p=read('assets/audio/pa/manifest.json'),story=structuredClone(STORY_DATA_V17);
+ globalThis.window={__PINEWOOD_AUDIO_V27__:{},__PINEWOOD_PCAS_V19__:{}};
+ let fallback=0;const audio={buffers:new Map(),ctx:{createBuffer(_n,len,rate){const data=new Float32Array(len);return {duration:len/rate,getChannelData:()=>data};}},loadCharacterV27:async()=>{fallback++;return 'archive'},loadPcas:async()=>{throw Error('unexpected old PA');}};
+ installDialogueAudioV247(audio,story,c,p);
+ const r=await audio.loadCharacterV27('ch5_start'),a=await audio.loadPcas('ch1_pcas_hold');
+ assert.ok(r.duration>0&&a.duration>0);assert.ok(r.getChannelData(0).some(x=>Math.abs(x)>.01));
+ assert.equal(await audio.loadCharacterV27('ch5_start'),r);
+ assert.equal(await audio.loadCharacterV27('recording_eli_ls08'),'archive');assert.equal(fallback,1);
+});

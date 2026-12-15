@@ -17,7 +17,7 @@ import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
 import {HandheldCheckInPhone} from './phone-v62.js?v=62';
 import {mountFilmLightingV203} from './film-lighting-v203.mjs';
 import {buildCaptionTrack,captionAt} from './caption-sync-v45.js?v=45';
-import {renderRadioWav,radioSpeechWindow} from './radio-chatter-v245.mjs?v=246';
+import {renderRadioWav,radioSpeechWindow} from './radio-chatter-v245.mjs?v=247';
 import {setIntroLoadingProgressV238} from '../mall/loading-screen-v238.js?v=238';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
@@ -280,12 +280,12 @@ class Intro{
     const bytes=renderRadioWav(line.text,entry.duration,id);
     this.radioURLs.set(id,URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})));
    }
-   const a=new Audio(this.radioURLs.get(id));a.preload='auto';a.volume=.75;a.muted=this.muted;return a;
+   const a=new Audio(this.radioURLs.get(id));a.preload='auto';a.volume=.525;a.muted=this.muted;return a;
   }
   if(typeof file!=='string'||!/^[a-z][a-z0-9-]*\.ogg$/.test(file))return null;
   const clipUrl=new URL('./audio/'+file,import.meta.url);
   if(typeof entry.sha256==='string'&&/^[a-f0-9]{64}$/.test(entry.sha256))clipUrl.searchParams.set('v',entry.sha256.slice(0,14));
-  const a=new Audio(clipUrl.href);a.preload='auto';a.volume=.75;a.muted=this.muted;
+  const a=new Audio(clipUrl.href);a.preload='auto';a.volume=.525;a.muted=this.muted;
   return a;
  }
  next(){

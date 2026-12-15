@@ -36,9 +36,9 @@ export function installChapter1StealthV139(game){
  if(game.__chapter1StealthV139){game.__chapter1StealthV139.bind();return game.__chapter1StealthV139;}
  let sourceModel=null,logical=null,doorLeft=null,doorRight=null;
  const cabinetBindings=new Map();
- const phase={firstCircuitAt:null,revealAt:null,revealed:false,graceUntil:0,tutorialUntil:0};
+ const phase={firstCircuitAt:null,revealAt:null,revealed:false,graceUntil:0,tutorialUntil:0,secondLook:false,secondAt:null};
  const resetPhase=()=>{
-  Object.assign(phase,{firstCircuitAt:null,revealAt:null,revealed:false,graceUntil:0,tutorialUntil:0});
+  Object.assign(phase,{firstCircuitAt:null,revealAt:null,revealed:false,graceUntil:0,tutorialUntil:0,secondLook:false,secondAt:null});
   for(const {left,right,logical:proxy} of cabinetBindings.values()){left.rotation.y=0;right.rotation.y=0;proxy.userData.open=0;}
  };
  const bind=()=>{
@@ -108,12 +108,12 @@ export function installChapter1StealthV139(game){
  };
  const origAwaken=game.attendant.awaken;
  game.attendant.awaken=function(...args){
-  if(game.levelIndex===0&&!phase.revealed)return;
+  if(game.levelIndex===0&&(!phase.revealed||!phase.secondLook||game.time<phase.graceUntil))return;
   return origAwaken.apply(this,args);
  };
  const origHear=game.attendant.hear;
  game.attendant.hear=function(...args){
-  if(game.levelIndex===0&&(!phase.revealed||game.time<phase.graceUntil))return;
+  if(game.levelIndex===0&&(!phase.revealed||!phase.secondLook||game.time<phase.graceUntil))return;
   return origHear.apply(this,args);
  };
  const origUpdate=game.attendant.update;
@@ -148,7 +148,12 @@ export function installChapter1StealthV139(game){
   }
   // Prevent any real hunt before the sighting is over and the player has
   // received a recoverable breathing/hiding/decoy tutorial window.
-  if(game.time<phase.graceUntil&&this.state!=='stalk')return;
+  if(!phase.secondLook&&game.breakers>=2&&game.pcasNamedV247&&game.time>=phase.graceUntil&&this.state!=='stalk'){
+   const p=game.controls.yaw.position,forward=game.camera.getWorldDirection(new THREE.Vector3());forward.y=0;forward.normalize();
+   const at=chooseDistantRevealV139({player:p,forward,walk:game.world.walk,passable:(x,z)=>game.world.navPassable(x,z),sight:pt=>game.world.hasLOS(p,pt),allowSide:true});
+   if(at){this.awake=true;this.root.position.set(at.x,game.mallLevelYV70??0,at.z);this.prevPos.copy(this.root.position);this.root.visible=true;this.root.lookAt(p.x,game.mallLevelYV70??0,p.z);this.state='stalk';this.path=[];this.pathIndex=0;this.peekUntil=game.time+3;this.nextStalk=20;phase.secondLook=true;phase.secondAt=game.time;phase.graceUntil=game.time+12;}
+  }
+  if((!phase.secondLook||game.time<phase.graceUntil)&&this.state!=='stalk')return;
   return origUpdate.apply(this,args);
  };
  const origInteract=game.interact;
@@ -184,7 +189,7 @@ export function installChapter1StealthV139(game){
   pickups:game.world.interactables.filter(x=>x.userData?.type==='decoy').map(x=>({
    label:x.userData.label,x:x.position.x,z:x.position.z,collected:!!x.userData.collected})),
   firstCircuitAt:phase.firstCircuitAt,revealAt:phase.revealAt,
-  revealed:phase.revealed,graceUntil:phase.graceUntil,
+  revealed:phase.revealed,graceUntil:phase.graceUntil,secondLook:phase.secondLook,secondAt:phase.secondAt,
   attendantState:game.attendant.state,attendantVisible:!!game.attendant.root.visible,
   attendantPosition:{x:game.attendant.root.position.x,z:game.attendant.root.position.z},
   playerHidden:!!game.playerHidden,decoys:game.decoys
