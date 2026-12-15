@@ -1,4 +1,4 @@
-name: V241 one-time current exterior capture
+name: V241 one-time current exterior capture (planter correction)
 on:
   push:
     branches: [feature/v241-loading-entry]
