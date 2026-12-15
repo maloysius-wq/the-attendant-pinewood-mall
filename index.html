@@ -38,12 +38,24 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 <link rel="stylesheet" href="./mall/title-menu-v235.css?v=235" />
 <link rel="stylesheet" href="./mall/title-start-v237.css?v=237" />
 <link rel="stylesheet" href="./mall/loading-screen-v238.css?v=238" />
+<link rel="stylesheet" href="./mall/security-optics-v239.css?v=239" />
 <link rel="preload" as="image" href="./assets/ui/loading-v238/pinewood-front.jpg" />
 </head>
 <body class="modal-open">
 <div id="fx"><div id="vignette"></div><div id="scanlines"></div><div id="static"></div><div id="flash"></div></div>
 <div id="peekMask"></div><div id="blood"></div>
-<div id="hud"><div id="chapterName"></div><div id="objective"></div><div id="inventory"></div><div class="bars"><div class="barrow"><div class="barlabel">Stamina</div><div class="bar"><div class="fill" id="staminaFill"></div></div></div><div class="barrow"><div class="barlabel">Breath</div><div class="bar"><div class="fill" id="breathFill"></div></div></div><div class="barrow"><div class="barlabel">Composure</div><div class="bar"><div class="fill" id="sanityFill"></div></div></div></div></div>
+<div id="hud" class="security-optics-v239">
+  <div class="optics-corner optics-tl" aria-hidden="true"></div><div class="optics-corner optics-tr" aria-hidden="true"></div><div class="optics-corner optics-bl" aria-hidden="true"></div><div class="optics-corner optics-br" aria-hidden="true"></div>
+  <div class="optics-lens" aria-hidden="true"><svg viewBox="0 0 1000 562" preserveAspectRatio="none"><path d="M12 160Q12 12 160 12 M840 12Q988 12 988 160 M988 402Q988 550 840 550 M160 550Q12 550 12 402" stroke="#bda37b" stroke-width="1" stroke-dasharray="3 8" fill="none"/><circle cx="500" cy="281" r="42" stroke="#bda37b" stroke-width=".65" opacity=".3" fill="none"/></svg></div>
+  <div class="optics-identity"><div class="optics-label">OPTICAL LINK / PINEWOOD 014</div><div id="chapterName"></div><div id="objective"></div><div class="optics-tagline">WORK ORDER</div></div>
+  <div class="optics-meters">
+    <div class="optics-meter" data-stat="stamina" role="meter" aria-label="Stamina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="optics-ring" aria-hidden="true"></div><span class="optics-name" aria-hidden="true">Stamina</span><span class="optics-value" aria-hidden="true">100%</span><div class="optics-native" aria-hidden="true"><div class="fill" id="staminaFill"></div></div></div>
+    <div class="optics-meter" data-stat="breath" role="meter" aria-label="Breath" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="optics-ring" aria-hidden="true"></div><span class="optics-name" aria-hidden="true">Breath</span><span class="optics-value" aria-hidden="true">100%</span><div class="optics-native" aria-hidden="true"><div class="fill" id="breathFill"></div></div></div>
+    <div class="optics-meter" data-stat="composure" role="meter" aria-label="Composure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="optics-ring" aria-hidden="true"></div><span class="optics-name" aria-hidden="true">Composure</span><span class="optics-value" aria-hidden="true">100%</span><div class="optics-native" aria-hidden="true"><div class="fill" id="sanityFill"></div></div></div>
+  </div>
+  <div class="optics-inventory"><div class="optics-label">FIELD SUPPLY / CHANNEL B</div><div id="inventory" class="optics-native"></div><div id="opticsInventoryV239" aria-hidden="true"></div></div>
+  <div class="optics-warning" hidden>PERCEPTION UNSTABLE</div>
+</div>
 <div id="crosshair"></div><div id="hint"></div>
 <div id="subtitle"><div id="speaker"></div><div id="subtitleText"></div></div>
 
@@ -99,6 +111,7 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 <script type="module" src="./mall/menu-audio-v236.js?v=237b"></script>
 <script type="module" src="./mall/title-menu-v235.js?v=237"></script>
 <script type="module" src="./mall/loading-screen-v238.js?v=238"></script>
+<script type="module" src="./mall/security-optics-v239.js?v=239"></script>
 <script type="module" src="./opening/intro-v65.js?v=238"></script>
 <script type="module" src="./game.js?v=176"></script>
 </body>

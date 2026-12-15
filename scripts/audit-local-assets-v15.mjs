@@ -151,3 +151,8 @@ if(sha256(await readFile(loadingArtV238))!=='66063882fb3630b44b581e7bb0e99bf8eb1
 if((index.match(/src="\.\/assets\/ui\/loading-v238\/pinewood-front\.jpg"/g)||[]).length!==2||!index.includes('./mall/loading-screen-v238.css?v=238')||!index.includes('./mall/loading-screen-v238.js?v=238'))fail('V238 shared local loader assets not mounted twice');
 const loadingCssV238=await readFile('mall/loading-screen-v238.css','utf8');if(/url\(\s*['"]?https?:\/\//i.test(loadingCssV238))fail('V238 nonlocal loading artwork');
 console.log('V238_LOADING_LOCAL_PASS');
+
+// V239 reuses the exact local menu face and no additional runtime assets.
+if(gitBlobSha1(await readFile('opening/fonts/VCR_OSD_MONO_1.001.ttf'))!=='dcca687a434d5c7b6a3027e65e0b7d8728b25c71')fail('V239 original VCR font pin');
+for(const path of ['mall/security-optics-v239.css','mall/security-optics-v239.js']){if(!index.includes('./'+path+'?v=239')||/https?:\/\//.test(await readFile(path,'utf8')))fail('V239 local HUD mount '+path);}
+console.log('V239_OPTICS_LOCAL_PASS');
