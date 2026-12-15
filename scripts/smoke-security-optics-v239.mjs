@@ -44,5 +44,22 @@ try{
  await p.keyboard.press('Escape');await p.waitForFunction(()=>!!document.querySelector('.screen.show'),null,{timeout:60000});
  const synthetic=await p.evaluate(async()=>{for(const [id,n]of [['staminaFill',42],['breathFill',17],['sanityFill',12]])document.getElementById(id).style.width=n+'%';document.getElementById('inventory').textContent='Keys 2   •   Decoys 1   •   Flashlight OFF   •   SERVICE KEY VERIFIED';await new Promise(requestAnimationFrame);return {values:[...document.querySelectorAll('.optics-meter')].map(e=>[e.getAttribute('aria-valuenow'),e.dataset.danger,e.querySelector('.optics-value').textContent]),warning:!document.querySelector('.optics-warning').hidden,inventory:document.getElementById('opticsInventoryV239').textContent}});
  assert.deepEqual(synthetic.values,[['42','false','42%'],['17','true','17%'],['12','true','12%']]);assert.ok(synthetic.warning);assert.match(synthetic.inventory,/SERVICE KEY VERIFIED/);await check('presentation-fixture',synthetic);
+ // Compare shared opening CSS against gameplay captions in a paused fixture.
+ const captionStyles=await p.evaluate(async()=>{
+  const root=document.getElementById('subtitle'),speaker=document.getElementById('speaker'),text=document.getElementById('subtitleText'),opening=document.getElementById('pwm-caption');
+  await document.fonts.load('400 23px "Pinewood VCR OSD"');
+  const read=e=>{const s=getComputedStyle(e);return {font:s.font,color:s.color,background:s.backgroundColor,shadow:s.boxShadow,padding:s.padding,transform:s.textTransform,spacing:s.letterSpacing};};
+  const results=[];const original={cls:root.className,speaker:speaker.textContent,text:text.textContent};
+  for(const name of ['RENEE WARD','DISPATCH','PCAS','INTERCOM','RENEE?','RENEE / UNKNOWN','LOG']){
+   root.className='show '+(name==='PCAS'||name==='INTERCOM'?'intercom':'radio');speaker.textContent=name;text.textContent='Contractor Fourteen. Keep moving.';await new Promise(requestAnimationFrame);
+   results.push({name,style:root.dataset.captionStyleV242||null,prefix:document.getElementById('captionPrefixV242').textContent,appearance:read(root.querySelector('.gameplay-caption-v242')),textFont:getComputedStyle(text).fontFamily});
+  }
+  root.className=original.cls;speaker.textContent=original.speaker;text.textContent=original.text;return {opening:read(opening),results};
+ });
+ const variants=captionStyles.results;assert.deepEqual(variants.map(v=>v.style),['renee','renee','pcas','pcas','renee','renee',null]);
+ assert.deepEqual(variants[0].appearance,captionStyles.opening);assert.deepEqual(variants[1].appearance,captionStyles.opening);
+ assert.equal(variants[2].appearance.color,'rgb(229, 112, 131)');assert.equal(variants[3].appearance.color,variants[2].appearance.color);
+ assert.equal(variants[2].appearance.font,captionStyles.opening.font);assert.equal(variants[4].prefix,'RENEE?: ');assert.equal(variants[5].prefix,'RENEE / UNKNOWN: ');assert.equal(variants[6].prefix,'');
+ await check('V242-caption-parity',captionStyles);
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);console.log('V239_OPTICS_PASS');
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}

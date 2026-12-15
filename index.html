@@ -34,7 +34,7 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 @media(max-width:700px){.menu-grid,.settingsGrid{grid-template-columns:1fr}.panel{padding:17px}.bar{width:150px}}
 @media(prefers-reduced-motion:reduce){.screen button,#hint,#loadFill{transition:none!important}.screen button:hover:not(:disabled){transform:none}}
 </style>
-<link rel="stylesheet" href="./opening/opening.css?v=202" />
+<link rel="stylesheet" href="./opening/opening.css?v=242" />
 <link rel="stylesheet" href="./mall/title-menu-v235.css?v=235" />
 <link rel="stylesheet" href="./mall/title-start-v237.css?v=237" />
 <link rel="stylesheet" href="./mall/loading-screen-v238.css?v=241" />
@@ -55,7 +55,7 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
   <div class="optics-warning" hidden>PERCEPTION UNSTABLE</div>
 </div>
 <div id="crosshair"></div><div id="hint"></div>
-<div id="subtitle"><div id="speaker"></div><div id="subtitleText"></div></div>
+<div id="subtitle"><div class="gameplay-caption-v242"><div id="speaker"></div><span id="captionPrefixV242" aria-hidden="true"></span><div id="subtitleText"></div></div></div>
 
 <section id="titleScreen" class="screen show" aria-label="Main title menu">
 <div id="titleRoomV235" aria-hidden="true"></div><div class="cinema" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
@@ -114,6 +114,7 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 <script type="module" src="./mall/title-menu-v235.js?v=237"></script>
 <script type="module" src="./mall/loading-screen-v238.js?v=238"></script>
 <script type="module" src="./mall/security-optics-v239.js?v=240"></script>
+<script type="module" src="./mall/subtitle-style-v242.js?v=242"></script>
 <script type="module" src="./opening/intro-v65.js?v=238"></script>
 <script type="module" src="./game.js?v=176"></script>
 </body>
