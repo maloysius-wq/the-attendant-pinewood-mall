@@ -1,5 +1,5 @@
 /* Approved cinematic minimalism, shared by all full-screen production loaders.
- * Art is the exact owner-approved V165 in-engine render crop, pinned locally.
+ * Art is a fresh V241 capture of the current opening exterior, pinned locally.
  * Preserve native screen display/inert state and loader progress IDs. */
 #loadingScreen.load-scene-v238,#pwm-opening .pwm-preload.load-scene-v238{container-type:size;isolation:isolate;overflow:hidden;padding:0;background:#030404;color:#d8d0c5;text-align:center}
 #loadingScreen.load-scene-v238.show{display:block}
@@ -27,3 +27,16 @@
 #pwm-opening .load-scene-v238 .pwm-preload-skip{position:absolute;bottom:calc(100% + 18px);left:50%;transform:translateX(-50%);min-height:32px;padding:6px 14px;border:1px solid #6b514d;background:#110d0bd9;color:#bcb0a6;font:12px Consolas,'Courier New',monospace;white-space:nowrap;border-radius:2px;box-shadow:none}
 #pwm-opening .load-scene-v238 .pwm-preload-skip:hover,#pwm-opening .load-scene-v238 .pwm-preload-skip:focus-visible{color:#f0dfd0;border-color:#ae5149;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#loadingScreen #loadFill,#pwm-opening .load-scene-v238 .pwm-preload-sweep{transition:none!important}}
+
+/* V241: native ready state becomes a transparent control layer over the same
+   loading art. Do not change native .show flags, button IDs or handlers. */
+body:has(#chapterScreen.shift-ready-v241.show) #loadingScreen.load-scene-v238{display:block;z-index:44;pointer-events:none}
+#chapterScreen.shift-ready-v241{background:transparent;isolation:isolate}
+#chapterScreen.shift-ready-v241.show{display:block}
+#chapterScreen .shift-briefing-v241{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#chapterScreen.shift-ready-v241 #chapterStartBtn{position:absolute;left:50%;top:calc(83.5% + 17px);transform:translateX(-50%);font:400 clamp(14px,1.5vw,22px)/1.15 'Pinewood VCR OSD','Courier New',monospace;letter-spacing:.055em;color:#d8c3b6;background:#150e0cde;border:1px solid #9b625b;border-radius:2px;box-shadow:0 2px 14px #0009;padding:10px 22px;min-height:38px;white-space:nowrap;animation:shift-ready-v241 .22s ease-out both}
+#chapterScreen.shift-ready-v241 #chapterStartBtn:hover:not(:disabled),#chapterScreen.shift-ready-v241 #chapterStartBtn:focus-visible{transform:translateX(-50%);color:#f0e0d0;background:#38201bdc;border-color:#cb8177;outline-offset:3px}
+#chapterScreen.shift-ready-v241 #chapterQuitBtn{position:absolute;bottom:2.5%;left:2.5%;padding:6px 10px;min-height:28px;border:0;border-radius:0;background:transparent;box-shadow:none;font:400 12px/1.2 'Pinewood VCR OSD','Courier New',monospace;color:#b5a69d;text-shadow:0 1px 4px #000}
+#chapterScreen.shift-ready-v241 #chapterQuitBtn:hover:not(:disabled),#chapterScreen.shift-ready-v241 #chapterQuitBtn:focus-visible{transform:none;background:#160d0ba0;color:#eee0d6}
+@keyframes shift-ready-v241{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#chapterScreen.shift-ready-v241 #chapterStartBtn{animation:none}}

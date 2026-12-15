@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "e9178ec0ef2d46242bcd9dcdfa3c1152d8bbf69e",
+  "view": "frontElevation",
+  "source": "published shared current opening exterior; review canvas only",
+  "fill": false,
+  "omittedPlanterTreeProps": [
+    "bare-back"
+  ],
+  "width": 1280,
+  "height": 720,
+  "sha256": "a105e0c1534fe5593e76ca3b768c86329e5df709c7ab9c942b4c42c92e96145c",
+  "run": "49609844095"
+}

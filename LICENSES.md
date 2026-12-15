@@ -538,3 +538,8 @@ V163 seating station planters reuse existing Innerscene Corp CC0-1.0 assets unde
 ## V202 opening caption font and revised radio clips
 
 VCR OSD Mono by Riciery Leal: the same local font used in the owner's Dead Channel project, copied from `public/fonts/VCR_OSD_MONO_1.001.ttf` to `opening/fonts/VCR_OSD_MONO_1.001.ttf`; original source https://www.dafont.com/vcr-osd-mono.font (100% Free; Dead Channel records author confirmation of commercial use). Git blob `dcca687a434d5c7b6a3027e65e0b7d8728b25c71`. Used locally only. Two revised Renee Ward recordings use the existing AI Voice Generator Crisp profile, with the existing V29 radio treatment and duration/hash records in `opening/audio/manifest.json`. Development-only provenance in `opening/audio/voice-sources-v202.json`. No cloud audio or fonts at runtime.
+
+## V241 current loading artwork
+- `assets/ui/loading-v241/pinewood-front.jpg`: fresh 1280x720 JPEG from the current published opening exterior renderer at frontElevation, using shared architecture review, no inspection fill, no review chrome. Capture-only omission of obsolete V84 props rooted in planters; actual scene and existing models otherwise unchanged. Source runtime commit `e9178ec0ef2d46242bcd9dcdfa3c1152d8bbf69e`; exact capture and hash in adjacent `capture.json`. All underlying game assets retain existing license records. No external runtime asset.
+
+V241 final corrected capture: run #49609844095, artifact 16913967642, omitted obsolete planter prop `bare-back`; JPEG SHA-256 `a105e0c1534fe5593e76ca3b768c86329e5df709c7ab9c942b4c42c92e96145c`.
