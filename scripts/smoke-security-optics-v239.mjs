@@ -19,6 +19,9 @@ try{
  await p.evaluate(()=>document.querySelector('[data-intro-preload-skip]').click());
  await p.waitForFunction(()=>document.getElementById('chapterScreen').classList.contains('show')&&typeof document.getElementById('chapterStartBtn').onclick==='function',null,{timeout:230000,polling:500});
  assert.equal(await p.locator('#hud').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+ assert.equal(await p.locator('#loadingScreen').evaluate(e=>getComputedStyle(e).display),'block');
+ assert.equal(await p.locator('#loadPctV238').textContent(),'100%');
+ assert.equal(await p.locator('#chapterScreen .panel').count(),0);
  await p.evaluate(()=>{window.__hudEntryV240=[];const h=document.getElementById('hud');for(const type of ['animationstart','animationend'])h.addEventListener(type,e=>{if(e.target===h&&e.animationName==='hud-entry-v240')window.__hudEntryV240.push({type,elapsed:e.elapsedTime,opacity:getComputedStyle(h).opacity,duration:getComputedStyle(h).animationDuration});});});
  await p.locator('#chapterStartBtn').click({timeout:120000});
  await p.waitForFunction(()=>!document.querySelector('.screen.show')&&document.getElementById('objective').textContent.includes('WORK ORDER')&&document.getElementById('opticsInventoryV239').textContent.includes('KEYS'),null,{timeout:120000});
