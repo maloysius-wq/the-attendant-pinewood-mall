@@ -175,7 +175,7 @@ function syncFadeGain(){if(!audioMaster)return;const now=audioContext.currentTim
 function fadeOut(duration){fadeStart=performance.now();fadeEnd=fadeStart+Math.max(0,duration);syncFadeGain();}
 function cancelFade(){fadeStart=fadeEnd=0;syncFadeGain();}
 function configure(next){prefs=next;brightness=prefs.brightness;motion=prefs.motion;audioVolume=prefs.volume;audioOptOut=!prefs.sound;if(audioOptOut)disableSound();else if(gestureSeen&&!audioEnabled)void enableSound();syncFadeGain();}
-ready=true;ensure();if(visible){draw(0);setVisible(true);}
+ensure();if(visible){draw(0);frameCount++;setVisible(true);}ready=true;
 function luma(){const c=document.createElement('canvas');c.width=64;c.height=36;const x=c.getContext('2d');x.drawImage(renderer.domElement,0,0,64,36);const d=x.getImageData(0,0,64,36).data;const regions=[[],[],[]];for(let j=0;j<36;j++)for(let i=0;i<64;i++){const k=(j*64+i)*4;regions[Math.min(2,Math.floor(i/22))].push(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2]);}return regions.map(a=>a.reduce((s,v)=>s+v,0)/a.length);}
 return {dispose,setVisible,configure,gesture,fadeOut,cancelFade,state:()=>({ready,visible,disposed,frameCount,profile,brightness,motion,render:[renderer.domElement.width,renderer.domElement.height],models:loadedModels,eyes:eyeGroup.children.length,locations:openings.map(o=>o.id),indirectFloor:INDIRECT_FLOOR,indirectRatio:INDIRECT_RATIO,audio:{enabled:audioEnabled,nodes:audioNodes.length,volume:audioVolume,master:prefs.master,fadeFactor:fadeFactor(),gain:audioMaster?.gain.value??0,looping:audioNodes.some(row=>row[0].buffer===audioBank?.creepyAmbience&&row[0].loop),duration:audioBank?.creepyAmbience?.duration??null}}),...(qa?{seek(t){ensure();elapsed=t;draw(t);return luma();}}:{})};
 }catch(error){dispose();throw error;}

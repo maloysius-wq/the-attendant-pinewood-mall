@@ -1,5 +1,10 @@
 # Development Handoff: The Attendant: Pinewood Mall
 
+## CURRENT PRIORITY: V243 atomic title screen reveal (2026-12-15)
+
+Owner dislikes logo/menu appearing before the background. Extend the pending V242 subtitle PR #252 with a first-paint black gate in index.html, inert native navigation while loading, explicit local VCR font readiness and fully mounted title scene first rendered frame before a single ready-state reveal. No arbitrary delay, no changes to menu artwork or exit fade, no game save/action rewiring. Keep existing browser audio user-gesture behavior; on genuine scene/font failure retain usable native menu with failure status. On return from gameplay the same gate applies; cached submenus retain scene. Focused title desktop test stalls a real texture request with mounted canvas, verifies all visual pieces hidden and menu inert, then verifies atomic readiness, remount, framebuffer parity. V242 previous exact head passed caption parity, title, cinematic, analog and runtime tests; unified check failed solely on hard-coded opening.css v202 cache suffix; update the test to allow versioned local CSS and re-run. Pending exact-head verification.
+
+
 ## CURRENT PRIORITY: V242 shared cinematic subtitle styling (2026-12-15)
 
 V241 exact head 2438b1bf passed six workflows, merged cb02211d70e9cfc773b7f3d3a67eac155ee89eb1 and Pages #49619914608 SUCCESS. Owner requests all Renee gameplay subtitles match opening cinematic; PCAS same treatment crimson. Share existing VCR OSD cinematic font, inline uppercase text, black backing, spacing and glow from opening/opening.css. Classify original native speaker labels RENEE WARD / RENEE / DISPATCH, PCAS / INTERCOM and preserve ambiguous RENEE? / RENEE / UNKNOWN labels; other speakers unchanged. No changes to actual dialogue, voice clocks, narrative, show/hide, saves, or assets. Keep caption centered above compact V240 HUD. Native IDs retained. Add focused caption parity/variant/reset assertions to existing desktop HUD smoke and asset audit. Pending verification.

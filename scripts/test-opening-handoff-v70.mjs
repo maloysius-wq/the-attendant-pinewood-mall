@@ -5,7 +5,7 @@ import {chapterRouteV70} from '../mall/gameplay-layout-v70.mjs';
 
 test('production New Game starts the approved local cinematic, not a review-only page',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
- assert.match(html,/opening\/opening\.css\?v=202/);
+ assert.match(html,/opening\/opening\.css\?v=\d+(?:-[a-z0-9]+)*"/);
  assert.match(html,/<section id="pwm-opening" hidden role="dialog"/);
  assert.match(html,/data-intro-preload/);
  const intro=html.search(/src="\.\/opening\/intro-v65\.js\?v=\d+(?:-[a-z0-9]+)*"/);
