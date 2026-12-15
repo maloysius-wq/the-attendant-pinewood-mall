@@ -5,8 +5,8 @@ const script=JSON.parse(readFileSync('opening/script.json','utf8'));
 const manifest=JSON.parse(readFileSync('opening/audio/manifest.json','utf8'));
 for(const line of script.lines){
  const voice=manifest.files[line.id];
- assert(voice?.text===line.text,'Recorded transcript mismatch: '+line.id);
- assert(voice.duration>3&&Number.isFinite(voice.duration),'Missing prerecorded duration: '+line.id);
+ assert(voice?.text===line.text,'Generated transcript mismatch: '+line.id);
+ assert(voice.duration>3&&Number.isFinite(voice.duration),'Missing authored radio duration: '+line.id);
  const track=buildCaptionTrack(line.text,voice.duration);
  assert(track.sentences.length>=1,'No captions '+line.id);
  assert(track.ends.length===track.sentences.length,'Caption boundary mismatch '+line.id);
@@ -24,4 +24,4 @@ assert(intro.includes('this.audio.currentTime')&&intro.includes('captionAt(this.
  'Subtitles must follow media.currentTime, not wall-clock sentence division');
 assert(!intro.includes("this.root.querySelector('.pwm-phone-sheet')"),
  'Do not restore rejected HTML phone card');
-console.log('PASS v45 '+script.lines.length+' recorded voice transcripts, clip-based caption cues and handheld app invariants');
+console.log('PASS v45 '+script.lines.length+' radio transcripts, clip-based caption cues and handheld app invariants');
