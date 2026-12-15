@@ -9,10 +9,28 @@ try{
  p.on('pageerror',e=>report.errors.push(String(e)));p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))report.remote.push(r.url());});
  await p.goto(origin+'/review/menu-v234/',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__MENU_V234__?.state().ready,null,{timeout:120000});
  const baseline=await p.evaluate(()=>{window.__MENU_V234__.seek(0);return window.__MENU_V234__.luma().map(r=>r.mean);});await p.screenshot({path:dir+'/approved.png'});
- await p.goto(origin+'/?graphics=deep-analog&vestibuleQA=1&chapter1QA=1',{waitUntil:'domcontentloaded'});
+ // Hold an actual title texture request to exercise the partially mounted
+ // renderer case, not merely a synthetic loading class.
+ let releaseTexture;const textureGate=new Promise(resolve=>{releaseTexture=resolve;});
+ let textureHeld=false;
+ const textureURL=origin+'/'+manifest.floor;
+ await p.route(textureURL,async route=>{textureHeld=true;await textureGate;await route.continue();});
+ let pending;
+ try{
+  await p.goto(origin+'/?graphics=deep-analog&vestibuleQA=1&chapter1QA=1',{waitUntil:'domcontentloaded'});
+  await p.waitForFunction(()=>document.querySelector('#titleRoomV235 canvas'),null,{timeout:120000});
+  for(let i=0;i<100&&!textureHeld;i++)await p.waitForTimeout(20);
+  assert.ok(textureHeld,'actual first texture request held');
+  pending=await p.evaluate(()=>{const title=document.getElementById('titleScreen'),menu=document.getElementById('menu');return {stage:title.dataset.titleStageV243,inert:menu.inert,busy:title.getAttribute('aria-busy'),background:getComputedStyle(title).backgroundColor,parts:['menu','titleRoomV235','assetStatus','titleLoadingV235'].map(id=>getComputedStyle(document.getElementById(id)).visibility)};});
+  assert.equal(pending.stage,'loading');assert.ok(pending.inert);assert.equal(pending.busy,'true');assert.equal(pending.background,'rgb(0, 0, 0)');assert.ok(pending.parts.every(v=>v==='hidden'));
+  await p.screenshot({path:dir+'/v243-title-waiting.png'});
+ }finally{releaseTexture();}
  const q=()=>p.evaluate(()=>window.__PINEWOOD_TITLE_V235_QA__.state());
- const titleReady=()=>p.waitForFunction(()=>window.__PINEWOOD_TITLE_V235_QA__?.state().scene?.ready,null,{timeout:150000});
+ const titleReady=()=>p.waitForFunction(()=>{const s=window.__PINEWOOD_TITLE_V235_QA__?.state();return s?.stage==='ready'&&s.scene?.ready&&s.scene.frameCount>0&&!s.menuInert;},null,{timeout:150000});
  await titleReady();await p.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:180000});
+ const revealed=await p.evaluate(()=>({stage:document.getElementById('titleScreen').dataset.titleStageV243,busy:document.getElementById('titleScreen').getAttribute('aria-busy'),menu:getComputedStyle(document.getElementById('menu')).visibility,room:getComputedStyle(document.getElementById('titleRoomV235')).visibility,font:[...document.fonts].filter(f=>f.family.includes('Pinewood VCR OSD')).map(f=>f.status)}));
+ assert.equal(revealed.stage,'ready');assert.equal(revealed.busy,'false');assert.equal(revealed.menu,'visible');assert.equal(revealed.room,'visible');assert.ok(revealed.font.includes('loaded'));
+ console.log('V243_TITLE_ATOMIC_REVEAL '+JSON.stringify({pending,revealed}));
  const a=await q();assert.deepEqual(a.scene.render,[480,270]);assert.equal(a.canvas,1);assert.equal(a.scene.eyes,2);assert.equal(a.scene.locations.length,4);assert.equal(a.scene.indirectFloor,.38);assert.ok(a.scene.models.filter(m=>m.id==='shelf').every(m=>m.finish.every(f=>f.role==='metal-shelf')));
  const luma=await p.evaluate(()=>window.__PINEWOOD_TITLE_V235_QA__.seek(0));console.log('V235_FRAMEBUFFER '+JSON.stringify({baseline,luma}));assert.ok(luma.every((x,i)=>Math.abs(x-baseline[i])<.25));
  const fonts=await p.evaluate(async()=>{await document.fonts.load('400 30px "Pinewood VCR OSD"');return [...document.querySelectorAll('#titleScreen nav button')].map(b=>({id:b.id,font:getComputedStyle(b).fontFamily,fit:b.scrollWidth<=b.clientWidth+1}));});assert.equal(fonts.length,6);assert.ok(fonts.every(f=>f.fit&&f.font.includes('Pinewood VCR OSD')));await p.screenshot({path:dir+'/live-title.png'});
@@ -32,5 +50,5 @@ try{
  await p.evaluate(()=>{const e=document.querySelector('[data-intro-preload-skip]');e.click();});
  await p.waitForFunction(()=>document.getElementById('chapterScreen').classList.contains('show'),null,{timeout:180000});assert.equal((await q()).canvas,0);assert.equal((await q()).scene,null);
  await p.locator('#chapterQuitBtn').click();await titleReady();const returned=await q();assert.equal(returned.canvas,1);assert.equal(returned.attempts,2);assert.equal(returned.scene.audio.nodes,0);await p.screenshot({path:dir+'/returned-title.png'});
- report.checks.push({fonts,baseline,luma,during,returned});assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);console.log('V235_TITLE_PASS '+JSON.stringify({baseline,luma,releases:returned.releases,attempts:returned.attempts,fonts}));
+ report.checks.push({fonts,baseline,luma,during,returned,pending,revealed});assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);console.log('V235_TITLE_PASS '+JSON.stringify({baseline,luma,releases:returned.releases,attempts:returned.attempts,fonts}));
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await b.close();}

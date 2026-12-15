@@ -157,3 +157,12 @@ console.log('V238_LOADING_LOCAL_PASS');
 if(gitBlobSha1(await readFile('opening/fonts/VCR_OSD_MONO_1.001.ttf'))!=='dcca687a434d5c7b6a3027e65e0b7d8728b25c71')fail('V239 original VCR font pin');
 for(const path of ['mall/security-optics-v239.css','mall/security-optics-v239.js']){if(!index.includes('./'+path+'?v=240')||/https?:\/\//.test(await readFile(path,'utf8')))fail('V239 local HUD mount '+path);}
 console.log('V239_OPTICS_LOCAL_PASS');
+
+// V242 reuses the exact local opening font and shared cinematic caption CSS.
+const subtitleCodeV242=await readFile('mall/subtitle-style-v242.js','utf8');
+if(!index.includes('./mall/subtitle-style-v242.js?v=242')||/https?:\/\//.test(subtitleCodeV242))fail('V242 local subtitle adapter');
+console.log('V242_SUBTITLE_LOCAL_PASS');
+
+// V243 first-paint gate is present in static HTML, before the title module.
+if(!index.includes('data-title-stage-v243="loading"')||!index.includes('<main id="menu" inert>')||!index.includes('./mall/title-menu-v235.js?v=243'))fail('V243 title first paint gate missing');
+console.log('V243_TITLE_GATE_LOCAL_PASS');

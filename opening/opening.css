@@ -18,7 +18,7 @@
 /* Shift dialogue aside while the player actually uses the handheld app. */
 #pwm-opening[data-phone-raised="true"] .pwm-caption-area{left:29%;width:min(650px,53vw)}
 #pwm-opening .pwm-caption-label{display:none}
-#pwm-opening .pwm-caption{display:inline-block;max-width:100%;box-sizing:border-box;padding:.18em .38em;background:rgba(0,0,0,.96);color:#f1f5e9;box-shadow:0 0 .35em rgba(240,246,226,.18);font:400 clamp(15px,1.8vw,23px)/1.28 'Pinewood VCR OSD','Courier New',monospace;letter-spacing:.015em;text-transform:uppercase;white-space:normal;overflow-wrap:normal;text-shadow:0 0 .1em rgba(0,0,0,.6)}
+#pwm-opening .pwm-caption,#subtitle[data-caption-style-v242] .gameplay-caption-v242{display:inline-block;max-width:100%;box-sizing:border-box;padding:.18em .38em;background:rgba(0,0,0,.96);color:#f1f5e9;box-shadow:0 0 .35em rgba(240,246,226,.18);font:400 clamp(15px,1.8vw,23px)/1.28 'Pinewood VCR OSD','Courier New',monospace;letter-spacing:.015em;text-transform:uppercase;white-space:normal;overflow-wrap:normal;text-shadow:0 0 .1em rgba(0,0,0,.6)}
 #pwm-opening.pwm-hide-captions .pwm-caption-area{display:none}
 #pwm-opening .pwm-timebar{position:absolute;z-index:4;bottom:6.5vh;left:0;right:0;height:4px;background:rgba(195,192,168,.15)}
 #pwm-opening .pwm-progress{height:100%;width:0;background:#a5c9b2;transition:width .12s linear}
@@ -34,7 +34,7 @@
  #pwm-opening .pwm-preview-note{display:none}
  #pwm-opening .pwm-caption-area{bottom:11%;width:91%}
  #pwm-opening[data-phone-raised="true"] .pwm-caption-area{left:50%;top:19vh;bottom:auto;width:91%}
- #pwm-opening .pwm-caption{padding:.18em .38em;font-size:16px}
+ #pwm-opening .pwm-caption,#subtitle[data-caption-style-v242] .gameplay-caption-v242{padding:.18em .38em;font-size:16px}
  #pwm-opening .pwm-footer{display:none}
 }
 @media(prefers-reduced-motion:reduce){#pwm-opening .pwm-grain{display:none}#pwm-opening .pwm-progress{transition:none}}
@@ -59,3 +59,13 @@
 #pwm-opening[data-preload-state="failed"] .pwm-preload-sweep{animation:none;width:100%;background:#a97d70}
 @keyframes pwm-preload-sweep{0%{transform:translateX(-110%)}50%{transform:translateX(135%)}100%{transform:translateX(295%)}}
 @media(prefers-reduced-motion:reduce){#pwm-opening .pwm-preload-sweep{animation:none;width:100%}}
+
+/* V242: gameplay shares the original cinematic caption treatment.
+   Speaker-specific styling never changes native text, timing or visibility.
+   Keep captions above V240's compact gauges, even at wider desktop sizes. */
+#captionPrefixV242{display:none}
+#subtitle[data-caption-style-v242]{width:min(820px,88%);max-width:88%;bottom:max(110px,11.2vh);padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;text-align:center;pointer-events:none}
+#subtitle[data-caption-style-v242] #speaker{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#subtitle[data-caption-style-v242] #captionPrefixV242{display:inline;white-space:normal}
+#subtitle[data-caption-style-v242] #subtitleText{display:inline;margin:0;font:inherit;letter-spacing:inherit;color:inherit;white-space:normal;overflow-wrap:anywhere}
+#subtitle[data-caption-style-v242="pcas"] .gameplay-caption-v242{color:#e57083;box-shadow:0 0 .35em rgba(180,32,57,.32)}
