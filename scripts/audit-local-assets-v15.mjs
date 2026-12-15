@@ -154,5 +154,5 @@ console.log('V238_LOADING_LOCAL_PASS');
 
 // V239 reuses the exact local menu face and no additional runtime assets.
 if(gitBlobSha1(await readFile('opening/fonts/VCR_OSD_MONO_1.001.ttf'))!=='dcca687a434d5c7b6a3027e65e0b7d8728b25c71')fail('V239 original VCR font pin');
-for(const path of ['mall/security-optics-v239.css','mall/security-optics-v239.js']){if(!index.includes('./'+path+'?v=239')||/https?:\/\//.test(await readFile(path,'utf8')))fail('V239 local HUD mount '+path);}
+for(const path of ['mall/security-optics-v239.css','mall/security-optics-v239.js']){if(!index.includes('./'+path+'?v=240')||/https?:\/\//.test(await readFile(path,'utf8')))fail('V239 local HUD mount '+path);}
 console.log('V239_OPTICS_LOCAL_PASS');

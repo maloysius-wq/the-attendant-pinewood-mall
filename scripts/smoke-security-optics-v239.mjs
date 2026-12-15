@@ -19,10 +19,14 @@ try{
  await p.evaluate(()=>document.querySelector('[data-intro-preload-skip]').click());
  await p.waitForFunction(()=>document.getElementById('chapterScreen').classList.contains('show')&&typeof document.getElementById('chapterStartBtn').onclick==='function',null,{timeout:230000,polling:500});
  assert.equal(await p.locator('#hud').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+ await p.evaluate(()=>{window.__hudEntryV240=[];const h=document.getElementById('hud');for(const type of ['animationstart','animationend'])h.addEventListener(type,e=>{if(e.target===h&&e.animationName==='hud-entry-v240')window.__hudEntryV240.push({type,elapsed:e.elapsedTime,opacity:getComputedStyle(h).opacity,duration:getComputedStyle(h).animationDuration});});});
  await p.locator('#chapterStartBtn').click({timeout:120000});
  await p.waitForFunction(()=>!document.querySelector('.screen.show')&&document.getElementById('objective').textContent.includes('WORK ORDER')&&document.getElementById('opticsInventoryV239').textContent.includes('KEYS'),null,{timeout:120000});
  const live=await p.evaluate(()=>({objective:document.getElementById('objective').textContent,inventory:document.getElementById('inventory').textContent,displayed:document.getElementById('opticsInventoryV239').textContent,visibility:getComputedStyle(document.getElementById('hud')).visibility,meters:[...document.querySelectorAll('.optics-meter')].map(e=>({stat:e.dataset.stat,value:e.getAttribute('aria-valuenow'),ring:getComputedStyle(e.querySelector('.optics-ring')).backgroundImage,rect:e.getBoundingClientRect().toJSON()}))}));
- assert.equal(live.visibility,'visible');assert.equal(live.meters.length,3);for(const m of live.meters){assert.ok(Number(m.value)>=0&&Number(m.value)<=100);assert.match(m.ring,/conic-gradient/);assert.ok(m.rect.width>40&&m.rect.bottom<=720);}
+ assert.equal(live.visibility,'visible');assert.equal(live.meters.length,3);for(const m of live.meters){assert.ok(Number(m.value)>=0&&Number(m.value)<=100);assert.match(m.ring,/conic-gradient/);assert.ok(m.rect.width>=58&&m.rect.width<=70&&m.rect.bottom<=720);}
+ await p.waitForFunction(()=>window.__hudEntryV240.some(e=>e.type==='animationend'),null,{timeout:20000});
+ const entry=await p.evaluate(()=>({events:window.__hudEntryV240,opacity:getComputedStyle(document.getElementById('hud')).opacity,decorations:document.querySelectorAll('#hud .optics-lens,#hud .optics-corner,#hud .optics-tagline,#hud .optics-label').length,objectiveSize:parseFloat(getComputedStyle(document.getElementById('objective')).fontSize),inventorySize:parseFloat(getComputedStyle(document.querySelector('.optics-inventory')).fontSize)}));
+ assert.equal(entry.decorations,0);assert.equal(entry.events.length,2);assert.equal(entry.events[1].elapsed,1);assert.equal(entry.opacity,'1');assert.ok(entry.objectiveSize<=14&&entry.inventorySize<=13);await check('compact-entry-v240',entry);
  await check('actual-gameplay',live);await p.screenshot({path:dir+'/actual-gameplay.png',timeout:90000});
  // Real game objective transition through the existing local-only QA interface.
  const state=await p.evaluate(()=>window.__PINEWOOD_CH1_V137_QA__.operateNextActualCircuitForTest());
@@ -30,6 +34,11 @@ try{
  // Isolate presentation from the gameplay loop on the native pause screen.
  await p.keyboard.press('Escape');await p.waitForFunction(()=>!!document.querySelector('.screen.show'),null,{timeout:60000});
  assert.equal(await p.locator('#hud').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+ await p.locator('#resumeBtn').click();
+ await p.waitForFunction(()=>!document.querySelector('.screen.show'),null,{timeout:60000});
+ assert.equal(await p.locator('#hud').evaluate(e=>getComputedStyle(e).opacity),'1');
+ assert.equal(await p.evaluate(()=>window.__hudEntryV240.length),2);
+ await p.keyboard.press('Escape');await p.waitForFunction(()=>!!document.querySelector('.screen.show'),null,{timeout:60000});
  const synthetic=await p.evaluate(async()=>{for(const [id,n]of [['staminaFill',42],['breathFill',17],['sanityFill',12]])document.getElementById(id).style.width=n+'%';document.getElementById('inventory').textContent='Keys 2   •   Decoys 1   •   Flashlight OFF   •   SERVICE KEY VERIFIED';await new Promise(requestAnimationFrame);return {values:[...document.querySelectorAll('.optics-meter')].map(e=>[e.getAttribute('aria-valuenow'),e.dataset.danger,e.querySelector('.optics-value').textContent]),warning:!document.querySelector('.optics-warning').hidden,inventory:document.getElementById('opticsInventoryV239').textContent}});
  assert.deepEqual(synthetic.values,[['42','false','42%'],['17','true','17%'],['12','true','12%']]);assert.ok(synthetic.warning);assert.match(synthetic.inventory,/SERVICE KEY VERIFIED/);await check('presentation-fixture',synthetic);
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);console.log('V239_OPTICS_PASS');

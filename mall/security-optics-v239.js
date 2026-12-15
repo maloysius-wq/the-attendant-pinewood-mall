@@ -43,4 +43,36 @@ if(hud?.classList.contains('security-optics-v239')){
  for(const {fill} of entries)metersObserver.observe(fill,{attributes:true,attributeFilter:['style','class']});
  new MutationObserver(updateInventory).observe(inventory,{childList:true,subtree:true,characterData:true});
  updateMeters();updateInventory();
+
+ // V240: arm the entrance only on the real chapter briefing, not a pause.
+ // Observe screen classes, never synthesize or delay gameplay state.
+ const chapter=document.getElementById('chapterScreen');
+ const screens=[...document.querySelectorAll('.screen')];
+ const opening=document.getElementById('pwm-opening');
+ const fadeNodes=[hud,document.getElementById('crosshair'),document.getElementById('hint')];
+ let armed=chapter.classList.contains('show');
+ function syncEntry(){
+  if(chapter.classList.contains('show')){
+   armed=true;
+   fadeNodes.forEach(n=>n.classList.remove('hud-entry-v240'));
+   return;
+  }
+  if(screens.some(n=>n.classList.contains('show'))||!opening.hidden){
+   armed=false;
+   fadeNodes.forEach(n=>n.classList.remove('hud-entry-v240'));
+   return;
+  }
+  if(armed){
+   armed=false;
+   fadeNodes.forEach(n=>n.classList.add('hud-entry-v240'));
+  }
+ }
+ // Clear completed entry class; subsequent hints and resumes use native fades.
+ hud.addEventListener('animationend',e=>{
+  if(e.target===hud&&e.animationName==='hud-entry-v240')fadeNodes.forEach(n=>n.classList.remove('hud-entry-v240'));
+ });
+ const observer=new MutationObserver(syncEntry);
+ screens.forEach(n=>observer.observe(n,{attributes:true,attributeFilter:['class']}));
+ observer.observe(opening,{attributes:true,attributeFilter:['hidden']});
+ syncEntry();
 }
