@@ -76,16 +76,16 @@ try{
   await document.fonts.load('400 23px "Pinewood VCR OSD"');
   const read=e=>{const s=getComputedStyle(e);return {font:s.font,color:s.color,background:s.backgroundColor,shadow:s.boxShadow,padding:s.padding,transform:s.textTransform,spacing:s.letterSpacing};};
   const results=[];const original={cls:root.className,speaker:speaker.textContent,text:text.textContent};
-  for(const name of ['RENEE WARD','DISPATCH','PCAS','INTERCOM','RENEE?','RENEE / UNKNOWN','LOG']){
-   root.className='show '+(name==='PCAS'||name==='INTERCOM'?'intercom':'radio');speaker.textContent=name;text.textContent='Contractor Fourteen. Keep moving.';await new Promise(requestAnimationFrame);
+  for(const name of ['RENEE WARD','DISPATCH','PCAS','INTERCOM','RENEE?','RENEE / UNKNOWN','LOG','PA SYSTEM']){
+   root.className='show '+(name==='PCAS'||name==='INTERCOM'||name==='PA SYSTEM'?'intercom':'radio');speaker.textContent=name;text.textContent='Contractor Fourteen. Keep moving.';await new Promise(requestAnimationFrame);
    results.push({name,style:root.dataset.captionStyleV242||null,prefix:document.getElementById('captionPrefixV242').textContent,appearance:read(root.querySelector('.gameplay-caption-v242')),textFont:getComputedStyle(text).fontFamily});
   }
   root.className=original.cls;speaker.textContent=original.speaker;text.textContent=original.text;return {opening:read(opening),results};
  });
- const variants=captionStyles.results;assert.deepEqual(variants.map(v=>v.style),['renee','renee','pcas','pcas','renee','renee',null]);
+ const variants=captionStyles.results;assert.deepEqual(variants.map(v=>v.style),['renee','renee','pcas','pcas','renee','renee',null,'pcas']);
  assert.deepEqual(variants[0].appearance,captionStyles.opening);assert.deepEqual(variants[1].appearance,captionStyles.opening);
  assert.equal(variants[2].appearance.color,'rgb(229, 112, 131)');assert.equal(variants[3].appearance.color,variants[2].appearance.color);
- assert.equal(variants[2].appearance.font,captionStyles.opening.font);assert.equal(variants[4].prefix,'RENEE?: ');assert.equal(variants[5].prefix,'RENEE / UNKNOWN: ');assert.equal(variants[6].prefix,'');
+ assert.equal(variants[2].appearance.font,captionStyles.opening.font);assert.equal(variants[4].prefix,'RENEE?: ');assert.equal(variants[5].prefix,'RENEE / UNKNOWN: ');assert.equal(variants[6].prefix,'');assert.equal(variants[7].prefix,'PA SYSTEM: ');
  await check('V242-caption-parity',captionStyles);
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);console.log('V239_OPTICS_PASS');
 }finally{await writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}

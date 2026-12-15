@@ -9,10 +9,10 @@ if(root&&speaker&&prefix){
   const label=speaker.textContent.trim();
   const key=label.toUpperCase();
   const renee=/^(?:RENEE(?: WARD)?|DISPATCH)(?:\s*\?|\s*\/\s*UNKNOWN)?$/.test(key);
-  const pcas=/^(?:PCAS|INTERCOM)$/.test(key);
+  const pcas=/^(?:PCAS|INTERCOM|PA SYSTEM)$/.test(key);
   const style=renee?'renee':pcas?'pcas':'';
   if(style){
-   const name=pcas?'PCAS':key==='DISPATCH'||key==='RENEE'?'RENEE WARD':label;
+   const name=pcas?(key==='PA SYSTEM'?'PA SYSTEM':'PCAS'):key==='DISPATCH'||key==='RENEE'?'RENEE WARD':label;
    if(root.dataset.captionStyleV242!==style)root.dataset.captionStyleV242=style;
    const text=name+': ';
    if(prefix.textContent!==text)prefix.textContent=text;

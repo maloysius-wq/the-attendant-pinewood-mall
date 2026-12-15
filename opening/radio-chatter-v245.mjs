@@ -28,7 +28,7 @@ export function radioCadence(text,id=''){
  }
  return {events,total:cursor+.14};
 }
-export function renderRadioWav(text,duration,id=''){
+export function renderRadioWav(text,duration,id='',profile='radio'){
  if(!Number.isFinite(duration)||duration<.1||duration>60)throw RangeError('Invalid radio duration');
  const frames=Math.round(duration*RADIO_SAMPLE_RATE),buffer=new ArrayBuffer(44+frames*2),view=new DataView(buffer);
  const ascii=(at,s)=>{for(let i=0;i<s.length;i++)view.setUint8(at+i,s.charCodeAt(i));};
@@ -36,10 +36,11 @@ export function renderRadioWav(text,duration,id=''){
  view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
  view.setUint32(24,RADIO_SAMPLE_RATE,true);view.setUint32(28,RADIO_SAMPLE_RATE*2,true);
  view.setUint16(32,2,true);view.setUint16(34,16,true);ascii(36,'data');view.setUint32(40,frames*2,true);
+ const pa=profile==='pa',overlap=profile==='overlap';
  const speech=radioSpeechWindow(duration);
  const {events,total}=radioCadence(text,id),stretch=(speech.end-speech.start)/total;
  for(const event of events){
-  const start=Math.round((speech.start+event.at*stretch)*RADIO_SAMPLE_RATE),step=event.pitch*.5;
+  const start=Math.round((speech.start+event.at*stretch)*RADIO_SAMPLE_RATE),step=(pa?(.76+(event.pitch-1)*.25):event.pitch)*.5;
   const length=Math.min(Math.floor((source.length-1)/step),Math.floor(event.slot*stretch*RADIO_SAMPLE_RATE*.92),frames-start);
   for(let i=0;i<length;i++){
    const at=i*step,j=Math.floor(at),f=at-j;
@@ -53,7 +54,7 @@ export function renderRadioWav(text,duration,id=''){
  const rand=seeded('radio-channel-v246|'+id+'|'+text);
  const low=(hz)=>1-Math.exp(-2*Math.PI*hz/RADIO_SAMPLE_RATE);
  let hp=0,lp=0,hp2=0,lp2=0,nh=0,nl=0,prev=0;
- const a=low(650),b=low(2150),na=low(480),nb=low(3200);
+ const a=low(pa?320:650),b=low(pa?2700:2150),na=low(480),nb=low(3200);
  for(let i=0;i<frames;i++){
   const t=i/RADIO_SAMPLE_RATE,offset=44+2*i,raw=view.getInt16(offset,true)/32768;
   hp+=a*(raw-hp);lp+=b*((raw-hp)-lp);hp2+=a*(lp-hp2);lp2+=b*((lp-hp2)-lp2);
@@ -65,10 +66,12 @@ export function renderRadioWav(text,duration,id=''){
   const lead=t<speech.start,tail=t>=speech.end;
   const edge=lead?t/speech.start:tail?(t-speech.end)/(duration-speech.end):0;
   const envelope=lead?Math.min(1,edge*12)*(1-.50*edge):tail?Math.min(1,edge*16)*Math.min(1,(1-edge)*7):1;
-  const staticGain=lead?.48:tail?.53:.055;
-  const crackle=(lead||tail)&&rand()<.045?(rand()*2-1)*.18:0;
-  const carrier=(lead||tail)?0:.012*Math.sin(2*Math.PI*1190*t);
-  const out=Math.tanh((voice+noise*staticGain*envelope+crackle*envelope+carrier)*1.2)*.85;
+  const staticGain=pa?(lead||tail?.025:.012):lead?.48:tail?.53:.055;
+  const crackle=!pa&&(lead||tail)&&rand()<.045?(rand()*2-1)*.18:0;
+  const carrier=(lead||tail)?0:pa?.008*Math.sin(2*Math.PI*60*t):.012*Math.sin(2*Math.PI*1190*t);
+  const delay=pa?.075:overlap?.14:0,di=i-Math.round(delay*RADIO_SAMPLE_RATE);
+  const reflected=delay&&di>=0?view.getInt16(44+2*di,true)/32768*(pa?.22:.30):0;
+  const out=Math.tanh((voice+noise*staticGain*envelope+crackle*envelope+carrier+reflected)*1.2)*.85;
   const fade=Math.min(1,i/32,(frames-1-i)/64);
   const quant=Math.round(out*255)/255;
   view.setInt16(offset,Math.round(quant*fade*32767),true);

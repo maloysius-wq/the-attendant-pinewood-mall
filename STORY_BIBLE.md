@@ -8,7 +8,7 @@
 
 ## Opening cinematic: The Call (owner revision V245)
 
-`opening/script.json` contains the approved nine-part procedural dispatch exchange. Renee checks the contractor in, relays three main-floor circuits A/B/C and the east freight elevator test, gives access instructions and requests status updates. She does not know exact panel locations. The silent contractor responds with phone and keypad actions. Renee is professional, dry and concise; no opening history lecture or premature reassurance. Preserve public closure in 2020, the ticket's original 1997 history, the existing narrative reveals and later authentication arc. Opening radio uses the owner-selected simulated Radio Chatter pulse with small pitch and cadence variation; exact words are communicated in synchronized captions. Existing gameplay voice recordings remain unchanged pending a separate chapter dialogue/audio audit. Long silent intervals preserve the actual car exit, exterior walk and service vestibule traversal. Renee says dispatch clear before the concourse fire door opens; the final reveal is silent except for environmental sounds. The existing threshold handoff and skipped-film vestibule spawn remain unchanged.
+`opening/script.json` contains the approved nine-part procedural dispatch exchange. Renee checks the contractor in, relays three main-floor circuits A/B/C and the east freight elevator test, gives access instructions and requests status updates. She does not know exact panel locations. The silent contractor responds with phone and keypad actions. Renee is professional, dry and concise; no opening history lecture or premature reassurance. Preserve public closure in 2020, the ticket's original 1997 history, the existing narrative reveals and later authentication arc. Opening radio uses the owner-selected simulated Radio Chatter pulse with small pitch and cadence variation; exact words are communicated in synchronized captions. All live radio and PA dialogue throughout the six chapters uses the same local simulated speech system, with a distinct restrained low-pitch ceiling-speaker profile for PA, authentic leading/trailing radio squelch for Renee, and 30% reduced Renee gain. Original historical cassette/recorder evidence retains its recorded performance. Long silent intervals preserve the actual car exit, exterior walk and service vestibule traversal. Renee says dispatch clear before the concourse fire door opens; the final reveal is silent except for environmental sounds. The existing threshold handoff and skipped-film vestibule spawn remain unchanged.
 
 # 1. The promise of Pinewood
 
@@ -659,18 +659,20 @@ The player learns hiding, sound, sprint risk and decoys.
 
 ### Story beats
 
-1. Routine arrival and radio check with Renee.
-2. Pinewood is supposed to have been empty for six years.
-3. The first circuit returns power.
-4. A decommissioned camera produces movement data.
-5. PA announces that closing has been extended and staff must remain.
-6. First distant sighting of The Attendant should be staged before the first full hunt.
-7. The PA addresses “Contractor Fourteen.”
-8. Player can find the first three pieces of Last Shift evidence.
-9. Master Service Key is recovered.
-10. Renee tells the player to use the freight elevator and get out.
+1. Quiet arrival. No PA or Attendant before the first restored circuit. If the film is skipped, a brief work-order radio recap is delayed.
+2. Pinewood has been closed to shoppers since 2020; ordinary work-order and environmental evidence establish this.
+3. The first circuit returns power. Renee confirms it; a routine public closing message follows, then an impersonal security page and distant metal sound.
+4. After at least 28 seconds of post-power exploration, the original Attendant offers a distant, non-lethal first glimpse; no hunt yet.
+5. The second restored circuit prompts a generic maintenance page, later a named Contractor Fourteen page. Renee reacts with restrained uncertainty, not exposition. The PA is captioned PA SYSTEM until its identity is discovered.
+6. A second protected glimpse follows the named page and the first grace period. Only after a further grace period may the original hunt and search behavior engage.
+7. The player can find the first three pieces of Last Shift evidence.
+8. The final circuit brings an ordinary staff closing reminder; Renee confirms power.
+9. The Master Service Key is recovered. A mundane key-control reminder follows.
+10. The PA insists the contractor's shift is not complete as the elevator is called; Renee tells the player to leave.
 11. Elevator doors close.
 12. The indicator counts **down**.
+
+The current Chapter 1 transcript is `story/chapter1-dialogue-v247.mjs`, layered over historical V17/V19/V27 manifests at runtime. Preserve those historical recordings as audit evidence; do not play stale audio under revised captions.
 
 ### Emotional endpoint
 

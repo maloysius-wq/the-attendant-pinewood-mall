@@ -119,7 +119,12 @@ test('first breaker creates an LOS-reachable safe reveal BEFORE authentic hunt',
  assert.ok(ctrl.getState().graceUntil>game.time+10);
  game.time=ctrl.getState().graceUntil+.01;
  attendant.hear(game.controls.yaw.position,1,'step');
- assert.equal(attendant.heard,1,'real threat returns after protected first sighting');
+ assert.equal(attendant.heard,0,'no full hunt before the named page and second glimpse');
+ game.breakers=2;game.pcasNamedV247=true;attendant.state='dormant';attendant.root.visible=false;
+ attendant.update(.016,game.time,game.controls.yaw.position,.1);
+ assert.equal(ctrl.getState().secondLook,true);assert.equal(attendant.state,'stalk');
+ game.time=ctrl.getState().graceUntil+.01;
+ attendant.hear(game.controls.yaw.position,1,'step');assert.equal(attendant.heard,1,'real threat returns only after both protected sightings');
  assert.ok(attendant.updates>0,'original Attendant animation resumes');
  game.resetState();
  assert.equal(ctrl.getState().revealed,false);
