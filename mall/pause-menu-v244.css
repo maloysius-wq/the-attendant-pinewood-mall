@@ -1,0 +1,56 @@
+/* V244 Crimson Dread. Presentation only; native pause/resume handlers stay intact. */
+#pauseScreen {
+  background: radial-gradient(ellipse at 50% 43%, #2c0d12f5 0%, #14060aFA 43%, #030203fc 85%);
+  color: #d9c3bf;
+}
+#pauseScreen.show { animation: pause-enter-v244 180ms ease-out both; }
+@keyframes pause-enter-v244 { from { opacity: 0; } to { opacity: 1; } }
+#pauseScreen .panel {
+  width: min(620px, 86vw); max-height: 94vh; padding: 24px 0;
+  display: flex; flex-direction: column; align-items: center;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  backdrop-filter: none; overflow: auto;
+}
+#pauseHeadingV244 {
+  margin: 0 0 clamp(15px, 3vh, 30px);
+  width: 100%; text-align: center; font: bold clamp(56px, 8vw, 108px)/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: .12em; color: #d9b9b1;
+  background: linear-gradient(180deg, #e5d8cb 5%, #c7a8a0 49%, #92504e 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: url(#distress);
+}
+#pauseScreen .buttons {
+  display: flex; flex-direction: column; flex-wrap: nowrap; gap: clamp(7px, 1.4vh, 14px);
+  width: min(360px, 76vw); margin: 0; padding: clamp(12px, 2vh, 22px) 0 0;
+  border-top: 1px solid #82404780;
+}
+#pauseScreen .buttons button {
+  position: relative; isolation: isolate; width: 100%; min-height: 44px;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent;
+  padding: 9px 14px; text-align: center;
+  font: 400 clamp(22px, 2.6vw, 34px)/1.15 'Pinewood VCR OSD', 'Courier New', monospace;
+  text-transform: uppercase; letter-spacing: .035em; color: #bca4a3;
+  transition: color 140ms ease;
+}
+#pauseScreen .buttons button::before {
+  content: ''; position: absolute; inset: 2px 0; z-index: -1; opacity: 0;
+  background: linear-gradient(90deg, transparent, #641f2b 18%, #641f2b 82%, transparent);
+  clip-path: polygon(1% 22%, 8% 9%, 20% 16%, 35% 5%, 50% 12%, 67% 4%, 82% 14%, 96% 10%, 100% 50%, 95% 88%, 78% 84%, 65% 96%, 47% 87%, 30% 96%, 15% 86%, 0 74%);
+  transition: opacity 140ms ease;
+}
+#pauseScreen .buttons:not(:has(button:hover,button:focus-visible)) #resumeBtn,
+#pauseScreen .buttons button:hover:not(:disabled),
+#pauseScreen .buttons button:focus-visible { color: #f2dfd4; transform: none; }
+#pauseScreen .buttons:not(:has(button:hover,button:focus-visible)) #resumeBtn::before,
+#pauseScreen .buttons button:hover:not(:disabled)::before,
+#pauseScreen .buttons button:focus-visible::before { opacity: 1; }
+#pauseScreen .buttons button:focus-visible { outline: 1px solid #c17a7d; outline-offset: 3px; }
+@media (max-height: 650px) {
+  #pauseHeadingV244 { font-size: clamp(48px, 12vh, 78px); margin-bottom: 12px; }
+  #pauseScreen .buttons { gap: 5px; }
+  #pauseScreen .buttons button { font-size: clamp(20px, 4.2vh, 29px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pauseScreen.show { animation: none; }
+  #pauseScreen .buttons button, #pauseScreen .buttons button::before { transition: none; }
+}

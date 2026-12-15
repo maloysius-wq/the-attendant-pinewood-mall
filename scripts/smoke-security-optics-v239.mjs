@@ -37,7 +37,33 @@ try{
  // Isolate presentation from the gameplay loop on the native pause screen.
  await p.keyboard.press('Escape');await p.waitForFunction(()=>!!document.querySelector('.screen.show'),null,{timeout:60000});
  assert.equal(await p.locator('#hud').evaluate(e=>getComputedStyle(e).visibility),'hidden');
+
+ // V244: actual native pause, local font, four controls and no explanatory copy.
+ await p.waitForFunction(()=>document.getElementById('pauseScreen').classList.contains('show'));
+ const pause=await p.evaluate(async()=>{
+  const root=document.getElementById('pauseScreen');
+  const faces=await document.fonts.load('400 30px "Pinewood VCR OSD"');
+  return {text:root.innerText.trim(),heading:root.querySelector('h1').innerText,
+   buttons:[...root.querySelectorAll('button')].map(b=>({id:b.id,font:getComputedStyle(b).fontFamily,rect:b.getBoundingClientRect().toJSON()})),
+   loaded:faces.length>0&&faces.every(f=>f.status==='loaded'),
+   animation:getComputedStyle(root).animationDuration,
+   panel:getComputedStyle(root.querySelector('.panel')).backgroundColor};
+ });
+ assert.equal(pause.heading,'PAUSED');assert.ok(pause.loaded);assert.equal(pause.animation,'0.18s');assert.equal(pause.panel,'rgba(0, 0, 0, 0)');
+ assert.deepEqual(pause.buttons.map(b=>b.id),['resumeBtn','pauseJournalBtn','restartBtn','quitBtn']);
+ assert.equal(pause.text.replace(/\s+/g,' ').toUpperCase(),'PAUSED RESUME JOURNAL RESTART CHAPTER QUIT TO TITLE');
+ assert.ok(pause.buttons.every(b=>b.font.includes('Pinewood VCR OSD')&&b.rect.bottom<=720&&b.rect.top>=0&&b.rect.width>0));
+ await p.locator('#pauseJournalBtn').hover();
+ await p.waitForFunction(()=>window.__PINEWOOD_MENU_AUDIO_V236_QA__?.state().events.some(e=>e.kind==='hover'&&e.target==='pauseJournalBtn'));
+ await p.waitForFunction(()=>getComputedStyle(document.getElementById('pauseJournalBtn'),'::before').opacity==='1');
+ await p.mouse.move(5,5);
+ await p.screenshot({path:dir+'/v244-crimson-dread.png',timeout:90000,animations:'disabled'});
+ await p.emulateMedia({reducedMotion:'reduce'});
+ assert.equal(await p.locator('#pauseScreen').evaluate(e=>getComputedStyle(e).animationName),'none');
+ await p.emulateMedia({reducedMotion:'no-preference'});
+ await check('V244-pause-presentation',pause);
  await p.locator('#resumeBtn').click();
+ assert.ok(await p.evaluate(()=>window.__PINEWOOD_MENU_AUDIO_V236_QA__.state().events.some(e=>e.kind==='click'&&e.target==='resumeBtn')));
  await p.waitForFunction(()=>!document.querySelector('.screen.show'),null,{timeout:60000});
  assert.equal(await p.locator('#hud').evaluate(e=>getComputedStyle(e).opacity),'1');
  assert.equal(await p.evaluate(()=>window.__hudEntryV240.length),2);
