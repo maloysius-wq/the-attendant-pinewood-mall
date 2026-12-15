@@ -7,7 +7,7 @@ const ASSETS=Object.freeze({
  click:{url:new URL('../assets/audio/menu-v236/menuclick.ogg',import.meta.url),sha256:'0db26c324af42109b9f5f1c6fff0d6c6021a3517b3da8b06aa25c702248d92de'},
  start:{url:new URL('../assets/audio/menu-v237/menustart.ogg',import.meta.url),sha256:'0866e94c66e07e8138294f6a648b33bef92e16fc3980add862d4a67cf12c354f'}
 });
-const roots=new Set(['titleScreen','chaptersScreen','settingsScreen','journalScreen','creditsScreen']);
+const roots=new Set(['titleScreen','chaptersScreen','settingsScreen','journalScreen','creditsScreen','pauseScreen']);
 const selector='button,a[href],input:not([type=hidden]),select,[role=button],[role=menuitem]';
 const audio=Object.fromEntries(Object.entries(ASSETS).map(([kind,asset])=>{const el=new Audio(asset.url.href);el.preload='auto';el.loop=false;el.load();return [kind,el];}));
 const counts={hover:{requested:0,started:0,blocked:0,muted:0},click:{requested:0,started:0,blocked:0,muted:0},start:{requested:0,started:0,blocked:0,muted:0}},events=[];
