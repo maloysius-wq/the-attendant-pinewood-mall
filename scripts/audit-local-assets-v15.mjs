@@ -148,7 +148,7 @@ console.log('V237_TITLE_START_LOCAL_PASS');
 // V238 exact approved in-game exterior capture and local shared loading UI.
 const loadingArtV238='assets/ui/loading-v241/pinewood-front.jpg';
 const captureV241=JSON.parse(await readFile('assets/ui/loading-v241/capture.json','utf8'));
-if(sha256(await readFile(loadingArtV238))!==captureV241.sha256||captureV241.width!==1280||captureV241.height!==720||captureV241.sourceCommit!=='e9178ec0ef2d46242bcd9dcdfa3c1152d8bbf69e')fail('V241 current exterior capture hash or source');
+if(captureV241.sha256!=='a105e0c1534fe5593e76ca3b768c86329e5df709c7ab9c942b4c42c92e96145c'||sha256(await readFile(loadingArtV238))!==captureV241.sha256||captureV241.width!==1280||captureV241.height!==720||captureV241.sourceCommit!=='e9178ec0ef2d46242bcd9dcdfa3c1152d8bbf69e')fail('V241 current exterior capture hash or source');
 if((index.match(/src="\.\/assets\/ui\/loading-v241\/pinewood-front\.jpg"/g)||[]).length!==2||!index.includes('./mall/loading-screen-v238.css?v=241')||!index.includes('./mall/loading-screen-v238.js?v=238'))fail('V238 shared local loader assets not mounted twice');
 const loadingCssV238=await readFile('mall/loading-screen-v238.css','utf8');if(/url\(\s*['"]?https?:\/\//i.test(loadingCssV238))fail('V238 nonlocal loading artwork');
 console.log('V238_LOADING_LOCAL_PASS');

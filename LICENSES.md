@@ -541,3 +541,5 @@ VCR OSD Mono by Riciery Leal: the same local font used in the owner's Dead Chann
 
 ## V241 current loading artwork
 - `assets/ui/loading-v241/pinewood-front.jpg`: fresh 1280x720 JPEG from the current published opening exterior renderer at frontElevation, using shared architecture review, no inspection fill, no review chrome. Capture-only omission of obsolete V84 props rooted in planters; actual scene and existing models otherwise unchanged. Source runtime commit `e9178ec0ef2d46242bcd9dcdfa3c1152d8bbf69e`; exact capture and hash in adjacent `capture.json`. All underlying game assets retain existing license records. No external runtime asset.
+
+V241 final corrected capture: run #49609844095, artifact 16913967642, omitted obsolete planter prop `bare-back`; JPEG SHA-256 `a105e0c1534fe5593e76ca3b768c86329e5df709c7ab9c942b4c42c92e96145c`.
