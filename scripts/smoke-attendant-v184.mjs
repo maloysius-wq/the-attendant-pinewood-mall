@@ -12,7 +12,16 @@ try{const page=await browser.newPage({viewport:{width:1024,height:640},deviceSca
  const first=await page.evaluate(()=>{const q=window.__PINEWOOD_CH1_STEALTH_V139_QA__;q.viewNorthGalleryForTest();window.__PINEWOOD_CH1_V137_QA__.operateNextActualCircuitForTest();return q.revealFromActualSceneForTest();});save('first',first);assert.ok(first.revealed);assert.equal(first.secondLook,false);assert.ok(first.revealAt-first.firstCircuitAt>=28);assert.equal(first.attendantState,'stalk');
  await page.evaluate(()=>{window.__PINEWOOD_CH1_V137_QA__.operateNextActualCircuitForTest();window.__PINEWOOD_CH1_STEALTH_V139_QA__.viewNorthGalleryForTest();});
  // Do not bypass the new progression: the real scheduler must deliver the named page, then the real second protected sighting.
- await page.waitForFunction(()=>window.__PINEWOOD_CH1_STEALTH_V139_QA__.getState().secondLook,null,{timeout:150000,polling:250});
+ // Software WebGL may advance only a fraction of game time per wall-clock
+ // second. Drive bounded native story/actor steps, allowing real audio to end
+ // normally between calls. Record the actual gate state if it stalls.
+ const deadline=Date.now()+150000;let progress=null;
+ while(Date.now()<deadline){
+  progress=await page.evaluate(()=>window.__PINEWOOD_CH1_STEALTH_V139_QA__.stepPacingV247());
+  if(progress.secondLook)break;
+  await page.waitForTimeout(350);
+ }
+ save('pacingV247',progress);assert.ok(progress?.secondLook,'second sighting must follow real named PA and protected first glimpse: '+JSON.stringify(progress));
  const second=await page.evaluate(()=>window.__PINEWOOD_CH1_STEALTH_V139_QA__.getState());save('secondProtectedV247',second);assert.ok(second.secondAt>=first.graceUntil);assert.ok(second.graceUntil-second.secondAt>=12);
  const walk=await page.evaluate(()=>{const q=window.__PINEWOOD_ATTENDANT_V184_QA__;q.prepare();const start=q.arrange('walk');return {start,end:q.step(15)};});save('walk',walk);assert.equal(walk.end.active,'walk');assert.ok(!walk.start.seen&&walk.end.position[2]>walk.start.position[2]);
  const watch=await page.evaluate(()=>window.__PINEWOOD_ATTENDANT_V184_QA__.step(125));const audioWalk=await page.evaluate(()=>window.__PINEWOOD_ATTENDANT_V184_QA__.audioState());save('audioWalkV210',audioWalk);const foot=audioWalk.events.filter(e=>e.kind==='step');assert.ok(foot.length>=2&&new Set(foot.map(e=>e.variant)).size===2);assert.ok(foot.every(e=>[.8375,1.05].includes(e.gain)));assert.ok(foot.every(e=>e.id===512241&&e.rate===1&&e.position.every(Number.isFinite)&&e.listener.every(Number.isFinite)));assert.ok(foot.some((e,i)=>i>0&&Math.abs(e.position[2]-foot[0].position[2])>.2));assert.ok(foot.every(e=>Array.isArray(e.reflections)&&e.reflections.length<=2&&e.reflections.every(r=>r.delay>=.038&&r.gain<=.15)));save('watch',watch);assert.ok(watch.events.some(e=>e.name==='patrol-watch'),'real patrol pause required');

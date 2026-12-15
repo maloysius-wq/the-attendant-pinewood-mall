@@ -298,6 +298,23 @@ export function installChapter1StealthV139(game){
     if(game.decoys<1)throw Error('No real decoy collected');
     game.throwDecoy();return {state:snapshot(),liveThrown:game.decoyObjs.length};
    },
+   stepPacingV247(n=24,dt=.04){
+    if(game.levelIndex!==0||!game.running||game.modal||game.dead||game.won||
+       !Number.isInteger(n)||n<1||n>60||dt<=0||dt>.05)
+     throw Error('V247 requires live original Chapter 1 for bounded desktop stepping');
+    // Same bounded native game-time updates as V142/V152. Actual audio
+    // channel and async callbacks retain real WebAudio time; no fake flags,
+    // named page, sightings, breaker state or voice-lock injection.
+    for(let i=0;i<n&&!phase.secondLook;i++){
+     game.time+=dt;game.updateStory();
+     game.attendant.update(dt,game.time,game.controls.yaw.position,0);
+    }
+    return {time:game.time,breakers:game.breakers,named:!!game.pcasNamedV247,
+     revealed:phase.revealed,secondLook:phase.secondLook,
+     state:game.attendant.state,visible:!!game.attendant.root.visible,
+     graceUntil:phase.graceUntil,secondAt:phase.secondAt,
+     scheduler:window.__PINEWOOD_HANDOFF_V152_QA__?.inspect()};
+   },
    revealFromActualSceneForTest(){
     if(game.levelIndex!==0||game.breakers<1||phase.revealAt===null)
      throw Error('Actual breaker not activated');
