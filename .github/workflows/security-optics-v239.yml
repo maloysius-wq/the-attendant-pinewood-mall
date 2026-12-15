@@ -1,0 +1,41 @@
+name: V239 Security Optics gameplay HUD
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mall/security-optics-v239.*'
+      - 'scripts/smoke-security-optics-v239.mjs'
+      - '.github/workflows/security-optics-v239.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-optics-v239-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  optics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check mall/security-optics-v239.js
+          node --check scripts/smoke-security-optics-v239.mjs
+          node scripts/audit-local-assets-v15.mjs
+      - run: npm install --no-save playwright@1.55.0 && npx playwright install chromium
+      - run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/optics-v239.log 2>&1 &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-security-optics-v239.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-optics-v239
+          path: artifacts/security-optics-v239/
+          retention-days: 14

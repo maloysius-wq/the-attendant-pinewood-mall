@@ -1,0 +1,36 @@
+/* V239: owner-approved design 17 / Security Optics, typography option 1.
+   Existing @font-face is declared in opening/opening.css; no new font asset. */
+#hud.security-optics-v239{position:fixed;inset:0;max-width:none;width:auto;height:auto;container-type:inline-size;isolation:isolate;pointer-events:none;color:#d9c6a4;font:400 clamp(11px,1.14vw,26px)/1.42 'Pinewood VCR OSD','Courier New',monospace;font-synthesis:none;text-shadow:0 1px 3px #000b}
+#hud.security-optics-v239 *{font-family:inherit;font-synthesis:none}
+#hud.security-optics-v239 .optics-corner{position:absolute;width:5cqw;height:3cqw;border-color:#c3b7a488;border-style:solid;border-width:0}
+#hud .optics-tl{left:2%;top:3%;border-width:1px 0 0 1px!important}#hud .optics-tr{right:2%;top:3%;border-width:1px 1px 0 0!important}#hud .optics-bl{left:2%;bottom:3%;border-width:0 0 1px 1px!important}#hud .optics-br{right:2%;bottom:3%;border-width:0 1px 1px 0!important}
+#hud .optics-lens{position:absolute;inset:0;opacity:.65}
+#hud .optics-lens svg{width:100%;height:100%}
+#hud .optics-identity{position:absolute;z-index:3;left:4%;top:6%;width:32%;padding:.7cqw 0 .7cqw 1.3cqw;border-left:1px solid #bd9f6c;background:linear-gradient(90deg,#221a0d9c,transparent)}
+#hud .optics-label{font-size:clamp(9px,.79cqw,20px);letter-spacing:.16em;opacity:.8;color:#c4a878}
+#hud #chapterName{font-size:clamp(11px,.93cqw,23px);font-weight:400;letter-spacing:.14em;color:#c4a878;margin:.6cqw 0 .7cqw;text-transform:uppercase;line-height:1.15}
+#hud #objective{font-size:clamp(13px,1.4cqw,32px);line-height:1.22;color:inherit;margin:0;opacity:1;overflow-wrap:break-word}
+#hud .optics-tagline{font-size:clamp(9px,.78cqw,18px);letter-spacing:.18em;margin:.45cqw 0;opacity:.8}
+#hud .optics-meters{position:absolute;z-index:3;left:4%;bottom:6%;display:flex;gap:.55cqw;width:34%;align-items:flex-end}
+#hud .optics-meter{position:relative;flex:1;min-width:0;--pct:100;--meter-color:#cdb486;filter:drop-shadow(0 1px 4px #000)}
+#hud .optics-meter:nth-child(2){transform:translateY(-1.5cqw);--meter-color:#a9b3a6}
+#hud .optics-meter:nth-child(3){transform:translateY(-.3cqw);--meter-color:#c69578}
+#hud .optics-ring{width:100%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 225deg,var(--meter-color) 0deg calc(var(--pct)*2.7deg),#382d2c calc(var(--pct)*2.7deg) 270deg,transparent 270deg 360deg);mask:radial-gradient(transparent 0 61%,#000 62% 68%,transparent 69%)}
+#hud .optics-value{position:absolute;top:36%;left:0;right:0;text-align:center;font-size:clamp(14px,1.6cqw,36px);color:#e1cfb0;font-variant-numeric:tabular-nums}
+#hud .optics-name{position:absolute;bottom:10%;left:0;right:0;text-align:center;font-size:clamp(10px,.9cqw,22px);color:#c9b99c;letter-spacing:.1em;text-transform:uppercase}
+#hud .optics-meter[data-danger=true]{--meter-color:#e2766e}
+#hud .optics-meter[data-danger=true] .optics-value{color:#ff8b7f}
+#hud .optics-inventory{position:absolute;z-index:3;right:4%;bottom:7%;width:22%;text-align:right;padding:.6cqw 1.1cqw;border-right:1px solid #b99f73;background:linear-gradient(-90deg,#211b109c,transparent);line-height:1.7;font-size:clamp(11px,1.09cqw,26px)}
+#hud .optics-inventory .optics-label{margin-bottom:.4cqw}
+#hud .optics-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+#hud .optics-warning{position:absolute;right:4%;top:6%;color:#f09d88;border-top:1px solid #b97662;padding:.65cqw;font-size:clamp(10px,.9cqw,22px);letter-spacing:.18em}
+#hud[data-low=true] .optics-lens{filter:drop-shadow(2px 0 #ce614b) drop-shadow(-2px 0 #4d9ca3)}
+/* Preserve original hint visibility and text, while styling the native prompt. */
+#crosshair{width:9px;height:9px;opacity:.82;background:linear-gradient(#ddd9 0 0) center/1px 7px no-repeat,linear-gradient(#ddd9 0 0) center/7px 1px no-repeat}
+#crosshair:before,#crosshair:after{display:none}
+#hint{font:400 clamp(12px,1.1vw,26px)/1.25 'Pinewood VCR OSD','Courier New',monospace;font-synthesis:none;bottom:22%;max-width:66%;text-align:center;color:#ddc69e;border:0;border-bottom:1px solid #947d5b;border-radius:0;background:#1b160c88;backdrop-filter:none;padding:.45vw .85vw;white-space:normal}
+#subtitle{bottom:23%;max-width:66vw}
+body:has(#subtitle.show) #hint{bottom:39%}
+body:has(.screen.show) #hud.security-optics-v239,body:has(.screen.show) #crosshair,body:has(.screen.show) #hint{visibility:hidden}
+@media(max-height:650px){#hud .optics-meters{width:min(34%,52vh)}#hud .optics-name{letter-spacing:.03em}}
+@media(prefers-reduced-motion:reduce){#hud[data-low=true] .optics-lens{filter:none}}
