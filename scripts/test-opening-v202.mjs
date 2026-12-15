@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {renderRadioWav,radioCadence,RADIO_SAMPLE_RATE} from '../opening/radio-chatter-v245.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
+import {renderRadioWav,radioCadence,radioSourceBytes,RADIO_SAMPLE_RATE} from '../opening/radio-chatter-v245.mjs';
 import {HumanCameraRig} from '../opening/camera-v65.js';
 import {CONCOURSE_HANDOFF_V202 as h} from '../mall/vestibule-handoff-v112.mjs';
 import {buildGameplayLayoutV70} from '../mall/gameplay-layout-v70.mjs';
@@ -6,6 +7,7 @@ import {buildCaptionTrack} from '../opening/caption-sync-v45.js';
 import {soundCuesFor} from '../opening/cinematic-sfx-cues-v82.mjs';
 const script=JSON.parse(readFileSync('opening/script.json','utf8')),manifest=JSON.parse(readFileSync('opening/audio/manifest.json','utf8'));
 test('nine local synthesized transmissions, exact transcript and caption clock',()=>{
+ assert.equal(createHash('sha256').update(radioSourceBytes()).digest('hex'),'bc537c701207f2dcdf3ba3d6916a21c17dc4b1e10fbcea68ff1966885aac776f');
  assert.equal(script.version,245);assert.equal(manifest.version,245);
  assert.deepEqual(script.lines.map(l=>l.id),['arrival','clock','closed','work','owner','entrance','lights','inside','promise']);
  assert.deepEqual(Object.keys(manifest.files),script.lines.map(l=>l.id));
