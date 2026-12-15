@@ -1,0 +1,57 @@
+name: V196 exact route optimization comparison
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/smoke-startup-v189.mjs'
+      - '.github/workflows/startup-freeze-v189.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: startup-freeze-v189-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  matched:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install chromium
+          cp scripts/smoke-startup-v189.mjs v189-probe.mjs
+      - name: Same-host release comparison
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts/v189-startup
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/pinewood-v189-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for version in 'V195 533da85b64e95436a5c79df0587b3d24158b0de4' 'V196 cd72ecf8adb0444eff3b53324595606485828d89'; do
+            read -r label sha <<< "$version"
+            git fetch --no-tags --depth=1 origin "$sha" || exit 1
+            git checkout --detach "$sha" || exit 1
+            test "$(git rev-parse HEAD)" = "$sha" || exit 1
+            echo "V189 EXACT RELEASE $label $sha"
+            node --test scripts/test-responsive-loading-v194.mjs || exit 1
+            if [[ "$label" == V196 ]]; then node --test scripts/test-route-planner-v196.mjs || exit 1; fi
+            for mode in direct; do
+              timeout 16m node v189-probe.mjs "$label" "$sha" deep-analog "$mode" || echo "V189 PROBE FAILED $label $mode $?"
+            done
+          done
+          node -e 'const fs=require("fs");for(const f of fs.readdirSync("artifacts/v189-startup").filter(f=>f.endsWith(".json"))){const r=JSON.parse(fs.readFileSync("artifacts/v189-startup/"+f));const c=r.checkpoints;console.log("V189_SUMMARY",r.label,JSON.stringify({ready:c["chapter-ready"]?.elapsedMs,begin:c.running?.elapsedMs,first:c["first-level-frames"]?.sample,gallery:c["gallery-frames"]?.sample,film:r.film,responsiveness:c.responsiveness,error:r.error,errors:r.errors,passed:r.passed}));}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v196-route-profile
+          path: artifacts/v189-startup/
+          retention-days: 14
