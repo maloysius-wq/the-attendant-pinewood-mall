@@ -1,62 +1,62 @@
 {
-  "version": 202,
+  "version": 245,
   "title": "THE CALL",
   "speaker": "RENEE",
   "lines": [
     {
       "id": "arrival",
-      "text": "Pinewood service, Ward on dispatch. I've got you at the property. Go ahead and check in when you're parked.",
+      "text": "Fourteen, dispatch. You on site? Go ahead and check in.",
       "shot": "car",
       "pause": 1.6
     },
     {
       "id": "clock",
-      "text": "Got it. You're officially on the clock. And before you ask, yes, I know what time it is. Sorry about this one. Management pushed it through as urgent right when I was about to leave. After-hours rate's approved, at least. There's that.",
+      "text": "Copy. You're on the clock.",
       "shot": "car",
       "pause": 1.5
     },
     {
       "id": "closed",
-      "text": "So, here's what I have. Pinewood closed to the public in 2020. They never completely shut down the utilities. Alarms, emergency lights, some mechanical systems. Just enough to keep the building from falling apart faster than it already is.",
+      "text": "Three circuits showing a fault. A, B and C.",
       "shot": "dash",
       "pause": 1.5
     },
     {
       "id": "work",
-      "text": "Monitoring picked up a fault on the emergency distribution ring tonight. Three circuits aren't reporting correctly. A, B and C. I need you to check the panels, get those circuits back online if they're safe to reset, and verify the east freight elevator responds. That's the whole ticket.",
+      "text": "They're on the main floor. No panel locations on the ticket. Reset them if it's safe, then check the east freight elevator.",
       "shot": "dash",
       "pause": 2
     },
     {
       "id": "owner",
-      "text": "The owner wants it signed off before the morning facilities inspection. Apparently that's cheaper than replacing the monitoring equipment. And no, there's no on-site security tonight. I checked. You've got permission to enter alone. I'll be on the radio. Keep it on you.",
+      "text": "Nobody scheduled on site tonight. If you run into anyone, let me know.",
       "shot": "lot",
-      "pause": 1.6
+      "pause": 12.436
     },
     {
       "id": "entrance",
-      "text": "You should have a service entrance just east of the main doors. There'll be a contractor access box beside it. Your entry code's on the ticket.",
+      "text": "East service entrance. Code's attached to your ticket.",
       "shot": "walk",
-      "pause": 1.6
+      "pause": 6.224
     },
     {
       "id": "lights",
-      "text": "All right. Watch your footing. Half the exterior cameras are out, so I can't see what you're walking into.",
+      "text": "I'm not getting much from the cameras. Keep your radio handy.",
       "shot": "entrance",
       "pause": 3.2,
       "minimumWalkSeconds": 7.1
     },
     {
       "id": "inside",
-      "text": "Okay. I have your entry confirmation. You should be somewhere near the public concourse. I'm afraid I don't have the exact locations of each circuit, but I know they're on the main floor - they shouldn't be too difficult to find.",
+      "text": "Okay, entry's registered.",
       "shot": "keypad",
-      "pause": 1.5
+      "pause": 11.68
     },
     {
       "id": "promise",
-      "text": "For the record, I don't love that they sent one person out here. But it should be straightforward. A few checks, three circuits, elevator test, and you're done. I'll be right here.",
+      "text": "I'll need a status update after each panel. Anything outside the ticket, call me first. Dispatch clear.",
       "shot": "inside",
-      "pause": 1.6
+      "pause": 4.756
     }
   ]
 }

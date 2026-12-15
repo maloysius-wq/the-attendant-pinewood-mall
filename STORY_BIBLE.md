@@ -6,9 +6,9 @@
 
 ---
 
-## Opening cinematic: The Call (owner revision V202)
+## Opening cinematic: The Call (owner revision V245)
 
-`opening/script.json` is the approved exact nine-part opening dialogue. Renee checks the contractor in, describes the emergency distribution ticket, gives the access instructions, confirms entry and reassures the contractor. She knows the three circuits are on the main floor but does not know their exact locations. The original safety and directory speeches are omitted from the opening. During the final reassurance the contractor walks the real service vestibule to the concourse fire door, opens it and hands off at the threshold. Preserve the 2020 closure and all subsequent canon; the original gameplay start when the film is skipped remains inside the vestibule.
+`opening/script.json` contains the approved nine-part procedural dispatch exchange. Renee checks the contractor in, relays three main-floor circuits A/B/C and the east freight elevator test, gives access instructions and requests status updates. She does not know exact panel locations. The silent contractor responds with phone and keypad actions. Renee is professional, dry and concise; no opening history lecture or premature reassurance. Preserve public closure in 2020, the ticket's original 1997 history, the existing narrative reveals and later authentication arc. Opening radio uses the owner-selected simulated Radio Chatter pulse with small pitch and cadence variation; exact words are communicated in synchronized captions. Existing gameplay voice recordings remain unchanged pending a separate chapter dialogue/audio audit. Long silent intervals preserve the actual car exit, exterior walk and service vestibule traversal. Renee says dispatch clear before the concourse fire door opens; the final reveal is silent except for environmental sounds. The existing threshold handoff and skipped-film vestibule spawn remain unchanged.
 
 # 1. The promise of Pinewood
 

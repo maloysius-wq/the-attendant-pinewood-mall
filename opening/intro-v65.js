@@ -17,13 +17,14 @@ import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
 import {HandheldCheckInPhone} from './phone-v62.js?v=62';
 import {mountFilmLightingV203} from './film-lighting-v203.mjs';
 import {buildCaptionTrack,captionAt} from './caption-sync-v45.js?v=45';
+import {renderRadioWav} from './radio-chatter-v245.mjs?v=245';
 import {setIntroLoadingProgressV238} from '../mall/loading-screen-v238.js?v=238';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-const scriptURL=new URL('./script.json',import.meta.url);
-const voiceManifestURL=new URL('./audio/manifest.json',import.meta.url);
+const scriptURL=new URL('./script.json?v=245',import.meta.url);
+const voiceManifestURL=new URL('./audio/manifest.json?v=245',import.meta.url);
 let bypass=false,active=null,resources=null;
 async function loadResources(){
  if(!resources)resources=Promise.all([
@@ -34,7 +35,7 @@ async function loadResources(){
 }
 class Intro{
  constructor(script,voices,{preview=false}={}){
-  this.lines=script.lines;this.voices=voices;this.preview=preview;
+  this.lines=script.lines;this.voices=voices;this.preview=preview;this.radioURLs=new Map();
   // Isolate the modal preview from underlying title/settings controls while active.
   this.returnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
   this.root=$('pwm-opening');this.root.hidden=false;this.root.classList.add('pwm-active');
@@ -272,6 +273,15 @@ class Intro{
  }
  lineAudio(id){
   const entry=this.voices?.files?.[id],file=entry?.file;
+  if(entry?.generator==='radio-chatter-v245'){
+   const line=this.lines.find(l=>l.id===id);
+   if(!line||entry.text!==line.text||!Number.isFinite(entry.duration))return null;
+   if(!this.radioURLs.has(id)){
+    const bytes=renderRadioWav(line.text,entry.duration,id);
+    this.radioURLs.set(id,URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})));
+   }
+   const a=new Audio(this.radioURLs.get(id));a.preload='auto';a.volume=.75;a.muted=this.muted;return a;
+  }
   if(typeof file!=='string'||!/^[a-z][a-z0-9-]*\.ogg$/.test(file))return null;
   const clipUrl=new URL('./audio/'+file,import.meta.url);
   if(typeof entry.sha256==='string'&&/^[a-f0-9]{64}$/.test(entry.sha256))clipUrl.searchParams.set('v',entry.sha256.slice(0,14));
@@ -453,6 +463,7 @@ class Intro{
   try {
    if(this.audio){this.audio.pause();this.audio.removeAttribute('src');this.audio.load();}
    if(this.primedVoice){this.primedVoice.pause();this.primedVoice.removeAttribute('src');this.primedVoice.load();this.primedVoice=null;}
+   for(const url of this.radioURLs.values())URL.revokeObjectURL(url);this.radioURLs.clear();
    this.steps?.destroy();this.sfx?.destroy();this.ambience.destroy();
    this.handheld?.dispose();
    if(this.stage?.canonicalMall)this.stage.scene.remove(this.stage.canonicalMall);
@@ -502,7 +513,7 @@ window.__PINEWOOD_OPENING_V34__={
  get cue(){return active?.line?.id||null;},
  get index(){return active?.index??-1;},
  get total(){return active?.lines?.length||0;},
- get audioStatus(){return {available:!!active?.audio,paused:active?.audio?.paused??true,muted:active?.audio?.muted??false,time:active?.audio?.currentTime??0,ambient:active?.ambience?.status||null};},
+ get audioStatus(){return {source:active?.audio?.currentSrc||active?.audio?.src||null,available:!!active?.audio,paused:active?.audio?.paused??true,muted:active?.audio?.muted??false,time:active?.audio?.currentTime??0,ambient:active?.ambience?.status||null};},
  get cameraPosition(){return active?.camera?.position.toArray()||null;},
  get cameraDirection(){return active?.camera?.getWorldDirection(new THREE.Vector3()).toArray()||null;},
  get vestibuleInnerDoorV112(){return active?.interiorBuilding?.vestibuleDoorV112?.state||null;},

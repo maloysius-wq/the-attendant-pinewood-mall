@@ -171,3 +171,9 @@ console.log('V243_TITLE_GATE_LOCAL_PASS');
 const pauseCSSV244=await readFile('mall/pause-menu-v244.css','utf8');
 if(!index.includes('./mall/pause-menu-v244.css?v=244')||/https?:\/\//.test(pauseCSSV244)||!pauseCSSV244.includes('Pinewood VCR OSD')||!menuAudioCode.includes("'pauseScreen'"))fail('V244 local pause presentation');
 console.log('V244_PAUSE_LOCAL_PASS');
+
+// V245 radio audio is synthesized from the original embedded sample, not fetched.
+const radioV245=await readFile('opening/radio-chatter-v245.mjs','utf8');
+const introV245=await readFile('opening/intro-v65.js','utf8');
+if(!index.includes('./opening/intro-v65.js?v=245')||/https?:\/\//.test(radioV245)||!introV245.includes("./radio-chatter-v245.mjs?v=245")||!introV245.includes("URL.revokeObjectURL(url)"))fail('V245 local generated radio');
+console.log('V245_RADIO_LOCAL_PASS');

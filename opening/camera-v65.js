@@ -40,7 +40,7 @@ const cues={
   f(.84,E.driver,G.softAhead),f(1,E.driver,G.softAhead)
  ],
  clock:[
-  // Renee apologizes for the hour: a brief motivated downward glance at
+  // The check-in is confirmed: a brief motivated downward glance at
   // the real dashboard readout, returning to the windshield afterward.
   f(0,E.driver,G.softAhead),f(.16,E.driver,G.softAhead),
   f(.29,E.driver,G.clockDash),f(.48,E.driver,G.clockDash),
@@ -63,8 +63,8 @@ const cues={
   f(0,E.driver,G.ahead),f(.12,E.driver,G.door),
   f(.22,E.doorLean,G.door,'walk'),
   f(.37,E.doorOutside,[-18,1.9,13],'walk'),
-  // Exit at the real front door, then keep walking during Renee's long
-  // explanation. The next dialogue must not inherit 20m of travel debt.
+  // Exit at the real front door, then keep walking after Renee's brief
+  // instruction. The next dialogue must not inherit 20m of travel debt.
   f(.52,[-10.9,1.74,15.0],G.mall,'walk'),
   f(.72,[-7.3,1.73,10.0],G.sign,'walk'),
   f(.88,[-4.0,1.73,6.5],G.entrance,'walk'),
@@ -89,7 +89,7 @@ const cues={
  ],
  inside:[
   // Code is already accepted. Turn toward the actual doorway as it opens,
-  // then enter the real vestibule WHILE dispatch gives the confirmation.
+  // then enter the real vestibule as dispatch confirms entry.
   f(0,E.access,G.keypad),
   f(.08,E.access,G.keypad),
   f(.17,E.access,G.inside),

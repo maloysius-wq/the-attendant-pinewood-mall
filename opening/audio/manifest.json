@@ -1,97 +1,61 @@
 {
-  "version": 202,
-  "source": "Pre-rendered Renee Crisp user-requested cinematic voice clips, mastered into local radio transmission OGG.",
+  "version": 245,
+  "source": "Original synthesized Radio Chatter example selected by owner; one short sample of the exact supplied WAV, resampled to 8 kHz unsigned PCM and reused with deterministic pitch, cadence and punctuation variation. Generated in memory as local PCM WAV; no speech or network audio service.",
+  "sourceDemoSHA256": "784fc8a45a75b92e7ce4076e37eb6837d84ca0761d5bf8ef8eb87b2b2ec16f46",
   "files": {
     "arrival": {
-      "file": "arrival.ogg",
-      "text": "Pinewood service, Ward on dispatch. I've got you at the property. Go ahead and check in when you're parked.",
+      "generator": "radio-chatter-v245",
+      "text": "Fourteen, dispatch. You on site? Go ahead and check in.",
       "speaker": "RENEE WARD",
-      "duration": 6.852,
-      "sha256": "fb1ad0debf6c219045e975041b3c7ee8ce3f36626387de97380ebd602994af82",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5
+      "duration": 4.8
     },
     "clock": {
-      "file": "clock.ogg",
-      "text": "Got it. You're officially on the clock. And before you ask, yes, I know what time it is. Sorry about this one. Management pushed it through as urgent right when I was about to leave. After-hours rate's approved, at least. There's that.",
+      "generator": "radio-chatter-v245",
+      "text": "Copy. You're on the clock.",
       "speaker": "RENEE WARD",
-      "duration": 14.444,
-      "sha256": "9baaaf4f3ee1f0e45fe0731995be3fd7f0b325239d187ee811e800b583b950ae",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5
+      "duration": 3.2
     },
     "closed": {
-      "file": "closed.ogg",
-      "text": "So, here's what I have. Pinewood closed to the public in 2020. They never completely shut down the utilities. Alarms, emergency lights, some mechanical systems. Just enough to keep the building from falling apart faster than it already is.",
+      "generator": "radio-chatter-v245",
+      "text": "Three circuits showing a fault. A, B and C.",
       "speaker": "RENEE WARD",
-      "duration": 14.964,
-      "sha256": "b467449f6811dca354217040d54c87741c15ca7d739bdca7939f8168282809e8",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5
+      "duration": 4.6
     },
     "work": {
-      "file": "work.ogg",
-      "text": "Monitoring picked up a fault on the emergency distribution ring tonight. Three circuits aren't reporting correctly. A, B and C. I need you to check the panels, get those circuits back online if they're safe to reset, and verify the east freight elevator responds. That's the whole ticket.",
+      "generator": "radio-chatter-v245",
+      "text": "They're on the main floor. No panel locations on the ticket. Reset them if it's safe, then check the east freight elevator.",
       "speaker": "RENEE WARD",
-      "duration": 17.444,
-      "sha256": "1940a399175b6a33431909b10b3263bfc46e13fd6bcd29e191c3aca238e95161",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5
+      "duration": 10.2
     },
     "owner": {
-      "file": "owner.ogg",
-      "text": "The owner wants it signed off before the morning facilities inspection. Apparently that's cheaper than replacing the monitoring equipment. And no, there's no on-site security tonight. I checked. You've got permission to enter alone. I'll be on the radio. Keep it on you.",
+      "generator": "radio-chatter-v245",
+      "text": "Nobody scheduled on site tonight. If you run into anyone, let me know.",
       "speaker": "RENEE WARD",
-      "duration": 16.636,
-      "sha256": "561969da1c577be288b47979e8b77dc53b203898f9753f3f2aaf17bdf32d4749",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5
+      "duration": 5.8
     },
     "entrance": {
-      "file": "entrance.ogg",
-      "text": "You should have a service entrance just east of the main doors. There'll be a contractor access box beside it. Your entry code's on the ticket.",
+      "generator": "radio-chatter-v245",
+      "text": "East service entrance. Code's attached to your ticket.",
       "speaker": "RENEE WARD",
-      "duration": 9.124,
-      "sha256": "529d0ac52689996dbf6286c92966e0c919687fdefa183f21637f6ef1209e3cdb",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5
+      "duration": 4.5
     },
     "lights": {
-      "file": "lights-v202.ogg",
-      "text": "All right. Watch your footing. Half the exterior cameras are out, so I can't see what you're walking into.",
+      "generator": "radio-chatter-v245",
+      "text": "I'm not getting much from the cameras. Keep your radio handy.",
       "speaker": "RENEE WARD",
-      "duration": 6.68,
-      "sha256": "45b16c230f267fcdcd1921f4f775f73b56811a12f5a8f9c4ec24bfde88b212eb",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5,
-      "sourceVoice": "AI Voice Generator Crisp",
-      "sourceDuration": 6.456
+      "duration": 5.3
     },
     "inside": {
-      "file": "inside-v202.ogg",
-      "text": "Okay. I have your entry confirmation. You should be somewhere near the public concourse. I'm afraid I don't have the exact locations of each circuit, but I know they're on the main floor - they shouldn't be too difficult to find.",
+      "generator": "radio-chatter-v245",
+      "text": "Okay, entry's registered.",
       "speaker": "RENEE WARD",
-      "duration": 13.38,
-      "sha256": "c1c343c6ef6449f1baf5b369fdd7b2d66d12e92a59fbf2f2097e802f9743ab16",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5,
-      "sourceVoice": "AI Voice Generator Crisp",
-      "sourceDuration": 13.176
+      "duration": 3.2
     },
     "promise": {
-      "file": "promise.ogg",
-      "text": "For the record, I don't love that they sent one person out here. But it should be straightforward. A few checks, three circuits, elevator test, and you're done. I'll be right here.",
+      "generator": "radio-chatter-v245",
+      "text": "I'll need a status update after each panel. Anything outside the ticket, call me first. Dispatch clear.",
       "speaker": "RENEE WARD",
-      "duration": 11.156,
-      "sha256": "1e84cdd90e9faff0ff9fd15040b74f032c82abe0b1256ca6fddc1ff15637a6fc",
-      "walkiePostProcess": "v29-extreme-handheld",
-      "estimatedIntegratedLUFS": -22.5
+      "duration": 8
     }
-  },
-  "processing": {
-    "version": "v34b",
-    "name": "Genuine Renee Walkie v29",
-    "voiceMixGain": 0.75,
-    "details": "Exact existing production 650-2150 Hz / 12:1 / 9-bit / filtered pink noise / two squelches / -22.5 LUFS post-pass"
   }
 }

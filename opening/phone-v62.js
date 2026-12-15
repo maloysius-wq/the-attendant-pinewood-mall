@@ -123,7 +123,7 @@ export class HandheldCheckInPhone {
   let visibility=0,tap=0,state='pending';
   if(cue==='arrival'){
    visibility=ease((f-.24)/.19);
-   // Renee must finish "check in when you're parked" BEFORE the thumb presses.
+   // Renee must finish the check-in instruction BEFORE the thumb presses.
    // The 1.6-second natural radio pause gives the thumb a complete down/up
    // motion, rather than anticipating the instruction mid-sentence.
    const afterInstruction=seconds-voiceDuration;
