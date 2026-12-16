@@ -1,4 +1,4 @@
-import {renderRadioWav,RADIO_SAMPLE_RATE} from '../opening/radio-chatter-v245.mjs?v=247';
+import {renderRadioWav,RADIO_SAMPLE_RATE,RENEE_GAME_GAIN_V248,PA_GAME_GAIN_V248} from '../opening/radio-chatter-v245.mjs?v=248';
 import {CHAPTER1_LINES_V247,CHAPTER1_PA_V247,CHAPTER1_TIMING_V247 as T} from '../story/chapter1-dialogue-v247.mjs';
 export const RENEE_GAME_GAIN_V247=.585*.70;
 export const RENEE_FILM_GAIN_V247=.75*.70;
@@ -50,8 +50,9 @@ export function patchDialogueV247(source){
  const once=(a,b)=>{if(source.split(a).length!==2)throw Error('V247 missing or ambiguous source marker '+a.slice(0,120));source=source.replace(a,b);};
  once('const audio=new AudioSystem();','const audio=new AudioSystem();\nwindow.__PINEWOOD_V70_BRIDGE__.installDialogueAudioV247(audio,STORY_DATA_V17,CHARACTER_VOICE_V27,PCAS_VOICE_V19);');
  once('this.radio();const src=this.ctx.createBufferSource(),g=this.ctx.createGain();src.buffer=buffer;','if(entry.generator!==\'v247\')this.radio();const src=this.ctx.createBufferSource(),g=this.ctx.createGain();src.buffer=buffer;');
- once("const characterGain=(entry.profile==='renee'||entry.profile==='overlap')?.585:.78;","const characterGain=entry.generator==='v247'?.4095:.78;");
- once('reneeGain:.585,otherCharacterGain:.78','reneeGain:.4095,otherCharacterGain:.78');
+ once("const characterGain=(entry.profile==='renee'||entry.profile==='overlap')?.585:.78;","const characterGain=entry.generator==='v247'?"+RENEE_GAME_GAIN_V248+":.78;");
+ once('reneeGain:.585,otherCharacterGain:.78','reneeGain:'+RENEE_GAME_GAIN_V248+',otherCharacterGain:.78,paGain:'+PA_GAME_GAIN_V248);
+ once('g.gain.value=.98;src.connect(lp);lp.connect(g);g.connect(this.voice);','g.gain.value='+PA_GAME_GAIN_V248+';src.connect(lp);lp.connect(g);g.connect(this.voice);');
  once('const l=this.storyQueue.shift();let duration=l.kind===\'log\'?4400:3400;', "const l=this.storyQueue.shift();window.__PINEWOOD_V70_BRIDGE__.prepareDialogueV247(l,this.levelIndex,CHARACTER_VOICE_V27,PCAS_VOICE_V19);if(this.levelIndex===0&&l.audioKey==='ch1_contractor_registered')this.pcasNamedV247=true;let duration=l.kind==='log'?4400:3400;");
  once("this.queueStory(delay,'intercom','INTERCOM',entry.text,id);return true;","this.queueStory(delay,'intercom',this.levelIndex===0?'PA SYSTEM':'INTERCOM',entry.text,id);return true;");
  once("UI.subtitle('INTERCOM',entry.text,'intercom',duration);return true;","UI.subtitle(this.levelIndex===0?'PA SYSTEM':'INTERCOM',entry.text,'intercom',duration);return true;");

@@ -175,12 +175,15 @@ console.log('V244_PAUSE_LOCAL_PASS');
 // V245 radio audio is synthesized from the original embedded sample, not fetched.
 const radioV245=await readFile('opening/radio-chatter-v245.mjs','utf8');
 const introV245=await readFile('opening/intro-v65.js','utf8');
-if(!index.includes('./opening/intro-v65.js?v=247')||/https?:\/\//.test(radioV245)||!introV245.includes("./radio-chatter-v245.mjs?v=247")||!introV245.includes("URL.revokeObjectURL(url)"))fail('V245 local generated radio');
+if(!index.includes('./opening/intro-v65.js?v=248')||/https?:\/\//.test(radioV245)||!introV245.includes("./radio-chatter-v245.mjs?v=248")||!introV245.includes("URL.revokeObjectURL(url)"))fail('V245 local generated radio');
 console.log('V245_RADIO_LOCAL_PASS');
 
 if(!radioV245.includes('RADIO_LEAD_SECONDS=.24,RADIO_TAIL_SECONDS=.32')||!introV245.includes('radioSpeechWindow(this.voiceSeconds)'))fail('V246 radio squelch/caption window');
 console.log('V246_RADIO_SQUELCH_LOCAL_PASS');
 
 const dialogueV247=await readFile('mall/dialogue-runtime-v247.mjs','utf8');
-if(/https?:\/\//.test(dialogueV247)||!loader.includes('patchDialogueV247(unifiedSource)')||!dialogueV247.includes('renderRadioWav(e.text,e.duration,id,profile)')||!introV245.includes('a.volume=.525'))fail('V247 shared local dialogue and gain');
+if(/https?:\/\//.test(dialogueV247)||!loader.includes('patchDialogueV247(unifiedSource)')||!dialogueV247.includes('renderRadioWav(e.text,e.duration,id,profile)')||!introV245.includes('a.volume=RENEE_FILM_GAIN_V248'))fail('V247 shared local dialogue and gain');
 console.log('V247_SHARED_DIALOGUE_PASS');
+
+if(!loader.includes('./mall/dialogue-runtime-v247.mjs?v=248')||!index.includes('./game.js?v=248')||!radioV245.includes('PA_PITCH_RATIO_V248=.5')||!dialogueV247.includes('PA_GAME_GAIN_V248'))fail('V248 local dialogue mix');
+console.log('V248_DIALOGUE_MIX_PASS');
