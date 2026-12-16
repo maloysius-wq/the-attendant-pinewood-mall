@@ -1,10 +1,10 @@
 import {StrideV200,cinematicStepLengthV200} from '../mall/stride-v200.mjs';
-/** V178 deterministic but independently sampled storm field and walking cadence. */
+/** V178 deterministic storm field and walking cadence. V249 doubles vertical rain speed only. */
 export function rngV178(seed=178){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 export function rainFieldV178(count=1500,seed=178){
  const rand=rngV178(seed),drops=Array.from({length:count},()=>({x:0,y:0,z:0,speed:0,drift:0,length:0,tint:0}));
  const respawn=(d,initial=false)=>{d.x=-57+rand()*114;d.z=-19+rand()*89;d.y=initial?.15+rand()*15:15+rand()*4;
-  d.speed=6+rand()*9;d.drift=.15+rand()*1.45;d.length=.12+rand()*.31;d.tint=.35+rand()*.45;};
+  d.speed=(6+rand()*9)*2;d.drift=.15+rand()*1.45;d.length=.12+rand()*.31;d.tint=.35+rand()*.45;};
  for(const d of drops)respawn(d,true);
  let time=0;
  return {drops,advance(dt){dt=Math.max(0,Math.min(.12,dt));time+=dt;const gust=1+.42*Math.sin(time*.61)+.22*Math.sin(time*1.81);

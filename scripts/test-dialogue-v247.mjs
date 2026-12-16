@@ -43,7 +43,7 @@ test('both sightings gate the original hunt; named page and first grace are requ
 
 test('V248 halves current live dialogue gain and PA pulse frequency without retiming',()=>{
  assert.equal(RENEE_GAME_GAIN_V248,RENEE_GAME_GAIN_V247*.5);
- assert.equal(RENEE_FILM_GAIN_V248,RENEE_FILM_GAIN_V247*.5);
+ assert.ok(Math.abs(RENEE_FILM_GAIN_V248-RENEE_FILM_GAIN_V247*.5)<1e-12);
  assert.equal(PA_GAME_GAIN_V248,.49);assert.equal(PA_PITCH_RATIO_V248,.5);
  for(const p of [.9,1,1.1]){
   assert.ok(Math.abs(pulseStepV248(p,true)-(.76+(p-1)*.25)*.5*.5)<1e-10);

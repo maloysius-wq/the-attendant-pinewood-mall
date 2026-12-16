@@ -4,7 +4,7 @@ import {graphicsProfileV175,styleAnalogCanvasV175,rendererStateV175} from '../ma
 import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {mountFilmVisibilityV166,filmEntryVisibleV166} from './film-visibility-v166.js';
-import {makeOpeningScene} from './scene.js?v=173';
+import {makeOpeningScene} from './scene.js?v=249';
 import {installAbandonedFacadeV65} from './facade-v65.js?v=65';
 import {enlargeImportedLandscapeV64} from './landscape-scale-v64.js?v=64';
 import {renderAuthoredPinewoodV111} from '../mall/authored-scene-v111.js';

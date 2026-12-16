@@ -14,6 +14,12 @@
 #titleScreen[data-title-stage-v243="loading"] .grain,
 #titleScreen[data-title-stage-v243="loading"] #assetStatus,
 #titleScreen[data-title-stage-v243="loading"] #titleLoadingV235{visibility:hidden!important}
+/* V249: first-paint status, independent of external CSS, fonts and JS. */
+#titleBootV249{display:none;position:absolute;inset:0;z-index:30;place-content:center;justify-items:center;gap:13px;pointer-events:none;color:#b5b5b5;font:400 12px/1.2 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#titleScreen[data-title-stage-v243="loading"] #titleBootV249{display:grid}
+#titleBootV249 .boot-ring-v249{width:30px;height:30px;border:2px solid #333;border-top-color:#ccc;border-radius:50%;animation:boot-spin-v249 .85s linear infinite}
+@keyframes boot-spin-v249{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#titleBootV249 .boot-ring-v249{animation:none}}
 :root{
   --ink:#f7f7f2;--muted:#aaaeb7;--panel:rgba(3,4,7,.86);--line:rgba(255,255,255,.13);
   --mint:#8fffd8;--rose:#ff776e;--amber:#ffc978;--violet:#c6a0ff;
@@ -68,6 +74,7 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 <div id="subtitle"><div class="gameplay-caption-v242"><div id="speaker"></div><span id="captionPrefixV242" aria-hidden="true"></span><div id="subtitleText"></div></div></div>
 
 <section id="titleScreen" class="screen show" data-title-stage-v243="loading" aria-busy="true" aria-label="Main title menu">
+<div id="titleBootV249" role="status" aria-live="polite"><span class="boot-ring-v249" aria-hidden="true"></span><span>Loading</span></div>
 <div id="titleRoomV235" aria-hidden="true"></div><div class="cinema" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
 <main id="menu" inert><h1 aria-label="The Attendant: Pinewood Mall"><span class="the">THE</span><span class="name" aria-hidden="true">ATTENDANT</span><span class="subtitle">PINEWOOD MALL</span></h1>
 <nav aria-label="Main menu"><button id="newBtn" data-page="new" class="selected">New Game</button><button id="continueBtn" data-page="continue">Continue</button><button id="chaptersBtn" data-page="chapters">Chapters</button><button id="settingsBtn" data-page="settings">Options</button><button id="journalBtn" data-page="journal">Journal</button><button id="creditsBtn" data-page="credits">Credits</button></nav></main>
@@ -125,7 +132,7 @@ canvas[data-analog-v175]{width:100%!important;height:100%!important;image-render
 <script type="module" src="./mall/loading-screen-v238.js?v=238"></script>
 <script type="module" src="./mall/security-optics-v239.js?v=240"></script>
 <script type="module" src="./mall/subtitle-style-v242.js?v=247"></script>
-<script type="module" src="./opening/intro-v65.js?v=248"></script>
+<script type="module" src="./opening/intro-v65.js?v=249"></script>
 <script type="module" src="./game.js?v=248"></script>
 </body>
 </html>
