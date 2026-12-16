@@ -1,4 +1,4 @@
-import {makeStormV178,installSurroundingsV178} from './atmosphere-v178.js';
+import {makeStormV178,installSurroundingsV178} from './atmosphere-v178.js?v=249';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {upgradeOpeningSceneV37} from './environment-v37.js?v=83-door5';
 import {installMallPlantersV63} from './landscape-v63.js?v=81';

@@ -26,10 +26,10 @@ await page.goto(origin+'/?graphics=deep-analog&architectureQA=1&chapter1QA=1&ves
 await page.waitForFunction(()=>window.__PINEWOOD_OPENING_V34__?.startupStatus?.state==='ready',null,{timeout:180000});
 await page.waitForFunction(()=>{const a=window.__PINEWOOD_OPENING_V34__?.audioStatus;return a?.available&&a.source?.startsWith('blob:')&&a.time>0;},null,{timeout:30000});
 const actualRadio=await page.evaluate(()=>({audio:window.__PINEWOOD_OPENING_V34__.audioStatus,timing:window.__PINEWOOD_OPENING_V34__.captionTiming}));
-assert.equal(actualRadio.timing.source,'media');report.radioV245=actualRadio;
+assert.equal(actualRadio.timing.source,'media');assert.equal(actualRadio.audio.volume,.2625);report.radioV245=actualRadio;
 const get=()=>page.evaluate(()=>{const q=window.__PINEWOOD_OPENING_V34__;return {cue:q.cue,weather:q.atmosphereV178,graphics:q.graphicsV175,eye:q.eyeMotion};});
 async function shot(index,fraction,label){await page.evaluate(([i,f])=>{const q=window.__PINEWOOD_OPENING_V34__;q.seek(i);q.scrub(f);},[index,fraction]);await page.waitForTimeout(1800);const s=await get();report.checks.push({label,...s});console.log('V178 '+label+' '+JSON.stringify(s));await page.screenshot({path:dir+'/'+label+'.png',timeout:90000});return s;}
-const a=await shot(0,.1,'driver');assert.equal(a.weather.storm.count,1500);assert.ok(a.weather.surroundings.buildings>=20);assert.equal(a.weather.steps.loaded,4);assert.equal(a.weather.steps.played.length,0);
+const a=await shot(0,.1,'driver');assert.equal(a.weather.storm.count,1500);assert.ok(a.weather.storm.speeds.every(v=>v>=12&&v<30),'actual opening rain uses doubled fall speed');assert.ok(a.weather.surroundings.buildings>=20);assert.equal(a.weather.steps.loaded,4);assert.equal(a.weather.steps.played.length,0);
 const assertFixed=s=>{assert.equal(s.weather.detail,'deep-analog');assert.deepEqual(s.graphics.worldBuffer,[480,270]);assert.deepEqual(s.graphics.buffer,[960,540]);assert.deepEqual(s.graphics.outputBuffer,[960,540]);assert.ok(s.graphics.enabled);assert.ok(s.graphics.surfaces.includes('dashboard-clock')&&s.graphics.surfaces.includes('phone-display')&&s.graphics.surfaces.includes('keypad-display')&&s.graphics.surfaces.includes('mall-sign'));};
 assertFixed(a);assert.ok(a.graphics.sharedLinearComposite);assert.ok(a.graphics.atmosphereSurfaces>0);assert.ok(a.graphics.detailCalls.worldAtmosphere>0);
 const p=await shot(0,.65,'phone');assertFixed(p);assert.ok(p.graphics.detailCalls.phone>0);

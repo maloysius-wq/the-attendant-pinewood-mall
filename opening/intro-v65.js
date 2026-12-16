@@ -4,7 +4,7 @@ import {graphicsProfileV175,styleAnalogCanvasV175,rendererStateV175} from '../ma
 import {performanceModeV166,renderPixelRatioV166} from '../mall/performance-profile-v166.mjs';
 import * as THREE from '../vendor/three/build/three.module.js';
 import {mountFilmVisibilityV166,filmEntryVisibleV166} from './film-visibility-v166.js';
-import {makeOpeningScene} from './scene.js?v=173';
+import {makeOpeningScene} from './scene.js?v=249';
 import {installAbandonedFacadeV65} from './facade-v65.js?v=65';
 import {enlargeImportedLandscapeV64} from './landscape-scale-v64.js?v=64';
 import {renderAuthoredPinewoodV111} from '../mall/authored-scene-v111.js';
@@ -17,7 +17,7 @@ import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
 import {HandheldCheckInPhone} from './phone-v62.js?v=62';
 import {mountFilmLightingV203} from './film-lighting-v203.mjs';
 import {buildCaptionTrack,captionAt} from './caption-sync-v45.js?v=45';
-import {renderRadioWav,radioSpeechWindow} from './radio-chatter-v245.mjs?v=247';
+import {renderRadioWav,radioSpeechWindow,RENEE_FILM_GAIN_V248} from './radio-chatter-v245.mjs?v=248';
 import {setIntroLoadingProgressV238} from '../mall/loading-screen-v238.js?v=238';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
@@ -280,12 +280,12 @@ class Intro{
     const bytes=renderRadioWav(line.text,entry.duration,id);
     this.radioURLs.set(id,URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})));
    }
-   const a=new Audio(this.radioURLs.get(id));a.preload='auto';a.volume=.525;a.muted=this.muted;return a;
+   const a=new Audio(this.radioURLs.get(id));a.preload='auto';a.volume=RENEE_FILM_GAIN_V248;a.muted=this.muted;return a;
   }
   if(typeof file!=='string'||!/^[a-z][a-z0-9-]*\.ogg$/.test(file))return null;
   const clipUrl=new URL('./audio/'+file,import.meta.url);
   if(typeof entry.sha256==='string'&&/^[a-f0-9]{64}$/.test(entry.sha256))clipUrl.searchParams.set('v',entry.sha256.slice(0,14));
-  const a=new Audio(clipUrl.href);a.preload='auto';a.volume=.525;a.muted=this.muted;
+  const a=new Audio(clipUrl.href);a.preload='auto';a.volume=RENEE_FILM_GAIN_V248;a.muted=this.muted;
   return a;
  }
  next(){
@@ -518,7 +518,7 @@ window.__PINEWOOD_OPENING_V34__={
  get cue(){return active?.line?.id||null;},
  get index(){return active?.index??-1;},
  get total(){return active?.lines?.length||0;},
- get audioStatus(){return {source:active?.audio?.currentSrc||active?.audio?.src||null,available:!!active?.audio,paused:active?.audio?.paused??true,muted:active?.audio?.muted??false,time:active?.audio?.currentTime??0,ambient:active?.ambience?.status||null};},
+ get audioStatus(){return {source:active?.audio?.currentSrc||active?.audio?.src||null,available:!!active?.audio,paused:active?.audio?.paused??true,muted:active?.audio?.muted??false,volume:active?.audio?.volume??null,time:active?.audio?.currentTime??0,ambient:active?.ambience?.status||null};},
  get cameraPosition(){return active?.camera?.position.toArray()||null;},
  get cameraDirection(){return active?.camera?.getWorldDirection(new THREE.Vector3()).toArray()||null;},
  get vestibuleInnerDoorV112(){return active?.interiorBuilding?.vestibuleDoorV112?.state||null;},

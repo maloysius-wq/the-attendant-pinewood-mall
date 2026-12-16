@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {applyCurrentDialogueV247,prepareDialogueV247,installDialogueAudioV247,RENEE_GAME_GAIN_V247,RENEE_FILM_GAIN_V247,patchDialogueV247} from '../mall/dialogue-runtime-v247.mjs';
 import {CHAPTER1_LINES_V247,CHAPTER1_TIMING_V247 as t} from '../story/chapter1-dialogue-v247.mjs';
-import {renderRadioWav} from '../opening/radio-chatter-v245.mjs';
+import {renderRadioWav,pulseStepV248,PA_PITCH_RATIO_V248,RENEE_FILM_GAIN_V248,RENEE_GAME_GAIN_V248,PA_GAME_GAIN_V248} from '../opening/radio-chatter-v245.mjs';
 import {STORY_DATA_V17} from '../story/story-data.js';
 const read=p=>JSON.parse(readFileSync(p,'utf8'));
 test('current transcript supersedes archived recordings and all live voices share local generator',()=>{
@@ -39,4 +39,20 @@ test('both sightings gate the original hunt; named page and first grace are requ
  assert.ok(huntProtectedV247({secondLook:false,graceUntil:43},100));
  assert.ok(huntProtectedV247({secondLook:true,graceUntil:56},55));
  assert.equal(huntProtectedV247({secondLook:true,graceUntil:56},56),false);
+});
+
+test('V248 halves current live dialogue gain and PA pulse frequency without retiming',()=>{
+ assert.equal(RENEE_GAME_GAIN_V248,RENEE_GAME_GAIN_V247*.5);
+ assert.ok(Math.abs(RENEE_FILM_GAIN_V248-RENEE_FILM_GAIN_V247*.5)<1e-12);
+ assert.equal(PA_GAME_GAIN_V248,.49);assert.equal(PA_PITCH_RATIO_V248,.5);
+ for(const p of [.9,1,1.1]){
+  assert.ok(Math.abs(pulseStepV248(p,true)-(.76+(p-1)*.25)*.5*.5)<1e-10);
+  assert.equal(pulseStepV248(p,false),p*.5);
+ }
+ const r=renderRadioWav('Pinewood Mall is now closed.',5,'mix','pa');
+ assert.equal(new DataView(r).getUint32(40,true),5*16000*2);
+ assert.ok(new Int16Array(r,44).some(x=>Math.abs(x)>1000));
+ const loader=readFileSync('mall/dialogue-runtime-v247.mjs','utf8');
+ assert.ok(loader.includes("'g.gain.value='+PA_GAME_GAIN_V248"));
+ assert.ok(loader.includes("+RENEE_GAME_GAIN_V248+"));
 });

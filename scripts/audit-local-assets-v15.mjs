@@ -175,12 +175,19 @@ console.log('V244_PAUSE_LOCAL_PASS');
 // V245 radio audio is synthesized from the original embedded sample, not fetched.
 const radioV245=await readFile('opening/radio-chatter-v245.mjs','utf8');
 const introV245=await readFile('opening/intro-v65.js','utf8');
-if(!index.includes('./opening/intro-v65.js?v=247')||/https?:\/\//.test(radioV245)||!introV245.includes("./radio-chatter-v245.mjs?v=247")||!introV245.includes("URL.revokeObjectURL(url)"))fail('V245 local generated radio');
+if(!index.includes('./opening/intro-v65.js?v=249')||/https?:\/\//.test(radioV245)||!introV245.includes("./radio-chatter-v245.mjs?v=248")||!introV245.includes("URL.revokeObjectURL(url)"))fail('V245 local generated radio');
 console.log('V245_RADIO_LOCAL_PASS');
 
 if(!radioV245.includes('RADIO_LEAD_SECONDS=.24,RADIO_TAIL_SECONDS=.32')||!introV245.includes('radioSpeechWindow(this.voiceSeconds)'))fail('V246 radio squelch/caption window');
 console.log('V246_RADIO_SQUELCH_LOCAL_PASS');
 
 const dialogueV247=await readFile('mall/dialogue-runtime-v247.mjs','utf8');
-if(/https?:\/\//.test(dialogueV247)||!loader.includes('patchDialogueV247(unifiedSource)')||!dialogueV247.includes('renderRadioWav(e.text,e.duration,id,profile)')||!introV245.includes('a.volume=.525'))fail('V247 shared local dialogue and gain');
+if(/https?:\/\//.test(dialogueV247)||!loader.includes('patchDialogueV247(unifiedSource)')||!dialogueV247.includes('renderRadioWav(e.text,e.duration,id,profile)')||!introV245.includes('a.volume=RENEE_FILM_GAIN_V248'))fail('V247 shared local dialogue and gain');
 console.log('V247_SHARED_DIALOGUE_PASS');
+
+if(!loader.includes('./mall/dialogue-runtime-v247.mjs?v=248')||!index.includes('./game.js?v=248')||!radioV245.includes('PA_PITCH_RATIO_V248=.5')||!dialogueV247.includes('PA_GAME_GAIN_V248'))fail('V248 local dialogue mix');
+console.log('V248_DIALOGUE_MIX_PASS');
+
+const sceneV249=await readFile('opening/scene.js','utf8'),atmosphereV249=await readFile('opening/atmosphere-v178.js','utf8'),stormV249=await readFile('opening/storm-motion-v178.mjs','utf8');
+if(!index.includes('id="titleBootV249" role="status"')||!index.includes('#titleScreen[data-title-stage-v243="loading"] #titleBootV249{display:grid}')||!introV245.includes('./scene.js?v=249')||!sceneV249.includes('./atmosphere-v178.js?v=249')||!atmosphereV249.includes('./storm-motion-v178.mjs?v=249')||!stormV249.includes('d.speed=(6+rand()*9)*2'))fail('V249 first-paint spinner and rain speed');
+console.log('V249_BOOT_AND_RAIN_PASS');

@@ -23,13 +23,16 @@ try{
   assert.ok(textureHeld,'actual first texture request held');
   pending=await p.evaluate(()=>{const title=document.getElementById('titleScreen'),menu=document.getElementById('menu');return {stage:title.dataset.titleStageV243,inert:menu.inert,busy:title.getAttribute('aria-busy'),background:getComputedStyle(title).backgroundColor,parts:['menu','titleRoomV235','assetStatus','titleLoadingV235'].map(id=>getComputedStyle(document.getElementById(id)).visibility)};});
   assert.equal(pending.stage,'loading');assert.ok(pending.inert);assert.equal(pending.busy,'true');assert.equal(pending.background,'rgb(0, 0, 0)');assert.ok(pending.parts.every(v=>v==='hidden'));
-  await p.screenshot({path:dir+'/v243-title-waiting.png'});
+  const spinner=await p.evaluate(()=>{const n=document.getElementById('titleBootV249'),ring=n.querySelector('.boot-ring-v249'),r=ring.getBoundingClientRect(),s=getComputedStyle(ring);return {display:getComputedStyle(n).display,label:n.textContent.trim(),animation:s.animationName,center:[r.x+r.width/2,r.y+r.height/2],viewport:[innerWidth,innerHeight],chapterLoader:getComputedStyle(document.getElementById('loadingScreen')).display};});
+  assert.equal(spinner.display,'grid');assert.equal(spinner.label,'Loading');assert.equal(spinner.animation,'boot-spin-v249');assert.ok(Math.abs(spinner.center[0]-spinner.viewport[0]/2)<1&&Math.abs(spinner.center[1]-spinner.viewport[1]/2)<25);assert.equal(spinner.chapterLoader,'none');
+  await p.screenshot({path:dir+'/v249-title-waiting.png'});
+  await p.emulateMedia({reducedMotion:'reduce'});assert.equal(await p.locator('#titleBootV249 .boot-ring-v249').evaluate(e=>getComputedStyle(e).animationName),'none');await p.emulateMedia({reducedMotion:'no-preference'});pending.spinner=spinner;
  }finally{releaseTexture();}
  const q=()=>p.evaluate(()=>window.__PINEWOOD_TITLE_V235_QA__.state());
  const titleReady=()=>p.waitForFunction(()=>{const s=window.__PINEWOOD_TITLE_V235_QA__?.state();return s?.stage==='ready'&&s.scene?.ready&&s.scene.frameCount>0&&!s.menuInert;},null,{timeout:150000});
  await titleReady();await p.waitForFunction(()=>!!window.__PINEWOOD_V70_BRIDGE__,null,{timeout:180000});
  const revealed=await p.evaluate(()=>({stage:document.getElementById('titleScreen').dataset.titleStageV243,busy:document.getElementById('titleScreen').getAttribute('aria-busy'),menu:getComputedStyle(document.getElementById('menu')).visibility,room:getComputedStyle(document.getElementById('titleRoomV235')).visibility,font:[...document.fonts].filter(f=>f.family.includes('Pinewood VCR OSD')).map(f=>f.status)}));
- assert.equal(revealed.stage,'ready');assert.equal(revealed.busy,'false');assert.equal(revealed.menu,'visible');assert.equal(revealed.room,'visible');assert.ok(revealed.font.includes('loaded'));
+ assert.equal(await p.locator('#titleBootV249').evaluate(e=>getComputedStyle(e).display),'none');assert.equal(revealed.stage,'ready');assert.equal(revealed.busy,'false');assert.equal(revealed.menu,'visible');assert.equal(revealed.room,'visible');assert.ok(revealed.font.includes('loaded'));
  console.log('V243_TITLE_ATOMIC_REVEAL '+JSON.stringify({pending,revealed}));
  const a=await q();assert.deepEqual(a.scene.render,[480,270]);assert.equal(a.canvas,1);assert.equal(a.scene.eyes,2);assert.equal(a.scene.locations.length,4);assert.equal(a.scene.indirectFloor,.38);assert.ok(a.scene.models.filter(m=>m.id==='shelf').every(m=>m.finish.every(f=>f.role==='metal-shelf')));
  const luma=await p.evaluate(()=>window.__PINEWOOD_TITLE_V235_QA__.seek(0));console.log('V235_FRAMEBUFFER '+JSON.stringify({baseline,luma}));assert.ok(luma.every((x,i)=>Math.abs(x-baseline[i])<.25));

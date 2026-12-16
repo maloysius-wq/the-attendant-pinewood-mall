@@ -8,3 +8,13 @@ import {HumanCameraRig} from '../opening/camera-v65.js';
 test('actual camera path plays steps after leaving the sedan and throughout the owner parking-lot walk',()=>{const rig=new HumanCameraRig(),cadence=new StepCadenceV178(),events=[];const duration=18.236;for(let i=0;i<=Math.ceil(duration*60);i++){const pose=rig.sample('owner',i/60,duration,1/60);const e=cadence.update({walking:pose.isWalking,distance:pose.stepDistance,speed:pose.walkSpeed,contacts:pose.stepContactsV200});if(e)events.push(pose.phase);if(pose.phase<.37)assert.equal(pose.isWalking,false);}assert.ok(events.some(p=>p>.5&&p<.75));assert.ok(events.some(p=>p>.85));});
 
 test('cinematic audible contacts share the actual camera stride phase',()=>{const rig=new HumanCameraRig(),audio=new StepCadenceV178();let count=0;for(let i=0;i<900;i++){const pose=rig.sample('entrance',i/60,15,1/60);const e=audio.update({walking:pose.isWalking,distance:pose.stepDistance,speed:pose.walkSpeed,contacts:pose.stepContactsV200});assert.equal(!!e,pose.stepContactsV200>0);if(e)count++;}assert.ok(count>8);});
+
+test('V249 doubles vertical rain velocity without changing density, drift or clock',()=>{
+ const field=rainFieldV178(),before=field.drops.map(d=>({...d}));
+ assert.equal(field.drops.length,1500);assert.ok(before.every(d=>d.speed>=12&&d.speed<30&&d.drift>=.15&&d.drift<1.60));
+ field.advance(.04);assert.ok(Math.abs(field.time-.04)<1e-10);
+ let compared=0;
+ for(let i=0;i<before.length;i++){const b=before[i],a=field.drops[i];if(b.y-b.speed*.04<.06||b.x>56.9||b.z>69.9)continue;
+  assert.ok(Math.abs(b.y-a.y-b.speed*.04)<1e-8);assert.ok(Math.abs(a.z-b.z-b.drift*.25*.04)<1e-8);compared++;
+ }assert.ok(compared>1000);
+});
