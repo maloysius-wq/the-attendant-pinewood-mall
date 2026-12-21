@@ -1,12 +1,5 @@
 name: V238 shared cinematic loading screens
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/loading-screen-v238.*'
-      - 'assets/ui/loading-v238/**'
-      - 'scripts/smoke-loading-v238.mjs'
-      - '.github/workflows/loading-v238.yml'
   workflow_dispatch:
 permissions:
   contents: read

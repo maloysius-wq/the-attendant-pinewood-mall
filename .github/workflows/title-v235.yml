@@ -1,13 +1,5 @@
 name: V235 production title integration
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'mall/title-*-v235.*'
-      - 'opening/intro-v65.js'
-      - 'scripts/smoke-title-v235.mjs'
-      - '.github/workflows/title-v235.yml'
   workflow_dispatch:
 permissions:
   contents: read

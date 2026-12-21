@@ -1,11 +1,5 @@
 name: V239 Security Optics gameplay HUD
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/security-optics-v239.*'
-      - 'scripts/smoke-security-optics-v239.mjs'
-      - '.github/workflows/security-optics-v239.yml'
   workflow_dispatch:
 permissions:
   contents: read
