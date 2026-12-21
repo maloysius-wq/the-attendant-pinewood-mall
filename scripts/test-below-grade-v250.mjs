@@ -7,6 +7,16 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import { patchBelowGradeV250 } from '../mall/below-grade-overhaul-v250.mjs';
+import { restoreChapter1PickupV137 } from '../mall/chapter1-workorder-v137.js';
+import { restoreChapter1StealthPickupsV139 } from '../mall/chapter1-stealth-v139.js';
+import { paceOriginalDecoyBeepV146 } from '../mall/chapter1-decoy-response-v146.mjs';
+import { patchStoryStaffRecognitionV151 } from '../mall/staff-recognition-source-v151.mjs';
+import { patchChapterHandoffVoiceV152 } from '../mall/chapter-handoff-voice-v152.mjs';
+import { patchAttendantSourceV184 } from '../mall/attendant-rules-v184.mjs';
+import { patchAttendantAudioV210 } from '../mall/attendant-audio-rules-v210.mjs';
+import { patchStrideSourceV200 } from '../mall/stride-v200.mjs';
+import { patchDeathSourceV218 } from '../mall/death-rules-v218.mjs';
+import { patchDialogueV247 } from '../mall/dialogue-runtime-v247.mjs';
 
 const PARTS = [
   'bundle2/part-01.txt', 'bundle2/part-02.txt', 'bundle2/part-03.txt',
@@ -101,6 +111,30 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   source = (await loadPatch('patches/pcas-voice-v19.js.txt', 'applyPcasVoiceV19'))(source, voiceManifest);
   source = (await loadPatch('patches/chapter1-pcas-escalation-v20.js.txt', 'applyChapter1PcasEscalationV20'))(source);
   source = (await loadPatch('patches/chapter2-below-grade-v21.js.txt', 'applyChapter2BelowGradeV21'))(source);
+  source = (await loadPatch('patches/chapter3-eyes-security-v22.js.txt', 'applyChapter3EyesSecurityV22'))(source);
+  source = (await loadPatch('patches/chapter3-east-wing-handoff-v22b.js.txt', 'applyChapter3EastWingHandoffV22B'))(source);
+  source = (await loadPatch('patches/chapter3-security-readability-v22c.js.txt', 'applyChapter3SecurityReadabilityV22C'))(source);
+  source = (await loadPatch('patches/chapter3-security-readability-v22d.js.txt', 'applyChapter3SecurityReadabilityV22D'))(source);
+  source = (await loadPatch('patches/chapter4-east-wing-v23.js.txt', 'applyChapter4EastWingV23'))(source);
+  source = (await loadPatch('patches/chapter4-east-wing-readability-v23b.js.txt', 'applyChapter4EastWingReadabilityV23B'))(source);
+  source = (await loadPatch('patches/chapter5-accountability-v24.js.txt', 'applyChapter5AccountabilityV24'))(source);
+  source = (await loadPatch('patches/chapter6-last-shift-v25.js.txt', 'applyChapter6LastShiftV25'))(source);
+  source = (await loadPatch('patches/production-readability-v26.js.txt', 'applyProductionReadabilityV26'))(source);
+  source = (await loadPatch('patches/freight-elevator-reliability-v28.js.txt', 'applyFreightElevatorReliabilityV28'))(source);
+  source = (await loadPatch('patches/arcade-rebuild-v30.js.txt', 'applyArcadeRebuildV30'))(source);
+  const charManifest = JSON.parse(await readFile('assets/audio/characters/manifest.json', 'utf8'));
+  source = (await loadPatch('patches/audio-direction-v27.js.txt', 'applyAudioDirectionV27'))(source, charManifest);
+  source = (await loadPatch('patches/unified-mall-v70.js.txt', 'applyUnifiedMallV70'))(source);
+  source = restoreChapter1PickupV137(source);
+  source = restoreChapter1StealthPickupsV139(source);
+  source = paceOriginalDecoyBeepV146(source);
+  source = patchStoryStaffRecognitionV151(source);
+  source = patchChapterHandoffVoiceV152(source);
+  source = patchAttendantSourceV184(source);
+  source = patchAttendantAudioV210(source);
+  source = patchStrideSourceV200(source);
+  source = patchDeathSourceV218(source);
+  source = patchDialogueV247(source);
   source = patchBelowGradeV250(source);
 
   assert.ok(source.includes('window.__PINEWOOD_CH2_V250__={version:250'));
