@@ -17,6 +17,7 @@ import { patchAttendantAudioV210 } from '../mall/attendant-audio-rules-v210.mjs'
 import { patchStrideSourceV200 } from '../mall/stride-v200.mjs';
 import { patchDeathSourceV218 } from '../mall/death-rules-v218.mjs';
 import { patchDialogueV247 } from '../mall/dialogue-runtime-v247.mjs';
+import { constructPhysicalShell } from '../mall/physical-shell-v67.mjs';
 
 const PARTS = [
   'bundle2/part-01.txt', 'bundle2/part-02.txt', 'bundle2/part-03.txt',
@@ -210,4 +211,44 @@ test('V253 below-grade-scene parses cleanly, uses only existing local assets, an
   assert.ok(runtimeV70.includes('LEGACY_DROP_CH2_V253'), 'story-runtime-v70 must drop legacy ch2 setpieces');
   assert.ok(runtimeV70.includes('state.water.visible=false'), 'story-runtime-v70 must hide legacy flat blue water');
   assert.ok(runtimeV70.includes("minX:15.75,maxX:16.35,minZ:-102.0,maxZ:-82.0"), 'floodBlocker must span full flooded_walk west opening');
+
+  // V255 strict checks: matching shell material, all 5 blue props + colliders disabled, Box3 clamping
+  assert.ok(sceneSrc.includes("getObjectByName('freight_b1_x_16_-116')"), 'closure walls must reuse live B1 shell wall material');
+  for (const id of ['relay_d_equipment', 'relay_e_equipment', 'feeder_equipment', 'service_floor_panel', 'service_wall_panel']) {
+    assert.ok(sceneSrc.includes(id), `must hide blue sci-fi prop and collider: ${id}`);
+  }
+  assert.ok(!sceneSrc.includes('RESTORE ORDER'), 'must not include over-expositioned worker tutorial text');
+  assert.ok(!sceneSrc.includes('SWITCHGEAR   |   LIFT'), 'must not include floating mid-room stencil');
+
+  // Verify every lintel stencil in LINTEL_STENCILS sits cleanly on a real B1 lintel wall face
+  const shell = constructPhysicalShell({ level: 'B1', chapter: 2 });
+  const wallsById = new Map(shell.walls.map(w => [w.id, w]));
+  const stencilMatches = [...sceneSrc.matchAll(/\{\s*wallId:\s*'([^']+)',\s*x:\s*([-\d.]+),\s*yOff:\s*([-\d.]+),\s*z:\s*([-\d.]+),/g)];
+  assert.ok(stencilMatches.length >= 5, 'expected lintel stencils');
+  for (const [, wallId, xs, yOffs, zs] of stencilMatches) {
+    const w = wallsById.get(wallId);
+    assert.ok(w, `stencil references missing B1 wall: ${wallId}`);
+    const x = Number(xs), y = shell.y + Number(yOffs), z = Number(zs);
+    const faceDist = Math.abs((w.axis === 'x' ? x : z) - w.at) - w.thickness / 2;
+    assert.ok(faceDist >= 0.005 && faceDist <= 0.03, `stencil on ${wallId} must sit ~1cm proud of face (got ${faceDist.toFixed(4)}m)`);
+    const spanCoord = w.axis === 'x' ? z : x;
+    assert.ok(spanCoord >= w.start && spanCoord <= w.end, `stencil on ${wallId} out of horizontal span`);
+    assert.ok(y >= w.bottom + 0.15 && y <= w.top - 0.15, `stencil on ${wallId} out of vertical span`);
+  }
+
+  // Verify all 4 mounted B1 switches/breakers sit proud of their real wall inner face
+  const mounts = [
+    ['Relay D', 'relay_d_x_-37_-102', -36.81, 0.07, 1],
+    ['Relay E', 'relay_e_z_-102_-20', -101.81, 0.07, 1],
+    ['Feeder 4', 'feeder_room_z_-102_-2', -101.79, 0.09, 1],
+    ['Sump 2', 'basement_south_-43.00', -68.32, 0.09, -1]
+  ];
+  for (const [label, wallId, pos, halfDepth, dir] of mounts) {
+    const w = wallsById.get(wallId);
+    assert.ok(w, `missing wall ${wallId} for ${label}`);
+    const innerFace = w.at + dir * (w.thickness / 2);
+    const backFace = pos - dir * halfDepth;
+    const gap = dir * (backFace - innerFace);
+    assert.ok(gap >= -0.002 && gap <= 0.02, `${label} must sit flush on wall face, not sunk (gap=${gap.toFixed(4)}m)`);
+  }
 });
