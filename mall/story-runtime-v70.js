@@ -7,7 +7,7 @@ import {applyAuthoredCollidersV111} from './authored-colliders-v111.mjs';
 
 const STATE_KEYS=['','ch2V21','ch3V22','ch4V23','ch5V24','ch6V25'];
 const SPECIAL={
-  2:{gavinRoot:[23,-76],water:[24,-94],floodBlocker:[18,-92]},
+  2:{gavinRoot:[23,-76],water:[24,-94],floodBlocker:[18,-92],floodBarrier:[18,-92]},
   3:{luisRoot:[43,-109]},
   5:{eliRoot:[60,-110]}
 };
@@ -123,6 +123,21 @@ export function relocateStoryV70({game,layout,THREE}={}){
    const target=storyTargetV70({chapter,type:u.type||'',id:u.id||'',label:u.label||'',
     controlId:u.controlId||'',index});
    reposition(o,target);
+   if(chapter===2){
+    if(u.type==='breaker'&&u.id==='D'){o.position.set(-36.93,layout.y+.95,-95);o.rotation.y=Math.PI/2;}
+    else if(u.type==='breaker'&&u.id==='E'){o.position.set(-11,layout.y+.95,-101.93);o.rotation.y=0;}
+    else if(u.type==='ch2_control_v21'&&u.controlId==='feeder'){o.position.set(2,layout.y+.65,-101.91);o.rotation.y=0;}
+    else if(u.type==='ch2_control_v21'&&u.controlId==='pump'){o.position.set(-29,layout.y+.65,-68.09);o.rotation.y=Math.PI;}
+    else if(o===game.exitObject){
+     o.position.set(32.0,layout.y,-112.90);
+     o.rotation.y=Math.PI/2;
+     o.scale.set(1,.90,.34);
+     o.updateWorldMatrix(true,true);
+     const lamp=new THREE.Mesh(new THREE.BoxGeometry(.12,.22,.05),new THREE.MeshStandardMaterial({color:0x1b1e20,emissive:0xffb24a,emissiveIntensity:1.2,roughness:.4}));
+     lamp.position.set(33.02,layout.y+1.25,-112.82);
+     root.add(lamp);
+    }
+   }
   });
  }
  for(const [name,point] of Object.entries(SPECIAL[chapter]||{})){
@@ -159,10 +174,15 @@ export function relocateStoryV70({game,layout,THREE}={}){
    owner.scale.x=.45;owner.updateWorldMatrix(true,true);
    const x=owner.position.x,z=owner.position.z;
    Object.assign(c,{minX:x-1.2,maxX:x+1.2,minZ:z-.20,maxZ:z+.20});
+  }else if(chapter===2&&owner===game.exitObject){
+   Object.assign(c,{minX:31.12,maxX:32.88,minZ:-113.08,maxZ:-112.72});
   }
   owned.push(c);
  }
  const shellCollision=layout.colliders.map(c=>({...c,navBlock:true,physicalBlock:true,disabled:false,owner:null}));
+ if(chapter===2&&state?.floodBarrier){
+  state.floodBarrier.rotation.y=Math.PI/2;
+ }
  if(chapter===2&&state?.floodBlocker){
   const c=state.floodBlocker;
   const center=SPECIAL[2].floodBlocker;

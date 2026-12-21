@@ -1,0 +1,144 @@
+/**
+ * V250 Below Grade (Level 2) Spatial, Wall-Mount, Signage & Atmosphere Overhaul.
+ * Fixes floating switches/breakers, clears walkway clutter, adds directional
+ * junction signage & overhead industrial pipes, and applies damp concrete
+ * basement walls/ceiling/fog without altering canonical Chapter 2 progression.
+ */
+export function patchBelowGradeV250(source){
+  const fail=msg=>{throw new Error('Below Grade v250 patch failed: '+msg);};
+  const replaceOnce=(label,needle,replacement)=>{
+    const first=source.indexOf(needle);if(first<0)fail(label+': marker missing');
+    if(source.indexOf(needle,first+needle.length)>=0)fail(label+': marker is not unique');
+    source=source.slice(0,first)+replacement+source.slice(first+needle.length);
+  };
+
+  // 1. Remove random mid-walkway crates and mount Relay E flush on the north end wall (z=-18.38)
+  replaceOnce('Level 2 Relay E wall mount and clear walkway crates',
+    "for(const[id,x,z,r]of[['D',-20.43,-10,Math.PI/2],['E',11.43,-10,-Math.PI/2]]){const b=makeBreaker(new THREE.Vector3(x,.68,z),r,id);world.root.add(b);world.interactables.push(b);}",
+    "for(const[id,x,y,z,r]of[['D',-20.38,.95,-11.0,Math.PI/2],['E',9.0,.95,-18.38,0]]){const b=makeBreaker(new THREE.Vector3(x,y,z),r,id);world.root.add(b);world.interactables.push(b);}"
+  );
+
+  replaceOnce('Level 2 clear mid-walkway cabinet and scattered crates',
+    "const cab=makeCabinet(new THREE.Vector3(-27.55,0,-8.35),Math.PI/2);world.root.add(cab);world.addCollider(-27.55,-8.35,.46,.82,{navBlock:true,owner:cab});world.interactables.push(cab);\n    const dec=makePickup('decoy',new THREE.Vector3(-8,.18,18),'Maintenance Buzzer');",
+    "const cab=makeCabinet(new THREE.Vector3(-27.5,0,-3.86),Math.PI);world.root.add(cab);world.addCollider(-27.5,-3.86,1.0,.7,{navBlock:true,owner:cab});world.interactables.push(cab);\n    const dec=makePickup('decoy',new THREE.Vector3(-7.2,.18,19.2),'Maintenance Buzzer');"
+  );
+
+  replaceOnce('Level 2 replace scattered walkway crates with wall-tucked storage',
+    "// Service props / pipes / crates\n    const crateMat=new THREE.MeshStandardMaterial({color:0x5b4a37,roughness:.94});for(const[x,z]of[[-27,-6],[-25,-8],[-5,22],[25,-10],[15,16]]){const c=addBox(world.root,new THREE.Vector3(x,.45,z),new THREE.Vector3(.9,.9,.9),crateMat,rand(0,TAU));world.addColliderFrom(c,{navBlock:true});}",
+    "// Wall-tucked service storage (walkways kept clear)\n    const crateMat=new THREE.MeshStandardMaterial({color:0x4b3f32,roughness:.94});for(const[x,z]of[[-28.95,-4.15],[-14.95,28.95]]){const c=addBox(world.root,new THREE.Vector3(x,.42,z),new THREE.Vector3(.82,.84,.82),crateMat,0);world.addColliderFrom(c,{navBlock:true});}"
+  );
+
+  // 2. Fix Relay D wall mount, Feeder 4 & Sump 2 wall heights, clear machines from walkways,
+  //    add overhead pipes, directional junction signs, floor drains, and physical flood barrier.
+  replaceOnce('Level 2 Below Grade overhaul helpers and buildBelowGradeV21',
+    "  // Mount Relay D's legacy breaker cabinet on the real X-wall segment at x=-20.50, z=-11.0.\n  const breakerD=world.interactables.find(o=>o.userData?.type==='breaker'&&o.userData?.id==='D');\n  if(breakerD)breakerD.position.z=-11.0;\n  const serviceFloor=new THREE.MeshStandardMaterial({color:0x14181a,roughness:.94,metalness:.015}),waterMat=new THREE.MeshStandardMaterial({color:0x243a40,emissive:0x071116,emissiveIntensity:.32,transparent:true,opacity:.48,roughness:.28,metalness:.12,side:THREE.DoubleSide});\n  const lowFloor=new THREE.Mesh(new THREE.PlaneGeometry(4.35,12.45),serviceFloor);lowFloor.rotation.x=-Math.PI/2;lowFloor.position.set(9,.009,-11.45);world.root.add(lowFloor);\n  const water=new THREE.Mesh(new THREE.PlaneGeometry(4.28,12.25),waterMat);water.rotation.x=-Math.PI/2;water.position.set(9,.035,-11.45);water.userData.chapter2Setpiece='flooded-east-corridor-v21';world.root.add(water);s.water=water;\n  s.floodBlocker=world.addCollider(9,-5.15,4.85,1.12,{navBlock:true,owner:water,pad:.02});\n\n  makeMachineBankV21(world,-26.3,-7.2,Math.PI/2,'loading-compressor-v21');\n  makeMachineBankV21(world,-11.3,24.4,0,'sump-pump-v21');\n  makeMachineBankV21(world,6.0,15.6,Math.PI/2,'service-generator-v21');\n  addPipeRunV21(world,new THREE.Vector3(-11.3,1.05,24.0),new THREE.Vector3(-4.0,1.05,24.0),.085,0x596165);\n  addPipeRunV21(world,new THREE.Vector3(-4.0,1.05,24.0),new THREE.Vector3(-4.0,1.05,18.2),.085,0x596165);\n  addPipeRunV21(world,new THREE.Vector3(9,2.38,-17.0),new THREE.Vector3(9,2.38,-5.6),.07,0x6a5950);\n\n  const feeder=makeServiceControlV21(new THREE.Vector3(-27.0,.08,-10.35),0,'feeder','FEEDER 4','ISOLATION');world.root.add(feeder);world.interactables.push(feeder);s.feederControl=feeder;\n  const pump=makeServiceControlV21(new THREE.Vector3(-8.0,.08,29.35),Math.PI,'pump','SUMP 2','MANUAL RUN');world.root.add(pump);world.interactables.push(pump);s.pumpControl=pump;",
+    `  // Ensure Relay D sits flush on the west corridor wall at x=-20.38, z=-11.0
+  const breakerD=world.interactables.find(o=>o.userData?.type==='breaker'&&o.userData?.id==='D');
+  if(breakerD){breakerD.position.set(-20.38,.95,-11.0);breakerD.rotation.y=Math.PI/2;}
+  const breakerE=world.interactables.find(o=>o.userData?.type==='breaker'&&o.userData?.id==='E');
+  if(breakerE){breakerE.position.set(9.0,.95,-18.38);breakerE.rotation.y=0;}
+
+  // Sub-basement atmosphere: damp concrete walls, dark ceiling, overhead pipes & floor drains
+  applyBasementAtmosphereV250(world);
+
+  const serviceFloor=new THREE.MeshStandardMaterial({color:0x101416,roughness:.95,metalness:.02}),waterMat=new THREE.MeshStandardMaterial({color:0x1c343b,emissive:0x061014,emissiveIntensity:.38,transparent:true,opacity:.62,roughness:.18,metalness:.22,side:THREE.DoubleSide});
+  const lowFloor=new THREE.Mesh(new THREE.PlaneGeometry(4.35,12.45),serviceFloor);lowFloor.rotation.x=-Math.PI/2;lowFloor.position.set(9,.009,-11.45);world.root.add(lowFloor);
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(4.28,12.25),waterMat);water.rotation.x=-Math.PI/2;water.position.set(9,.085,-11.45);water.userData.chapter2Setpiece='flooded-east-corridor-v21';world.root.add(water);s.water=water;
+  s.floodBlocker=world.addCollider(9,-5.15,4.85,1.12,{navBlock:true,owner:water,pad:.02});
+  s.floodBarrier=addFloodBarrierV250(world,9,-5.15);
+
+  // Wall-tucked machinery (walkways and doorways kept completely clear)
+  makeMachineBankV21(world,-28.95,-7.0,Math.PI/2,'loading-compressor-v21');
+  makeMachineBankV21(world,-10.5,28.98,Math.PI,'sump-pump-v21');
+  makeMachineBankV21(world,6.0,17.98,Math.PI,'service-generator-v21');
+
+  // Overhead discharge & electrical conduit runs (high above head height, never blocking rooms)
+  addPipeRunV21(world,new THREE.Vector3(-27.0,1.51,-10.38),new THREE.Vector3(-27.0,2.62,-10.38),.032,0x736954);
+  addPipeRunV21(world,new THREE.Vector3(-27.0,2.62,-10.38),new THREE.Vector3(-20.4,2.62,-10.38),.032,0x736954);
+  addPipeRunV21(world,new THREE.Vector3(-20.4,1.45,-11.0),new THREE.Vector3(-20.4,2.62,-11.0),.03,0x736954);
+  addPipeRunV21(world,new THREE.Vector3(-8.0,1.51,29.38),new THREE.Vector3(-8.0,2.62,29.38),.032,0x596165);
+  addPipeRunV21(world,new THREE.Vector3(-10.5,1.36,29.02),new THREE.Vector3(-10.5,2.52,29.02),.075,0x596165);
+  addPipeRunV21(world,new THREE.Vector3(-10.5,2.52,29.02),new THREE.Vector3(-7.0,2.52,16.0),.075,0x596165);
+  addPipeRunV21(world,new THREE.Vector3(9,2.44,-18.2),new THREE.Vector3(9,2.44,1.8),.075,0x6a5950);
+  addPipeRunV21(world,new THREE.Vector3(-23.5,2.54,-1.8),new THREE.Vector3(23.5,2.54,-1.8),.065,0x4c5457);
+  addPipeRunV21(world,new THREE.Vector3(-23.5,2.64,1.8),new THREE.Vector3(20.5,2.64,1.8),.055,0x5a5047);
+  addPipeRunV21(world,new THREE.Vector3(9.0,1.45,-18.38),new THREE.Vector3(9.0,2.44,-18.38),.03,0x736954);
+
+  // Grated floor drains in Sump Maintenance and Flooded East Corridor
+  addFloorDrainV250(world,-10.5,27.5);
+  addFloorDrainV250(world,9.0,-16.8);
+
+  // Wall-mounted controls at chest height (flush against concrete walls)
+  const feeder=makeServiceControlV21(new THREE.Vector3(-27.0,.65,-10.36),0,'feeder','FEEDER 4','ISOLATION');world.root.add(feeder);world.interactables.push(feeder);s.feederControl=feeder;
+  const pump=makeServiceControlV21(new THREE.Vector3(-8.0,.65,29.36),Math.PI,'pump','SUMP 2','MANUAL RUN');world.root.add(pump);world.interactables.push(pump);s.pumpControl=pump;
+
+  // Directional basement signage so every wing & objective is immediately readable
+  addBasementSignageV250(world);`
+  );
+
+  // 3. Lower flood barrier when Sump 2 finishes draining + keep water drain animation aligned with B1 floor
+  replaceOnce('Level 2 drain water and lower flood barrier',
+    "if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.035-t*.18;s.water.material.opacity=.48*(1-t*.82);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;",
+    "if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.085-t*.14;s.water.material.opacity=.62*(1-t*.85);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;if(s.floodBarrier)s.floodBarrier.visible=false;"
+  );
+
+  // 4. Inject V250 helper functions right before buildBelowGradeV21
+  replaceOnce('Insert V250 basement atmosphere, signage, drain and barrier helpers',
+    "async function buildBelowGradeV21(world){",
+`function addBasementSignV250(world,x,y,z,rotY,title,sub='',accent='#b89a48'){
+  const tex=makeCanvasTexture((ctx,c)=>{
+    ctx.fillStyle='#1c2120';ctx.fillRect(0,0,c.width,c.height);
+    ctx.strokeStyle=accent;ctx.lineWidth=10;ctx.strokeRect(10,10,c.width-20,c.height-20);
+    ctx.fillStyle='#d9d4c3';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='900 44px Arial';ctx.fillText(title,c.width/2,sub?98:128);
+    if(sub){ctx.fillStyle=accent;ctx.font='700 28px Arial';ctx.fillText(sub,c.width/2,172);}
+  },512,256);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.72),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
+  sign.position.set(x,y,z);sign.rotation.y=rotY;sign.userData.chapter2Setpiece='basement-sign-v250';world.root.add(sign);
+  return sign;
+}
+function addFloorDrainV250(world,x,z){
+  const g=new THREE.Group();g.position.set(x,.012,z);g.userData.chapter2Setpiece='floor-drain-v250';
+  const rim=new THREE.MeshStandardMaterial({color:0x1b1e20,roughness:.75,metalness:.45});
+  addBox(g,new THREE.Vector3(0,0,0),new THREE.Vector3(.92,.015,.92),rim);
+  const slotMat=new THREE.MeshStandardMaterial({color:0x070809,roughness:.95});
+  for(let i=-3;i<=3;i++)addBox(g,new THREE.Vector3(i*.11,.009,0),new THREE.Vector3(.05,.006,.76),slotMat);
+  world.root.add(g);return g;
+}
+function addFloodBarrierV250(world,x,z){
+  const g=new THREE.Group();g.position.set(x,0,z);g.userData.chapter2Setpiece='flood-barrier-v250';
+  const postMat=new THREE.MeshStandardMaterial({color:0x8c7028,roughness:.62,metalness:.25});
+  for(const sx of [-1.75,1.75])addBox(g,new THREE.Vector3(sx,.52,0),new THREE.Vector3(.12,1.04,.12),postMat);
+  const tex=makeCanvasTexture((ctx,c)=>{
+    ctx.fillStyle='#b89432';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#191b1a';
+    for(let px=-64;px<c.width+64;px+=64){ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px+32,0);ctx.lineTo(px-10,c.height);ctx.lineTo(px-42,c.height);ctx.closePath();ctx.fill();}
+  },512,128);
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(3.65,.22,.06),new THREE.MeshStandardMaterial({map:tex,roughness:.65}));
+  rail.position.set(0,.82,0);g.add(rail);
+  const bSign=addBasementSignV250(world,0,1.52,.06,0,'FLOODED CORRIDOR','START SUMP 2 IN MAINTENANCE','#d19d38');
+  g.add(bSign);
+  world.root.add(g);return g;
+}
+function applyBasementAtmosphereV250(world){
+  const wallTex=productionWallTextureV26(1);wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping;
+  const wallMat=new THREE.MeshStandardMaterial({map:wallTex,color:0xcad2ce,roughness:.96,metalness:.02});
+  for(const m of world.wallMeshes||[]){m.material=wallMat;}
+  if(world.scene?.fog){world.scene.fog.color.setHex(0x090d0c);world.scene.fog.density=Math.max(world.scene.fog.density||.035,.044);}
+}
+function addBasementSignageV250(world){
+  addBasementSignV250(world,-2.2,1.95,-2.42,0,'<-- LOADING (FEEDER 4)','RELAY D WEST HALL');
+  addBasementSignV250(world,2.2,1.95,-2.42,0,'EAST LOW CORRIDOR -->','SECURITY & RELAY E');
+  addBasementSignV250(world,-16.0,1.95,2.42,Math.PI,'MAINTENANCE (SUMP 2)','SOUTH CORRIDOR');
+  addBasementSignV250(world,-15.58,1.95,-6.0,-Math.PI/2,'<-- LOADING BAY','ISOLATE FEEDER 4');
+  addBasementSignV250(world,-20.42,1.88,-11.0,Math.PI/2,'RELAY D','REQUIRES FEEDER 4 OFF');
+  addBasementSignV250(world,-4.5,1.95,18.42,Math.PI,'MAINTENANCE','SUMP 2 PUMP ROOM');
+  addBasementSignV250(world,19.58,1.95,-4.5,Math.PI/2,'PINEWOOD SECURITY','RESTRICTED ACCESS');
+  addBasementSignV250(world,21.42,1.95,15.5,-Math.PI/2,'NORTH SERVICE LIFT','REQUIRES KEYCARD & POWER');
+}
+window.__PINEWOOD_CH2_V250__={version:250,wallMountedControls:true,clearWalkways:true,basementAtmosphere:true,junctionSignage:true,physicalFloodBarrier:true};
+
+async function buildBelowGradeV21(world){`
+  );
+
+  return source;
+}

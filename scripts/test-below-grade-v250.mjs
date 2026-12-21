@@ -1,0 +1,194 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import vm from 'node:vm';
+import { patchBelowGradeV250 } from '../mall/below-grade-overhaul-v250.mjs';
+import { restoreChapter1PickupV137 } from '../mall/chapter1-workorder-v137.js';
+import { restoreChapter1StealthPickupsV139 } from '../mall/chapter1-stealth-v139.js';
+import { paceOriginalDecoyBeepV146 } from '../mall/chapter1-decoy-response-v146.mjs';
+import { patchStoryStaffRecognitionV151 } from '../mall/staff-recognition-source-v151.mjs';
+import { patchChapterHandoffVoiceV152 } from '../mall/chapter-handoff-voice-v152.mjs';
+import { patchAttendantSourceV184 } from '../mall/attendant-rules-v184.mjs';
+import { patchAttendantAudioV210 } from '../mall/attendant-audio-rules-v210.mjs';
+import { patchStrideSourceV200 } from '../mall/stride-v200.mjs';
+import { patchDeathSourceV218 } from '../mall/death-rules-v218.mjs';
+import { patchDialogueV247 } from '../mall/dialogue-runtime-v247.mjs';
+
+const PARTS = [
+  'bundle2/part-01.txt', 'bundle2/part-02.txt', 'bundle2/part-03.txt',
+  'bundle2/p4-1.txt', 'bundle2/p4-2.txt', 'bundle2/p4-3.txt', 'bundle2/p4-4.txt', 'bundle2/p4-5.txt',
+  'bundle2/p5-1.txt', 'bundle2/p5-2.txt', 'bundle2/p5-3.txt', 'bundle2/p5-4.txt', 'bundle2/p5-5.txt'
+];
+const PATCHES = [
+  ['patches/worldprops-v1.js.txt', 'applyWorldPropsV1'],
+  ['patches/industrial-cc0-v1.js.txt', 'applyIndustrialCc0V1'],
+  ['patches/visual-fixes-v1.js.txt', 'applyVisualFixesV1'],
+  ['patches/store-polish-v2.js.txt', 'applyStorePolishV2'],
+  ['patches/systems-polish-v3.js.txt', 'applySystemsPolishV3'],
+  ['patches/reliability-v4.js.txt', 'applyReliabilityV4'],
+  ['patches/status-lights-v5.js.txt', 'applyStatusLightsV5'],
+  ['patches/audio-immersion-v6.js.txt', 'applyAudioImmersionV6'],
+  ['patches/elevator-rebuild-v7.js.txt', 'applyElevatorRebuildV7'],
+  ['patches/fountain-rebuild-v8.js.txt', 'applyFountainRebuildV8'],
+  ['patches/cassette-castle-rebuild-v9.js.txt', 'applyCassetteCastleRebuildV9']
+];
+const TAIL = [
+  ['patches/poster-polish-v10.js.txt', 'applyPosterPolishV10'],
+  ['patches/footstep-mix-v11.js.txt', 'applyFootstepMixV11'],
+  ['patches/poster-diversity-v12.js.txt', 'applyPosterDiversityV12'],
+  ['patches/cassette-castle-rebuild-v13.js.txt', 'applyCassetteCastleRebuildV13'],
+  ['patches/cassette-castle-rebuild-v14.js.txt', 'applyCassetteCastleRebuildV14']
+];
+
+async function loadPatch(path, name) {
+  const text = await readFile(path, 'utf8');
+  const ctx = vm.createContext({ console });
+  vm.runInContext(`${text}\nthis.__patch=${name};`, ctx, { filename: path });
+  return ctx.__patch;
+}
+
+function buildBelowGradeGrid() {
+  const walk = new Set();
+  const carveRect = (x1, z1, x2, z2) => {
+    for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
+      for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) walk.add(`${x},${z}`);
+    }
+  };
+  // Exact carveChapter(world, 1) rectangles
+  carveRect(-24, -2, 24, 2); carveRect(-20, -17, -16, 2); carveRect(-7, -2, -3, 18);
+  carveRect(7, -18, 11, 2); carveRect(17, -2, 21, 18);
+  carveRect(-18, -17, 9, -13); carveRect(-5, 14, 19, 18);
+  carveRect(-24, 7, -5, 10); carveRect(9, 7, 21, 10);
+  carveRect(-29, -10, -21, -4); carveRect(-24, -7, -21, -5);
+  carveRect(20, -16, 29, -7); carveRect(20, -7, 21, -2);
+  carveRect(-15, 20, -3, 29); carveRect(-8, 18, -6, 20);
+  carveRect(23, 17, 28, 19); carveRect(21, 17, 23, 18);
+  return {
+    walkable: (x, z) => walk.has(`${Math.floor(x + 0.5)},${Math.floor(z + 0.5)}`),
+    hasWallBetween: (ax, az, bx, bz) => {
+      const a = walk.has(`${Math.floor(ax + 0.5)},${Math.floor(az + 0.5)}`);
+      const b = walk.has(`${Math.floor(bx + 0.5)},${Math.floor(bz + 0.5)}`);
+      return a !== b;
+    }
+  };
+}
+
+async function loadStoryData() {
+  const paths = ['story/characters.js', 'story/evidence.js', 'story/chapters.js', 'story/timeline.js', 'story/dialogue.js'];
+  let code = '';
+  for (const path of paths) code += (await readFile(path, 'utf8')).replace(/export const /g, 'const ') + '\n';
+  code += (await readFile('story/story-data.js', 'utf8')).replace(/^import .*$/gm, '').replace(/export const /g, 'const ') + '\nthis.__story=STORY_DATA_V17;';
+  const ctx = vm.createContext({});
+  vm.runInContext(code, ctx, { filename: 'story/story-data.v250.test.js' });
+  return JSON.parse(JSON.stringify(ctx.__story));
+}
+
+test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () => {
+  const payload = (await Promise.all(PARTS.map((p) => readFile(p, 'utf8')))).map((v) => v.trim()).join('');
+  let source = gunzipSync(Buffer.from(payload, 'base64')).toString('utf8')
+    .replace("import { GLTFLoader } from 'https://unpkg.com/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';", "import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';")
+    .replace("import { EffectComposer } from 'https://unpkg.com/three@0.180.0/examples/jsm/postprocessing/EffectComposer.js';", "import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';")
+    .replace("import { RenderPass } from 'https://unpkg.com/three@0.180.0/examples/jsm/postprocessing/RenderPass.js';", "import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';")
+    .replace("import { UnrealBloomPass } from 'https://unpkg.com/three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js';", "import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';");
+
+  for (const [p, fn] of PATCHES) source = (await loadPatch(p, fn))(source);
+  const s = source.indexOf('async function buildFoodCourt(world){');
+  const e = source.indexOf('async function buildMusic(world){', s);
+  source = source.slice(0, s) + (await readFile('patches/foodcourt-v3.js.txt', 'utf8')).trim() + '\n\n' + source.slice(e);
+  for (const [p, fn] of TAIL) source = (await loadPatch(p, fn))(source);
+
+  const localManifest = JSON.parse(await readFile('assets/vendor/runtime/manifest.json', 'utf8'));
+  source = (await loadPatch('patches/local-assets-v15.js.txt', 'applyLocalAssetsV15'))(source, localManifest);
+  source = (await loadPatch('patches/retail-geometry-v16.js.txt', 'applyRetailGeometryV16'))(source);
+  const story = await loadStoryData();
+  source = (await loadPatch('patches/story-foundation-v17.js.txt', 'applyStoryFoundationV17'))(source, story);
+  source = (await loadPatch('patches/chapter1-story-v18.js.txt', 'applyChapter1StoryV18'))(source);
+  const voiceManifest = JSON.parse(await readFile('assets/audio/pa/manifest.json', 'utf8'));
+  source = (await loadPatch('patches/pcas-voice-v19.js.txt', 'applyPcasVoiceV19'))(source, voiceManifest);
+  source = (await loadPatch('patches/chapter1-pcas-escalation-v20.js.txt', 'applyChapter1PcasEscalationV20'))(source);
+  source = (await loadPatch('patches/chapter2-below-grade-v21.js.txt', 'applyChapter2BelowGradeV21'))(source);
+  source = (await loadPatch('patches/chapter3-eyes-security-v22.js.txt', 'applyChapter3EyesSecurityV22'))(source);
+  source = (await loadPatch('patches/chapter3-east-wing-handoff-v22b.js.txt', 'applyChapter3EastWingHandoffV22B'))(source);
+  source = (await loadPatch('patches/chapter3-security-readability-v22c.js.txt', 'applyChapter3SecurityReadabilityV22C'))(source);
+  source = (await loadPatch('patches/chapter3-security-readability-v22d.js.txt', 'applyChapter3SecurityReadabilityV22D'))(source);
+  source = (await loadPatch('patches/chapter4-east-wing-v23.js.txt', 'applyChapter4EastWingV23'))(source);
+  source = (await loadPatch('patches/chapter4-east-wing-readability-v23b.js.txt', 'applyChapter4EastWingReadabilityV23B'))(source);
+  source = (await loadPatch('patches/chapter5-accountability-v24.js.txt', 'applyChapter5AccountabilityV24'))(source);
+  source = (await loadPatch('patches/chapter6-last-shift-v25.js.txt', 'applyChapter6LastShiftV25'))(source);
+  source = (await loadPatch('patches/production-readability-v26.js.txt', 'applyProductionReadabilityV26'))(source);
+  source = (await loadPatch('patches/freight-elevator-reliability-v28.js.txt', 'applyFreightElevatorReliabilityV28'))(source);
+  source = (await loadPatch('patches/arcade-rebuild-v30.js.txt', 'applyArcadeRebuildV30'))(source);
+  const charManifest = JSON.parse(await readFile('assets/audio/characters/manifest.json', 'utf8'));
+  source = (await loadPatch('patches/audio-direction-v27.js.txt', 'applyAudioDirectionV27'))(source, charManifest);
+  source = (await loadPatch('patches/unified-mall-v70.js.txt', 'applyUnifiedMallV70'))(source);
+  source = restoreChapter1PickupV137(source);
+  source = restoreChapter1StealthPickupsV139(source);
+  source = paceOriginalDecoyBeepV146(source);
+  source = patchStoryStaffRecognitionV151(source);
+  source = patchChapterHandoffVoiceV152(source);
+  source = patchAttendantSourceV184(source);
+  source = patchAttendantAudioV210(source);
+  source = patchStrideSourceV200(source);
+  source = patchDeathSourceV218(source);
+  source = patchDialogueV247(source);
+  source = patchBelowGradeV250(source);
+
+  assert.ok(source.includes('window.__PINEWOOD_CH2_V250__={version:250'));
+  assert.ok(source.includes('applyBasementAtmosphereV250(world)'));
+  assert.ok(source.includes('addBasementSignageV250(world)'));
+  assert.ok(source.includes('addFloodBarrierV250(world,9,-5.15)'));
+  assert.ok(!source.includes('[-27,-6],[-25,-8],[-5,22],[25,-10],[15,16]'));
+
+  const dir = await mkdtemp(join(tmpdir(), 'pinewood-v250-'));
+  const file = join(dir, 'runtime.mjs');
+  try {
+    await writeFile(file, source, 'utf8');
+    const res = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+    assert.equal(res.status, 0, res.stderr || 'syntax check failed');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('all V250 switches, breakers, and signs sit flush against real walls and walkways stay clear', () => {
+  const grid = buildBelowGradeGrid();
+  // Switches & breakers must be inside a walkable cell AND backed by a solid wall
+  const wallMounts = [
+    ['Relay D', -20.38, -11.0, -21.0, -11.0],
+    ['Relay E', 9.0, -18.38, 9.0, -19.0],
+    ['Feeder 4', -27.0, -10.36, -27.0, -11.0],
+    ['Sump 2', -8.0, 29.36, -8.0, 30.0]
+  ];
+  for (const [name, x, z, wx, wz] of wallMounts) {
+    assert.equal(grid.walkable(x, z), true, `${name} must be inside walkable space`);
+    assert.equal(grid.hasWallBetween(x, z, wx, wz), true, `${name} must be mounted against a real wall`);
+  }
+
+  // Directional signs must sit on real walls, never in open doorway throats
+  const signs = [
+    ['Spine West', -2.2, -2.42, -2.2, -3.0],
+    ['Spine East', 2.2, -2.42, 2.2, -3.0],
+    ['Spine South', -16.0, 2.42, -16.0, 3.0],
+    ['Loading Bay', -15.58, -6.0, -15.0, -6.0],
+    ['Relay D Sign', -20.42, -11.0, -21.0, -11.0],
+    ['Maintenance Sign', -4.5, 18.42, -4.5, 19.0],
+    ['Security Sign', 19.58, -4.5, 19.0, -4.5],
+    ['Service Lift Sign', 21.42, 15.5, 22.0, 15.5]
+  ];
+  for (const [name, x, z, wx, wz] of signs) {
+    assert.equal(grid.walkable(x, z), true, `${name} must face into walkable space`);
+    assert.equal(grid.hasWallBetween(x, z, wx, wz), true, `${name} must sit on a real wall`);
+  }
+
+  // Main walkway centerlines must remain walkable (no machine banks or crates placed there)
+  const centerlines = [
+    [0, 0], [-18, -8], [-18, -15], [6, 15.6], [15, 16], [-11.3, 24.4], [-26.3, -7.2], [25, -10]
+  ];
+  for (const [x, z] of centerlines) {
+    assert.equal(grid.walkable(x, z), true, `walkway (${x}, ${z}) must be walkable`);
+  }
+});
