@@ -7,7 +7,7 @@ import {applyAuthoredCollidersV111} from './authored-colliders-v111.mjs';
 
 const STATE_KEYS=['','ch2V21','ch3V22','ch4V23','ch5V24','ch6V25'];
 const SPECIAL={
-  2:{gavinRoot:[23,-76],water:[24,-94],floodBlocker:[18,-92],floodBarrier:[18,-92]},
+  2:{gavinRoot:[23,-76],water:[25.5,-92],floodBlocker:[16.05,-92]},
   3:{luisRoot:[43,-109]},
   5:{eliRoot:[60,-110]}
 };
@@ -20,10 +20,20 @@ const RITUAL_CONTROLS_V70={
  ch6_employee_exit_v25:[77.3,-113.9]
 };
 const SETPIECES={
-  2:{'flooded-east-low-corridor-v21':[24,-94]},
+  2:{
+    'flooded-east-low-corridor-v21':[25.5,-92],
+    'flooded-east-corridor-v21':[25.5,-92],
+    'gavin-remains-v21':[23,-76],
+    'gavin-inspection-kit-v21':[22.15,-75.35],
+    'gavin-phone-v21':[22.85,-76.45]
+  },
   3:{'primary-security-cctv-v22':[38,-110],'disconnected-pa-chain-v22':[42,-106],'luis-vhs-station-v22':[43,-108]},
   4:{'tessa-personal-effects-bench-v32':[73,-82]}
 };
+const LEGACY_DROP_CH2_V253=new Set([
+  'loading-compressor-v21','sump-pump-v21','service-generator-v21',
+  'basement-sign-v250','floor-drain-v250','flood-barrier-v250'
+]);
 const isObject=x=>!!x?.isObject3D;
 
 function topChild(root,obj){
@@ -148,6 +158,7 @@ export function relocateStoryV70({game,layout,THREE}={}){
  for(const c of [...root.children]){
   if(moved.has(c))continue;
   const tag=c.userData?.chapter2Setpiece||c.userData?.chapter3Setpiece||c.userData?.chapter4Setpiece||c.userData?.chapter5Setpiece;
+  if(chapter===2&&LEGACY_DROP_CH2_V253.has(tag)){root.remove(c);continue;}
   const named=SETPIECES[chapter]?.[tag];
   if(named)reposition(c,{x:named[0],z:named[1]});
   else if(chapter!==6){
@@ -180,16 +191,13 @@ export function relocateStoryV70({game,layout,THREE}={}){
   owned.push(c);
  }
  const shellCollision=layout.colliders.map(c=>({...c,navBlock:true,physicalBlock:true,disabled:false,owner:null}));
- if(chapter===2&&state?.floodBarrier){
-  state.floodBarrier.rotation.y=Math.PI/2;
- }
  if(chapter===2&&state?.floodBlocker){
   const c=state.floodBlocker;
-  const center=SPECIAL[2].floodBlocker;
-  const width=c.maxX-c.minX,depth=c.maxZ-c.minZ;
-  Object.assign(c,{minX:center[0]-width/2,maxX:center[0]+width/2,
-   minZ:center[1]-depth/2,maxZ:center[1]+depth/2});
+  Object.assign(c,{minX:15.75,maxX:16.35,minZ:-102.0,maxZ:-82.0});
   owned.push(c);
+ }
+ if(chapter===2&&state?.water){
+  state.water.visible=false;
  }
  world.walk=new Set(layout.walk);world.tags=new Map(layout.tags);
  world.colliders=[...shellCollision,...owned];world.navCache.clear();

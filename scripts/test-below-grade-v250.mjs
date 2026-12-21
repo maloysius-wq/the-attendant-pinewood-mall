@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, rm, access } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -191,4 +191,23 @@ test('all V250 switches, breakers, and signs sit flush against real walls and wa
   for (const [x, z] of centerlines) {
     assert.equal(grid.walkable(x, z), true, `walkway (${x}, ${z}) must be walkable`);
   }
+});
+
+test('V253 below-grade-scene parses cleanly, uses only existing local assets, and drops legacy pileup', async () => {
+  const sceneCheck = spawnSync(process.execPath, ['--check', 'mall/below-grade-scene-v253.js'], { encoding: 'utf8' });
+  assert.equal(sceneCheck.status, 0, sceneCheck.stderr || 'below-grade-scene-v253.js syntax check failed');
+
+  const sceneSrc = await readFile('mall/below-grade-scene-v253.js', 'utf8');
+  assert.equal(/https?:\/\//i.test(sceneSrc), false, 'below-grade-scene-v253.js must not contain external URLs');
+
+  const assetRefs = [...sceneSrc.matchAll(/'(assets\/vendor\/[^']+)'/g)].map(m => m[1]);
+  assert.ok(assetRefs.length >= 10, 'expected local texture and GLB asset references');
+  for (const rel of assetRefs) {
+    await access(rel);
+  }
+
+  const runtimeV70 = await readFile('mall/story-runtime-v70.js', 'utf8');
+  assert.ok(runtimeV70.includes('LEGACY_DROP_CH2_V253'), 'story-runtime-v70 must drop legacy ch2 setpieces');
+  assert.ok(runtimeV70.includes('state.water.visible=false'), 'story-runtime-v70 must hide legacy flat blue water');
+  assert.ok(runtimeV70.includes("minX:15.75,maxX:16.35,minZ:-102.0,maxZ:-82.0"), 'floodBlocker must span full flooded_walk west opening');
 });
