@@ -79,7 +79,7 @@ export function patchBelowGradeV250(source){
   // 3. Lower flood barrier when Sump 2 finishes draining + keep water drain animation aligned with B1 floor
   replaceOnce('Level 2 drain water and lower flood barrier',
     "if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.035-t*.18;s.water.material.opacity=.48*(1-t*.82);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;",
-    "if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.085-t*.14;s.water.material.opacity=.62*(1-t*.85);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;if(s.floodBarrier)s.floodBarrier.visible=false;"
+    "this.belowGradeV253?.update?.(dt);if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.085-t*.14;s.water.material.opacity=.62*(1-t*.85);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;if(s.floodBarrier)s.floodBarrier.visible=false;"
   );
 
   // 4. Inject V250 helper functions right before buildBelowGradeV21
