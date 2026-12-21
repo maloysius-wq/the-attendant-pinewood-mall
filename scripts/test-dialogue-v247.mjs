@@ -56,3 +56,22 @@ test('V248 halves current live dialogue gain and PA pulse frequency without reti
  assert.ok(loader.includes("'g.gain.value='+PA_GAME_GAIN_V248"));
  assert.ok(loader.includes("+RENEE_GAME_GAIN_V248+"));
 });
+
+test('V256 mellow formant voice keeps >95% energy below 1.6 kHz and balances speech above squelch',()=>{
+ const rms=xs=>Math.sqrt(xs.reduce((s,x)=>s+x*x,0)/xs.length);
+ for(const prof of ['radio','pa']){
+  const wav=renderRadioWav('Fourteen, Ward on dispatch. Keep moving down the corridor.',5,'v256-tone',prof);
+  const pcm=new Int16Array(wav,44);
+  const s0=Math.round(.45*16000),N=1024;
+  let warm=0,high=0;
+  for(let k=1;k<N/2;k++){
+   const hz=k*16000/N;let re=0,im=0;
+   for(let n=0;n<N;n++){const x=(pcm[s0+n]/32768)*(.5-.5*Math.cos(2*Math.PI*n/(N-1)));const a=2*Math.PI*k*n/N;re+=x*Math.cos(a);im-=x*Math.sin(a);}
+   const p=re*re+im*im;if(hz<=1600)warm+=p;else if(hz>=2200)high+=p;
+  }
+  assert.ok(warm/(warm+high)>.95,`${prof} voice must stay mellow (<=1.6 kHz)`);
+  const speech=pcm.slice(Math.round(.35*16000),Math.round(4.6*16000));
+  const lead=pcm.slice(Math.round(.04*16000),Math.round(.22*16000));
+  assert.ok(rms(speech)>rms(lead)*1.5,`${prof} speech must sit clearly above lead squelch`);
+ }
+});

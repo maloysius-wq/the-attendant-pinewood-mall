@@ -17,7 +17,7 @@ import {OpeningCinematicSfx} from './cinematic-sfx-v82.js?v=83-door5';
 import {HandheldCheckInPhone} from './phone-v62.js?v=62';
 import {mountFilmLightingV203} from './film-lighting-v203.mjs';
 import {buildCaptionTrack,captionAt} from './caption-sync-v45.js?v=45';
-import {renderRadioWav,radioSpeechWindow,RENEE_FILM_GAIN_V248} from './radio-chatter-v245.mjs?v=248';
+import {renderRadioWav,radioSpeechWindow,RENEE_FILM_GAIN_V248} from './radio-chatter-v245.mjs?v=256';
 import {setIntroLoadingProgressV238} from '../mall/loading-screen-v238.js?v=238';
 const $=id=>document.getElementById(id);
 const query=new URLSearchParams(location.search);
