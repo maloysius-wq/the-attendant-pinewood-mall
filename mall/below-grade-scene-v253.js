@@ -31,9 +31,9 @@ function makeCanvasTex(THREE, draw, w = 512, h = 256) {
 
 function makeHazardStripeTex(THREE) {
   return makeCanvasTex(THREE, (ctx, c) => {
-    ctx.fillStyle = '#c4982b';
+    ctx.fillStyle = '#7d6326';
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = '#181a18';
+    ctx.fillStyle = '#141615';
     for (let px = -64; px < c.width + 64; px += 64) {
       ctx.beginPath();
       ctx.moveTo(px, 0);
@@ -43,145 +43,56 @@ function makeHazardStripeTex(THREE) {
       ctx.closePath();
       ctx.fill();
     }
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    for (let i = 0; i < 40; i++) {
-      ctx.fillRect((i * 73) % c.width, (i * 29) % c.height, 14, 4);
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    for (let i = 0; i < 65; i++) {
+      ctx.fillRect((i * 73) % c.width, (i * 29) % c.height, 18, 5);
     }
   }, 512, 128);
 }
 
-function makeSignMesh(THREE, title, sub, opts = {}) {
-  const w = opts.w ?? 1.9;
-  const h = opts.h ?? 0.85;
-  const accent = opts.accent ?? '#cfa23a';
-  const bg = opts.bg ?? '#181e1d';
+/**
+ * Painted/stenciled lettering directly on the concrete wall — transparent background,
+ * distressed weathered paint, no modern sign box or border.
+ */
+function makeWallStencil(THREE, lines, opts = {}) {
+  const w = opts.w ?? 2.2;
+  const h = opts.h ?? 0.65;
+  const color = opts.color ?? 'rgba(206, 198, 174, 0.78)';
+  const subColor = opts.subColor ?? 'rgba(186, 152, 86, 0.72)';
   const tex = makeCanvasTex(THREE, (ctx, c) => {
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = accent;
-    ctx.lineWidth = 12;
-    ctx.strokeRect(10, 10, c.width - 20, c.height - 20);
-    // Subtle grime streaks
-    ctx.fillStyle = 'rgba(0,0,0,0.18)';
-    for (let x = 24; x < c.width - 24; x += 48) {
-      ctx.fillRect(x, 12, 10, (x * 13) % 45 + 15);
-    }
-    ctx.fillStyle = '#e6e1cf';
-    ctx.textAlign = 'center';
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.textAlign = opts.align ?? 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `900 ${opts.titleSize ?? 48}px Arial, sans-serif`;
-    ctx.fillText(title, c.width / 2, sub ? c.height * 0.40 : c.height * 0.50);
-    if (sub) {
-      ctx.fillStyle = accent;
-      ctx.font = `700 ${opts.subSize ?? 28}px Arial, sans-serif`;
-      ctx.fillText(sub, c.width / 2, c.height * 0.72);
+    const x = opts.align === 'left' ? 28 : c.width / 2;
+    const step = c.height / (lines.length + 0.6);
+    lines.forEach((line, i) => {
+      const y = step * (i + 0.8);
+      const isMain = i === 0;
+      ctx.fillStyle = isMain ? color : subColor;
+      ctx.font = isMain
+        ? `700 ${opts.mainPx ?? 56}px "Courier New", Consolas, monospace`
+        : `700 ${opts.subPx ?? 32}px "Courier New", Consolas, monospace`;
+      ctx.fillText(line, x, y);
+    });
+    // Subtle weathering scratches across the stencil paint
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    for (let i = 0; i < 90; i++) {
+      ctx.fillRect((i * 97) % c.width, (i * 43) % c.height, 8 + (i % 14), 3);
     }
-  }, 768, 320);
+    ctx.globalCompositeOperation = 'source-over';
+  }, opts.cw ?? 768, opts.ch ?? 256);
 
-  const backing = new THREE.Mesh(
-    new THREE.BoxGeometry(w + 0.08, h + 0.08, 0.05),
-    new THREE.MeshStandardMaterial({ color: 0x161918, roughness: 0.78, metalness: 0.35 })
-  );
-  const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide })
-  );
-  face.position.z = 0.028;
-  const g = new THREE.Group();
-  g.add(backing, face);
-  return { group: g, tex };
-}
-
-function makeShiftMapBoard(THREE) {
-  const tex = makeCanvasTex(THREE, (ctx, c) => {
-    ctx.fillStyle = '#141b1a';
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = '#c89e3c';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(12, 12, c.width - 24, c.height - 24);
-
-    // Header bar
-    ctx.fillStyle = '#c89e3c';
-    ctx.fillRect(22, 22, c.width - 44, 68);
-    ctx.fillStyle = '#111514';
-    ctx.font = '900 38px Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('B1 UTILITY LEVEL  -  SHIFT PROCEDURE', c.width / 2, 56);
-
-    // Mini floor-plan diagram (left side)
-    const mapX = 48, mapY = 122, mapW = 390, mapH = 350;
-    ctx.fillStyle = '#0d1312';
-    ctx.fillRect(mapX, mapY, mapW, mapH);
-    ctx.strokeStyle = '#3b4d49';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(mapX, mapY, mapW, mapH);
-
-    const drawRoom = (x, y, w, h, fill, label, sub = '') => {
-      ctx.fillStyle = fill;
-      ctx.fillRect(mapX + x, mapY + y, w, h);
-      ctx.strokeStyle = '#738d86';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(mapX + x, mapY + y, w, h);
-      ctx.fillStyle = '#e8e5d8';
-      ctx.font = '700 13px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(label, mapX + x + w / 2, mapY + y + h / 2 - (sub ? 7 : 0));
-      if (sub) {
-        ctx.fillStyle = '#cfa23a';
-        ctx.font = '700 11px Arial, sans-serif';
-        ctx.fillText(sub, mapX + x + w / 2, mapY + y + h / 2 + 10);
-      }
-    };
-
-    // North top: freight_b1 + b1_stair
-    drawRoom(255, 22, 58, 46, '#273634', 'FREIGHT', 'YOU');
-    drawRoom(318, 22, 52, 46, '#3a2b1d', 'LIFT', 'EXIT');
-    // Cross corridor
-    drawRoom(20, 68, 350, 34, '#24302e', 'CROSS-CORRIDOR');
-    // South rooms
-    drawRoom(20, 102, 84, 108, '#362d1f', 'RELAY D', 'STEP 2');
-    drawRoom(104, 102, 86, 108, '#362d1f', 'RELAY E', 'STEP 4');
-    drawRoom(190, 102, 46, 108, '#3e291c', 'FDR 4', 'STEP 1');
-    drawRoom(236, 102, 34, 218, '#24302e', 'SPINE');
-    drawRoom(270, 102, 100, 108, '#1a3842', 'FLOODED', 'DRAIN');
-    drawRoom(20, 210, 84, 110, '#1f3638', 'SUMP 2', 'STEP 3');
-    drawRoom(270, 210, 100, 110, '#3d2420', 'GAVIN', 'KEYCARD');
-
-    // Step list (right side)
-    ctx.textAlign = 'left';
-    const steps = [
-      ['1. ISOLATE FEEDER 4', 'Feeder Room (center-west, off spine)'],
-      ['2. RESTORE RELAY D', 'Far-west Switch Room (yellow conduit)'],
-      ['3. START SUMP 2 PUMP', 'SW Pump Room (south of Relay D)'],
-      ['4. RESTORE RELAY E', 'Mid-west Switch Room (second relay)'],
-      ['5. CROSS EAST WALK', 'Wait 9s drain -> Gavin -> Keycard'],
-      ['6. NORTH SERVICE LIFT', 'Unlock NE lift to Pinewood Security']
-    ];
-    let sy = 148;
-    for (const [h, d] of steps) {
-      ctx.fillStyle = '#e6c263';
-      ctx.font = '900 24px Arial, sans-serif';
-      ctx.fillText(h, 468, sy);
-      ctx.fillStyle = '#c8cfc9';
-      ctx.font = '600 18px Arial, sans-serif';
-      ctx.fillText(d, 488, sy + 26);
-      sy += 56;
-    }
-  }, 1024, 512);
-
-  const backing = new THREE.Mesh(
-    new THREE.BoxGeometry(3.48, 1.78, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x161b1a, roughness: 0.72, metalness: 0.35 })
-  );
-  const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.34, 1.66),
-    new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide })
-  );
-  face.position.z = 0.044;
-  const g = new THREE.Group();
-  g.add(backing, face);
-  return { group: g, tex };
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    side: THREE.FrontSide
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  return { mesh, tex, mat };
 }
 
 function createFloodwaterShader(THREE, yFloor) {
@@ -202,9 +113,9 @@ function createFloodwaterShader(THREE, yFloor) {
       varying float vWave;
       void main() {
         vec3 p = position;
-        float w1 = sin(p.x * 1.15 + uTime * 1.35) * 0.008;
-        float w2 = cos(p.y * 1.45 - uTime * 1.10) * 0.007;
-        float w3 = sin((p.x + p.y) * 0.85 + uTime * 1.85) * 0.005;
+        float w1 = sin(p.x * 1.15 + uTime * 1.25) * 0.007;
+        float w2 = cos(p.y * 1.45 - uTime * 1.05) * 0.006;
+        float w3 = sin((p.x + p.y) * 0.85 + uTime * 1.65) * 0.004;
         float amp = max(0.0, 1.0 - uDrain * 0.85);
         p.z += (w1 + w2 + w3) * amp;
         vec4 wp = modelMatrix * vec4(p, 1.0);
@@ -222,63 +133,61 @@ function createFloodwaterShader(THREE, yFloor) {
       varying float vWave;
 
       float causticPattern(vec2 uv, float t) {
-        vec2 p1 = uv * 0.72 + vec2(t * 0.09, -t * 0.07);
-        vec2 p2 = uv * 1.18 + vec2(-t * 0.11, t * 0.08);
-        float c1 = sin(p1.x * 6.2831 + sin(p1.y * 4.5 + t * 0.8));
-        float c2 = cos(p2.y * 6.2831 + cos(p2.x * 5.0 - t * 0.6));
+        vec2 p1 = uv * 0.68 + vec2(t * 0.07, -t * 0.06);
+        vec2 p2 = uv * 1.12 + vec2(-t * 0.09, t * 0.07);
+        float c1 = sin(p1.x * 6.2831 + sin(p1.y * 4.2 + t * 0.7));
+        float c2 = cos(p2.y * 6.2831 + cos(p2.x * 4.8 - t * 0.5));
         return clamp((c1 * c2) * 0.5 + 0.5, 0.0, 1.0);
       }
 
       void main() {
         float c = causticPattern(vWorldXZ, uTime);
-        float ripple = clamp(vWave * 30.0 + 0.5, 0.0, 1.0);
-        vec3 deepCol = vec3(0.035, 0.085, 0.095);
-        vec3 midCol  = vec3(0.075, 0.165, 0.178);
-        vec3 sheenCol = vec3(0.24, 0.37, 0.39);
+        float ripple = clamp(vWave * 28.0 + 0.5, 0.0, 1.0);
+        // Murky dark basement drainage water (dark olive/charcoal, not bright blue)
+        vec3 deepCol = vec3(0.024, 0.036, 0.034);
+        vec3 midCol  = vec3(0.052, 0.072, 0.066);
+        vec3 sheenCol = vec3(0.16, 0.19, 0.17);
 
-        // Edge darkening near room perimeter for believable depth
-        float ex = min(abs(vWorldXZ.x - 16.08), abs(34.92 - vWorldXZ.x));
-        float ez = min(abs(vWorldXZ.y - (-101.92)), abs((-82.08) - vWorldXZ.y));
-        float edge = clamp(min(ex, ez) / 1.8, 0.0, 1.0);
+        float ex = min(abs(vWorldXZ.x - 16.08), abs(34.86 - vWorldXZ.x));
+        float ez = min(abs(vWorldXZ.y - (-101.92)), abs((-82.12) - vWorldXZ.y));
+        float edge = clamp(min(ex, ez) / 1.6, 0.0, 1.0);
 
-        vec3 base = mix(deepCol * 0.65, mix(deepCol, midCol, c * 0.65 + ripple * 0.35), edge);
+        vec3 base = mix(deepCol * 0.65, mix(deepCol, midCol, c * 0.58 + ripple * 0.42), edge);
 
-        // Fresnel grazing reflection
         vec3 V = normalize(cameraPosition - vWorldPos);
         vec3 N = normalize(vec3(
-          sin(vWorldXZ.x * 1.9 + uTime * 1.5) * 0.045,
+          sin(vWorldXZ.x * 1.9 + uTime * 1.4) * 0.04,
           1.0,
-          cos(vWorldXZ.y * 2.1 - uTime * 1.2) * 0.045
+          cos(vWorldXZ.y * 2.1 - uTime * 1.1) * 0.04
         ));
         float fresnel = pow(max(0.0, 1.0 - max(0.0, dot(N, V))), 3.0);
 
-        // Overhead bulkhead specular pools inside flooded_walk
-        float l1 = exp(-dot(vWorldXZ - vec2(22.0, -92.0), vWorldXZ - vec2(22.0, -92.0)) / 22.0);
-        float l2 = exp(-dot(vWorldXZ - vec2(29.0, -92.0), vWorldXZ - vec2(29.0, -92.0)) / 22.0);
-        float spec = (l1 + l2) * (0.28 + c * 0.45);
+        float l1 = exp(-dot(vWorldXZ - vec2(25.5, -92.0), vWorldXZ - vec2(25.5, -92.0)) / 28.0);
+        float spec = l1 * (0.24 + c * 0.38);
 
-        vec3 col = mix(base, sheenCol, fresnel * 0.58) + vec3(0.32, 0.46, 0.47) * spec * 0.38;
-        float alpha = mix(0.84, 0.0, smoothstep(0.55, 1.0, uDrain));
+        vec3 col = mix(base, sheenCol, fresnel * 0.52) + vec3(0.22, 0.25, 0.22) * spec * 0.32;
+        float alpha = mix(0.86, 0.0, smoothstep(0.55, 1.0, uDrain));
         gl_FragColor = vec4(col, alpha);
       }
     `
   });
 
-  const geo = new THREE.PlaneGeometry(18.84, 19.84, 48, 48);
+  const geo = new THREE.PlaneGeometry(18.78, 19.80, 48, 48);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(25.5, yFloor + 0.12, -92.0);
+  mesh.position.set(25.47, yFloor + 0.11, -92.02);
   mesh.name = 'v253_animated_floodwater';
   mesh.renderOrder = 2;
   return { mesh, mat, geo, uniforms };
 }
 
 /**
- * Mounts the V253 real-coordinate Below Grade (Level 2 / B1) environment:
- * animated GLSL floodwater, full-perimeter hazard barriers + strobe beacons,
- * exposed pipes/conduits, ceiling cross-beams, caged lights, shift map board,
- * junction signage, Sump 2 machinery, switchgear cabinets, Gavin's work area,
- * and grounded local GLB props.
+ * Mounts the V254 real-coordinate Below Grade (Level 2 / B1) environment:
+ * - Closes the 4 missing B1 concrete enclosure walls
+ * - Hides the 3 out-of-place blue sci-fi machine-window.glb props
+ * - Animated murky dark GLSL floodwater + full-perimeter weathered barriers
+ * - Distressed spray-stenciled wall lettering (no boxed modern signs)
+ * - Gritty dark cast-iron/rust pipes & beams spaced cleanly with zero intersections
  */
 export function installBelowGradeSceneV253(game, layout, THREE) {
   if (!game?.world?.root || !layout || !THREE) return null;
@@ -291,18 +200,30 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
   const disposables = { geos: [], mats: [], texs: [] };
   const addedColliders = [];
   const beacons = [];
-  const statusLamps = { feeder: [], relayD: [], relayE: [], sump: [] };
+  const statusLamps = { feeder: [], relayD: [], relayE: [] };
+  const hiddenBlueProps = [];
   let disposed = false;
 
   const trackGeo = g => { disposables.geos.push(g); return g; };
   const trackMat = m => { disposables.mats.push(m); return m; };
   const trackTex = t => { disposables.texs.push(t); return t; };
 
+  // Hide the 3 out-of-place blue sci-fi machine-window.glb fixtures in B1
+  const BLUE_PROP_IDS = new Set(['relay_d_equipment', 'relay_e_equipment', 'feeder_equipment']);
+  game.mallV70?.group?.traverse?.(o => {
+    if (BLUE_PROP_IDS.has(o.name) || (o.name && /relay_d_equipment|relay_e_equipment|feeder_equipment/.test(o.name))) {
+      if (o.visible) {
+        o.visible = false;
+        hiddenBlueProps.push(o);
+      }
+    }
+  });
+
   // Tune subterranean atmosphere fog for Level 2
   const prevFog = game.scene.fog ? { color: game.scene.fog.color.getHex(), density: game.scene.fog.density } : null;
   if (game.scene.fog) {
-    game.scene.fog.color.setHex(0x080c0b);
-    game.scene.fog.density = Math.max(game.scene.fog.density || 0.03, 0.039);
+    game.scene.fog.color.setHex(0x070a09);
+    game.scene.fog.density = Math.max(game.scene.fog.density || 0.03, 0.042);
   }
 
   // Load local PBR textures (zero external network requests)
@@ -318,22 +239,20 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
     return trackTex(t);
   };
 
-  const concreteTex = loadTex(LOCAL_TEX.concrete, 2, 1);
+  const concreteTex = loadTex(LOCAL_TEX.concrete, 3, 1);
   const floorTex = loadTex(LOCAL_TEX.floor, 4, 4);
   const rustTex = loadTex(LOCAL_TEX.rust, 2, 1);
   const rustPaintTex = loadTex(LOCAL_TEX.rustPaint, 2, 1);
   const shutterTex = loadTex(LOCAL_TEX.shutter, 2, 1);
   const hazardTex = trackTex(makeHazardStripeTex(THREE));
 
-  const matConcrete = trackMat(new THREE.MeshStandardMaterial({ map: concreteTex, color: 0x8e9692, roughness: 0.94, metalness: 0.04 }));
-  const matWetFloor = trackMat(new THREE.MeshStandardMaterial({ map: floorTex, color: 0x3b4847, roughness: 0.22, metalness: 0.24 }));
-  const matPipeRust = trackMat(new THREE.MeshStandardMaterial({ map: rustTex, color: 0x8d7262, roughness: 0.62, metalness: 0.55 }));
-  const matPipeBlue = trackMat(new THREE.MeshStandardMaterial({ map: rustPaintTex, color: 0x4b7485, roughness: 0.52, metalness: 0.45 }));
-  const matConduitYellow = trackMat(new THREE.MeshStandardMaterial({ color: 0xc29832, roughness: 0.48, metalness: 0.42 }));
-  const matSteel = trackMat(new THREE.MeshStandardMaterial({ map: shutterTex, color: 0x5c6361, roughness: 0.58, metalness: 0.52 }));
-  const matDarkSteel = trackMat(new THREE.MeshStandardMaterial({ color: 0x1c2020, roughness: 0.68, metalness: 0.45 }));
-  const matWaterline = trackMat(new THREE.MeshStandardMaterial({ color: 0x162223, roughness: 0.35, metalness: 0.15, transparent: true, opacity: 0.72 }));
-  const matHazard = trackMat(new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.58, metalness: 0.18 }));
+  const matConcrete = trackMat(new THREE.MeshStandardMaterial({ map: concreteTex, color: 0x6f7470, roughness: 0.96, metalness: 0.02 }));
+  const matWetFloor = trackMat(new THREE.MeshStandardMaterial({ map: floorTex, color: 0x2a312e, roughness: 0.24, metalness: 0.18 }));
+  const matPipeRust = trackMat(new THREE.MeshStandardMaterial({ map: rustTex, color: 0x5c4a3e, roughness: 0.72, metalness: 0.48 }));
+  const matCastIron = trackMat(new THREE.MeshStandardMaterial({ map: rustPaintTex, color: 0x353937, roughness: 0.76, metalness: 0.46 }));
+  const matSteel = trackMat(new THREE.MeshStandardMaterial({ map: shutterTex, color: 0x454a47, roughness: 0.66, metalness: 0.48 }));
+  const matDarkSteel = trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1d1c, roughness: 0.74, metalness: 0.40 }));
+  const matHazard = trackMat(new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.68, metalness: 0.16 }));
 
   const addBox = (x, y, z, w, h, d, mat, rotY = 0) => {
     const m = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, h, d)), mat);
@@ -357,12 +276,12 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
   };
 
   const addCeilingLamp = (x, z, color, intensity, range, rotY = 0) => {
-    const housing = addBox(x, ceilY - 0.06, z, 1.35, 0.08, 0.34, matDarkSteel, rotY);
+    const housing = addBox(x, ceilY - 0.05, z, 1.25, 0.07, 0.28, matDarkSteel, rotY);
     const lensMat = trackMat(new THREE.MeshStandardMaterial({
-      color: 0xffffff, emissive: color, emissiveIntensity: 1.55, roughness: 0.3
+      color: 0xffffff, emissive: color, emissiveIntensity: 1.35, roughness: 0.35
     }));
-    const lens = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.18, 0.03, 0.18)), lensMat);
-    lens.position.set(x, ceilY - 0.11, z);
+    const lens = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.10, 0.025, 0.14)), lensMat);
+    lens.position.set(x, ceilY - 0.095, z);
     lens.rotation.y = rotY;
     root.add(lens);
     const light = new THREE.PointLight(color, intensity, range, 2);
@@ -371,10 +290,17 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
     return { housing, lens, light };
   };
 
-  // 1. Wet glossy floor + animated GLSL floodwater across flooded_walk (x: 16..35, z: -102..-82)
-  const wetBase = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(18.92, 19.92)), matWetFloor);
+  // 1. Close the 4 missing B1 concrete enclosure walls so no void is visible anywhere
+  //    (matches physical-shell-v67 partition thickness 0.24m and height 3.45m)
+  addBox(6.0, y0 + 1.725, -112.0, 0.24, 3.45, 8.0, matConcrete);  // b1_spine NW wall (z: -116..-108)
+  addBox(6.0, y0 + 1.725, -78.5, 0.24, 3.45, 7.0, matConcrete);   // b1_spine SW wall (z: -82..-75)
+  addBox(11.0, y0 + 1.725, -75.0, 10.24, 3.45, 0.24, matConcrete);// b1_spine south cap (x: 6..16)
+  addBox(35.0, y0 + 1.725, -95.0, 0.24, 3.45, 26.0, matConcrete); // b1_cross + flooded_walk east wall (z: -108..-82)
+
+  // 2. Glossy wet concrete base + murky animated GLSL floodwater across flooded_walk
+  const wetBase = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(18.78, 19.80)), matWetFloor);
   wetBase.rotation.x = -Math.PI / 2;
-  wetBase.position.set(25.5, y0 + 0.014, -92.0);
+  wetBase.position.set(25.47, y0 + 0.012, -92.02);
   wetBase.receiveShadow = true;
   root.add(wetBase);
 
@@ -383,212 +309,169 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
   trackMat(water.mat);
   root.add(water.mesh);
 
-  // Damp waterline stain bands around flooded_walk and sump_pit perimeter walls
-  addBox(34.92, y0 + 0.24, -92.0, 0.04, 0.48, 19.8, matWaterline);
-  addBox(20.1, y0 + 0.24, -82.08, 8.1, 0.48, 0.04, matWaterline);
-  addBox(30.9, y0 + 0.24, -82.08, 8.1, 0.48, 0.04, matWaterline);
-  addBox(-36.92, y0 + 0.22, -75.0, 0.04, 0.44, 13.8, matWaterline);
-  addBox(-20.08, y0 + 0.22, -75.0, 0.04, 0.44, 13.8, matWaterline);
-  addBox(-28.5, y0 + 0.22, -68.08, 16.8, 0.44, 0.04, matWaterline);
-
-  // 2. Full-perimeter hazard barriers + flashing amber beacons at BOTH flooded_walk open edges
+  // 3. Weathered full-perimeter hazard barriers + subtle amber beacons at both open edges of flooded_walk
   const barrierGroup = new THREE.Group();
   barrierGroup.name = 'v253_flood_barriers';
   root.add(barrierGroup);
 
   const addBeacon = (x, y, z) => {
     const bMat = trackMat(new THREE.MeshStandardMaterial({
-      color: 0xffaa22, emissive: 0xff7700, emissiveIntensity: 1.8, roughness: 0.25
+      color: 0xd98a24, emissive: 0xcc6600, emissiveIntensity: 1.4, roughness: 0.32
     }));
-    const bulb = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.085, 10, 10)), bMat);
+    const bulb = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.075, 10, 10)), bMat);
     bulb.position.set(x, y, z);
     barrierGroup.add(bulb);
     beacons.push(bMat);
   };
 
-  // West edge along x = 16.05 (z: -101.8..-82.2)
-  for (let z = -101.5; z <= -82.5; z += 3.8) {
-    const post = addBox(16.05, y0 + 0.56, z, 0.10, 1.12, 0.10, matDarkSteel);
-    barrierGroup.add(post);
+  for (let z = -101.4; z <= -82.6; z += 4.7) {
+    barrierGroup.add(addBox(16.05, y0 + 0.52, z, 0.09, 1.04, 0.09, matDarkSteel));
   }
-  const railW1 = addBox(16.05, y0 + 0.92, -92.0, 0.06, 0.22, 19.6, matHazard);
-  const railW2 = addBox(16.05, y0 + 0.46, -92.0, 0.05, 0.14, 19.6, matHazard);
-  barrierGroup.add(railW1, railW2);
-  addBeacon(16.05, y0 + 1.20, -96.0);
-  addBeacon(16.05, y0 + 1.20, -88.0);
+  barrierGroup.add(addBox(16.05, y0 + 0.86, -92.0, 0.05, 0.18, 19.5, matHazard));
+  barrierGroup.add(addBox(16.05, y0 + 0.42, -92.0, 0.04, 0.12, 19.5, matHazard));
+  addBeacon(16.05, y0 + 1.12, -96.0);
+  addBeacon(16.05, y0 + 1.12, -88.0);
 
-  // North edge along z = -101.95 (x: 16.2..34.8)
-  for (let x = 16.5; x <= 34.5; x += 3.6) {
-    const post = addBox(x, y0 + 0.56, -101.95, 0.10, 1.12, 0.10, matDarkSteel);
-    barrierGroup.add(post);
+  for (let x = 16.6; x <= 34.4; x += 4.4) {
+    barrierGroup.add(addBox(x, y0 + 0.52, -101.95, 0.09, 1.04, 0.09, matDarkSteel));
   }
-  const railN1 = addBox(25.5, y0 + 0.92, -101.95, 18.6, 0.22, 0.06, matHazard);
-  const railN2 = addBox(25.5, y0 + 0.46, -101.95, 18.6, 0.14, 0.05, matHazard);
-  barrierGroup.add(railN1, railN2);
-  addBeacon(21.5, y0 + 1.20, -101.95);
-  addBeacon(29.5, y0 + 1.20, -101.95);
+  barrierGroup.add(addBox(25.47, y0 + 0.86, -101.95, 18.5, 0.18, 0.05, matHazard));
+  barrierGroup.add(addBox(25.47, y0 + 0.42, -101.95, 18.5, 0.12, 0.04, matHazard));
+  addBeacon(21.5, y0 + 1.12, -101.95);
+  addBeacon(29.5, y0 + 1.12, -101.95);
 
-  // North-edge collider matching the floodBlocker drain behavior
   const northFloodCollider = {
-    minX: 15.8, maxX: 35.0, minZ: -102.25, maxZ: -101.65,
+    minX: 15.8, maxX: 34.9, minZ: -102.25, maxZ: -101.65,
     navBlock: true, physicalBlock: true, disabled: false, owner: barrierGroup
   };
   game.world.colliders.push(northFloodCollider);
   addedColliders.push(northFloodCollider);
 
-  // Warning signs mounted right on the flood barriers
-  const fwSignW = makeSignMesh(THREE, 'FLOODED EAST WALK', 'START SUMP 2 IN SW PUMP ROOM', { w: 2.6, h: 0.95, accent: '#e0a52b', titleSize: 44, subSize: 25 });
-  trackTex(fwSignW.tex);
-  fwSignW.group.position.set(15.96, y0 + 1.56, -92.0);
-  fwSignW.group.rotation.y = -Math.PI / 2;
-  barrierGroup.add(fwSignW.group);
-
-  const fwSignN = makeSignMesh(THREE, 'FLOODED AREA - DRAIN FIRST', 'USE SUMP 2 (SW PUMP ROOM)', { w: 2.6, h: 0.95, accent: '#e0a52b', titleSize: 40, subSize: 25 });
-  trackTex(fwSignN.tex);
-  fwSignN.group.position.set(25.5, y0 + 1.56, -102.04);
-  fwSignN.group.rotation.y = Math.PI;
-  barrierGroup.add(fwSignN.group);
-
-  // 3. Concrete ceiling cross-beams along b1_spine and b1_cross
-  for (let z = -112; z <= -78; z += 6) {
-    addBox(11.0, ceilY - 0.14, z, 9.8, 0.28, 0.34, matConcrete);
+  // 4. Concrete ceiling cross-beams cleanly spaced BETWEEN lamps (zero intersections!)
+  for (const z of [-113, -101, -89, -77]) {
+    addBox(11.0, ceilY - 0.10, z, 9.6, 0.20, 0.28, matConcrete);
   }
-  for (let x = -34; x <= 32; x += 8) {
-    addBox(x, ceilY - 0.14, -105.0, 0.34, 0.28, 5.8, matConcrete);
+  for (const x of [-32, -16, 0, 22]) {
+    addBox(x, ceilY - 0.10, -105.0, 0.28, 0.20, 5.6, matConcrete);
   }
 
-  // 4. Overhead industrial pipes & color-coded objective conduits
-  // Main rusted water/steam runs down b1_spine & b1_cross
-  addPipe(7.2, y0 + 2.86, -113.8, 7.2, y0 + 2.86, -75.4, 0.095, matPipeRust);
-  addPipe(7.55, y0 + 2.94, -113.8, 7.55, y0 + 2.94, -75.4, 0.065, matPipeRust);
-  addPipe(-36.5, y0 + 2.88, -103.2, 34.5, y0 + 2.88, -103.2, 0.085, matPipeRust);
+  // 5. Overhead rusted & cast-iron pipes cleanly at y0 + 2.95 (above doorway lintel stencils, below ceiling beams)
+  addPipe(7.1, y0 + 2.95, -114.0, 7.1, y0 + 2.95, -75.4, 0.08, matPipeRust);
+  addPipe(7.4, y0 + 2.95, -114.0, 7.4, y0 + 2.95, -75.4, 0.055, matCastIron);
+  addPipe(-36.4, y0 + 2.95, -103.0, 34.4, y0 + 2.95, -103.0, 0.075, matPipeRust);
+  // Vertical conduits from each mounted control box straight up to ceiling
+  addPipe(2.0, y0 + 1.71, -101.82, 2.0, ceilY - 0.05, -101.82, 0.032, matCastIron);
+  addPipe(-11.0, y0 + 1.55, -101.84, -11.0, ceilY - 0.05, -101.84, 0.03, matCastIron);
+  addPipe(-36.84, y0 + 1.55, -95.0, -36.84, ceilY - 0.05, -95.0, 0.03, matCastIron);
+  addPipe(-29.0, y0 + 1.71, -68.29, -29.0, ceilY - 0.05, -68.29, 0.032, matCastIron);
 
-  // YELLOW ELECTRICAL CONDUIT: Feeder 4 -> Relay E -> Relay D
-  addPipe(2.0, y0 + 1.51, -101.88, 2.0, y0 + 2.74, -101.88, 0.04, matConduitYellow);
-  addPipe(2.0, y0 + 2.74, -101.88, -36.85, y0 + 2.74, -101.88, 0.045, matConduitYellow);
-  addPipe(-11.0, y0 + 1.45, -101.88, -11.0, y0 + 2.74, -101.88, 0.04, matConduitYellow);
-  addPipe(-36.85, y0 + 2.74, -101.88, -36.85, y0 + 2.74, -95.0, 0.045, matConduitYellow);
-  addPipe(-36.85, y0 + 1.45, -95.0, -36.85, y0 + 2.74, -95.0, 0.04, matConduitYellow);
+  // 6. Moody industrial ceiling lamps placed strictly mid-bay (never touching beams or signs)
+  addCeilingLamp(17.2, -113.0, 0xa8bcb4, 9, 11, Math.PI / 2); // Freight arrival
+  addCeilingLamp(11.0, -107.0, 0x9ab0a8, 9, 13, 0);           // Spine / Cross junction
+  addCeilingLamp(11.0, -95.0, 0x94aaa3, 8, 12, Math.PI / 2);  // Spine mid
+  addCeilingLamp(2.0, -96.0, 0xd4b67c, 11, 12, 0);            // Feeder 4 (warm pull)
+  addCeilingLamp(-11.0, -96.0, 0xcab48c, 10, 12, 0);          // Relay E
+  addCeilingLamp(-31.0, -95.0, 0xcab48c, 11, 13, Math.PI / 2);// Relay D
+  addCeilingLamp(-29.0, -73.0, 0x9ab5b0, 11, 14, 0);          // Sump 2
+  addCeilingLamp(25.5, -92.0, 0x8ea6a3, 12, 17, 0);           // Flooded walk
+  addCeilingLamp(23.5, -75.5, 0xe0a552, 12, 11, 0);           // Gavin's point
+  addCeilingLamp(32.0, -111.5, 0xb6c4b2, 9, 10, 0);           // North service lift
 
-  // BLUE DRAINAGE PIPE: Sump 2 -> Flooded East Walk
-  addPipe(-29.0, y0 + 1.51, -68.12, -29.0, y0 + 2.70, -68.12, 0.045, matPipeBlue);
-  addPipe(-29.0, y0 + 2.70, -68.12, -29.0, y0 + 2.70, -102.4, 0.085, matPipeBlue);
-  addPipe(-29.0, y0 + 2.70, -102.4, 24.0, y0 + 2.70, -102.4, 0.085, matPipeBlue);
-  addPipe(24.0, y0 + 2.70, -102.4, 24.0, y0 + 2.70, -92.0, 0.085, matPipeBlue);
+  // 7. Distressed painted wall stencils (no boxes, no borders, 1cm off real inner concrete wall faces)
+  const addStencil = (x, y, z, ry, lines, opts = {}) => {
+    const s = makeWallStencil(THREE, lines, opts);
+    trackTex(s.tex);
+    trackMat(s.mat);
+    s.mesh.position.set(x, y, z);
+    s.mesh.rotation.y = ry;
+    root.add(s.mesh);
+  };
 
-  // 5. Industrial ceiling light fixtures (balanced count for performance & mood)
-  addCeilingLamp(17.2, -113.0, 0xbfd4ce, 11, 12, Math.PI / 2); // Freight arrival
-  addCeilingLamp(11.0, -106.0, 0xa8c2bb, 10, 14, 0);           // Spine / Cross junction
-  addCeilingLamp(11.0, -92.0, 0x9cb8b2, 9, 13, Math.PI / 2);   // Spine mid
-  addCeilingLamp(2.0, -96.5, 0xd8c398, 12, 12, 0);             // Feeder 4
-  addCeilingLamp(-11.0, -96.5, 0xd8c398, 11, 13, 0);           // Relay E
-  addCeilingLamp(-31.0, -95.0, 0xd8c398, 12, 14, Math.PI / 2); // Relay D
-  addCeilingLamp(-29.0, -72.5, 0x9bc7c7, 13, 15, 0);           // Sump 2
-  addCeilingLamp(25.5, -92.0, 0x7cb8c2, 14, 18, 0);            // Flooded walk
-  addCeilingLamp(23.5, -75.5, 0xe8b566, 13, 12, 0);            // Gavin's point (warm work light)
-  addCeilingLamp(32.0, -111.5, 0xc9d4c2, 10, 10, 0);           // North service lift
+  // Straight ahead on the real NW concrete wall as you exit the freight elevator
+  addStencil(6.14, y0 + 1.75, -111.5, Math.PI / 2, [
+    'B1 UTILITY - RESTORE ORDER',
+    '1. ISOLATE FEEDER 4 (WEST OFF SPINE)',
+    '2. RELAY D -> 3. SUMP 2 (DRAIN) -> 4. RELAY E'
+  ], { w: 3.4, h: 1.05, mainPx: 42, subPx: 26, cw: 1024, ch: 320, align: 'left' });
 
-  // 6. Shift Procedure & Sector Map Board directly facing the player out of the freight elevator
-  const mapBoard = makeShiftMapBoard(THREE);
-  trackTex(mapBoard.tex);
-  mapBoard.group.position.set(6.08, y0 + 1.72, -111.0);
-  mapBoard.group.rotation.y = Math.PI / 2;
-  root.add(mapBoard.group);
+  // Clean lintel stencils (y0 + 2.68 sits centered on the y0+2.50..y0+3.26 concrete doorway lintel)
+  addStencil(6.14, y0 + 2.68, -92.0, Math.PI / 2, ['FEEDER 4'], { w: 1.8, h: 0.42, mainPx: 62 });
+  addStencil(-1.86, y0 + 2.68, -92.0, Math.PI / 2, ['RELAY E'], { w: 1.8, h: 0.42, mainPx: 62 });
+  addStencil(-19.86, y0 + 2.68, -92.0, Math.PI / 2, ['RELAY D'], { w: 1.8, h: 0.42, mainPx: 62 });
+  addStencil(-28.5, y0 + 2.68, -102.14, Math.PI, ['SWITCHGEAR / SUMP'], { w: 2.2, h: 0.42, mainPx: 48 });
+  addStencil(-28.5, y0 + 2.68, -81.86, 0, ['SUMP 2'], { w: 1.8, h: 0.42, mainPx: 62 });
+  addStencil(25.5, y0 + 2.68, -81.86, 0, ['EAST SERVICE POINT'], { w: 2.2, h: 0.42, mainPx: 48 });
+  addStencil(30.5, y0 + 2.68, -107.86, 0, ['NORTH SERVICE LIFT'], { w: 2.2, h: 0.42, mainPx: 48 });
+  addStencil(11.0, y0 + 2.05, -108.14, Math.PI, ['<-- SWITCHGEAR   |   LIFT -->'], { w: 3.0, h: 0.45, mainPx: 44 });
 
-  // High-contrast doorway & junction signage
-  const signs = [
-    [15.92, y0 + 2.38, -111.0, -Math.PI / 2, 'FREIGHT ARRIVAL', 'B1 UTILITY LEVEL', '#9ab8b0'],
-    [11.0, y0 + 2.36, -108.08, 0, '<-- WEST: SWITCHGEAR & SUMP', 'NE: SERVICE LIFT  |  SE: FLOODED WALK', '#cfa23a'],
-    [6.06, y0 + 2.35, -92.0, Math.PI / 2, 'FEEDER ROOM', 'STEP 1: ISOLATE FEEDER 4', '#e0a52b'],
-    [-1.94, y0 + 2.35, -92.0, Math.PI / 2, 'RELAY E', 'STEP 4: RESTORE SECOND RELAY', '#e0a52b'],
-    [-19.94, y0 + 2.35, -92.0, Math.PI / 2, 'RELAY D', 'STEP 2: RESTORE FIRST RELAY', '#e0a52b'],
-    [-28.5, y0 + 2.35, -101.92, 0, 'RELAY D / SUMP 2', 'ELECTRICAL & PUMPING WING', '#cfa23a'],
-    [-28.5, y0 + 2.35, -81.92, 0, 'SUMP 2 PUMP ROOM', 'STEP 3: DRAIN FLOODED EAST WALK', '#6db6c7'],
-    [25.5, y0 + 2.35, -81.92, 0, 'GAVIN COLE - POINT 13', 'RECOVER SECURITY KEYCARD', '#d97a5b'],
-    [32.0, y0 + 2.86, -112.78, 0, 'NORTH SERVICE LIFT', 'POWER + KEYCARD -> SECURITY', '#89cfb5']
-  ];
-  for (const [x, y, z, ry, t, s, col] of signs) {
-    const sm = makeSignMesh(THREE, t, s, { w: 2.1, h: 0.68, accent: col, titleSize: 40, subSize: 22 });
-    trackTex(sm.tex);
-    sm.group.position.set(x, y, z);
-    sm.group.rotation.y = ry;
-    root.add(sm.group);
-  }
-
-  // 7. Room-by-room industrial set dressing (all wall-tucked, walkways clear)
-  // Helper: industrial wall-tucked switchgear cabinet with live status lamp
+  // 8. Wall-tucked dark cast-iron switchgear cabinets (matching exact wall faces)
   const addSwitchgear = (x, z, rotY, groupKey) => {
     const g = new THREE.Group();
     g.position.set(x, y0, z);
     g.rotation.y = rotY;
     root.add(g);
-    const body = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.4, 2.05, 0.56)), matSteel);
-    body.position.set(0, 1.025, 0);
+    const body = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.35, 2.0, 0.52)), matSteel);
+    body.position.set(0, 1.0, 0);
     g.add(body);
-    const trim = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.26, 1.85, 0.04)), matDarkSteel);
-    trim.position.set(0, 1.025, 0.29);
-    g.add(trim);
-    const lampMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x330806, emissive: 0xff2c1a, emissiveIntensity: 1.1 }));
-    const lamp = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.055, 10, 10)), lampMat);
-    lamp.position.set(-0.4, 1.62, 0.32);
+    const door = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.20, 1.80, 0.04)), matDarkSteel);
+    door.position.set(0, 1.0, 0.27);
+    g.add(door);
+    const lampMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x2b0705, emissive: 0xd92818, emissiveIntensity: 0.9 }));
+    const lamp = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 10, 10)), lampMat);
+    lamp.position.set(-0.38, 1.58, 0.30);
     g.add(lamp);
     if (statusLamps[groupKey]) statusLamps[groupKey].push(lampMat);
     const col = {
-      minX: x - (Math.abs(Math.sin(rotY)) > 0.5 ? 0.34 : 0.74),
-      maxX: x + (Math.abs(Math.sin(rotY)) > 0.5 ? 0.34 : 0.74),
-      minZ: z - (Math.abs(Math.sin(rotY)) > 0.5 ? 0.74 : 0.34),
-      maxZ: z + (Math.abs(Math.sin(rotY)) > 0.5 ? 0.74 : 0.34),
+      minX: x - (Math.abs(Math.sin(rotY)) > 0.5 ? 0.32 : 0.72),
+      maxX: x + (Math.abs(Math.sin(rotY)) > 0.5 ? 0.32 : 0.72),
+      minZ: z - (Math.abs(Math.sin(rotY)) > 0.5 ? 0.72 : 0.32),
+      maxZ: z + (Math.abs(Math.sin(rotY)) > 0.5 ? 0.72 : 0.32),
       navBlock: true, physicalBlock: true, disabled: false, owner: g
     };
     game.world.colliders.push(col);
     addedColliders.push(col);
   };
 
-  addSwitchgear(4.1, -101.62, 0, 'feeder');
-  addSwitchgear(0.0, -101.62, 0, 'feeder');
-  addSwitchgear(-13.4, -101.62, 0, 'relayE');
-  addSwitchgear(-8.6, -101.62, 0, 'relayE');
-  addSwitchgear(-36.62, -92.5, Math.PI / 2, 'relayD');
-  addSwitchgear(-36.62, -97.5, Math.PI / 2, 'relayD');
+  addSwitchgear(4.1, -101.60, 0, 'feeder');
+  addSwitchgear(0.0, -101.60, 0, 'feeder');
+  addSwitchgear(-13.4, -101.60, 0, 'relayE');
+  addSwitchgear(-8.6, -101.60, 0, 'relayE');
+  addSwitchgear(-36.60, -92.5, Math.PI / 2, 'relayD');
+  addSwitchgear(-36.60, -97.5, Math.PI / 2, 'relayD');
 
-  // Sump 2 recessed basin, steel floor grate, and dual rusted pump drums
-  const sumpGrate = addBox(-29.0, y0 + 0.015, -72.8, 3.6, 0.025, 2.4, matDarkSteel);
-  for (let i = -7; i <= 7; i++) {
-    addBox(-29.0 + i * 0.22, y0 + 0.032, -72.8, 0.06, 0.012, 2.25, matSteel);
+  // Sump 2 recessed floor grate & dark cast-iron/rust pump drums (zero blue!)
+  addBox(-29.0, y0 + 0.015, -72.8, 3.4, 0.02, 2.2, matDarkSteel);
+  for (let i = -6; i <= 6; i++) {
+    addBox(-29.0 + i * 0.24, y0 + 0.03, -72.8, 0.055, 0.01, 2.05, matCastIron);
   }
   for (const px of [-31.6, -26.4]) {
-    const base = addBox(px, y0 + 0.16, -68.9, 1.35, 0.32, 1.15, matConcrete);
-    const drum = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.42, 0.42, 1.35, 16)), matPipeBlue);
+    const base = addBox(px, y0 + 0.14, -69.1, 1.3, 0.28, 1.1, matConcrete);
+    const drum = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.38, 0.38, 1.25, 16)), matCastIron);
     drum.rotation.z = Math.PI / 2;
-    drum.position.set(px, y0 + 0.72, -68.9);
+    drum.position.set(px, y0 + 0.66, -69.1);
     root.add(drum);
-    addPipe(px, y0 + 1.05, -68.9, px, y0 + 2.70, -68.9, 0.09, matPipeBlue);
-    const col = { minX: px - 0.72, maxX: px + 0.72, minZ: -69.52, maxZ: -68.28, navBlock: true, physicalBlock: true, disabled: false, owner: base };
+    addPipe(px, y0 + 0.98, -69.1, px, ceilY - 0.12, -69.1, 0.08, matPipeRust);
+    const col = { minX: px - 0.68, maxX: px + 0.68, minZ: -69.68, maxZ: -68.52, navBlock: true, physicalBlock: true, disabled: false, owner: base };
     game.world.colliders.push(col);
     addedColliders.push(col);
   }
 
   // Gavin's amber portable work light + tripod stand
-  addPipe(24.3, y0, -75.0, 24.3, y0 + 1.25, -75.0, 0.035, matDarkSteel);
-  const workBulbMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xffe2a3, emissive: 0xffa838, emissiveIntensity: 2.2 }));
-  const workBulb = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.28, 0.18, 0.14)), workBulbMat);
+  addPipe(24.3, y0, -75.0, 24.3, y0 + 1.25, -75.0, 0.032, matDarkSteel);
+  const workBulbMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xffe2a3, emissive: 0xffa838, emissiveIntensity: 2.0 }));
+  const workBulb = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.16, 0.12)), workBulbMat);
   workBulb.position.set(24.3, y0 + 1.32, -75.0);
   workBulb.rotation.y = -0.6;
   root.add(workBulb);
 
-  // Subtle wall pilasters along spine
-  for (let z = -112; z <= -78; z += 12) {
-    addBox(6.14, y0 + 1.63, z, 0.28, 3.26, 0.38, matConcrete);
-  }
-
-  // 8. Asynchronous local GLB props (grounded via Box3, tucked in corners)
+  // 9. Grounded local GLB props tucked cleanly into room corners
   const gltfLoader = new GLTFLoader();
   const propSpecs = [
-    ['boxClosed', 24.8, -115.2, 0.12, 0.65],
-    ['boxOpen', 23.9, -115.0, -0.35, 0.62],
-    ['trashbag', 25.1, -108.9, 0.4, 0.55],
-    ['trashbag', -35.8, -69.2, 1.1, 0.60],
-    ['trashbag', -21.2, -69.0, 2.3, 0.58],
+    ['boxClosed', 24.8, -115.0, 0.12, 0.65],
+    ['boxOpen', 23.9, -114.8, -0.35, 0.62],
+    ['trashbag', 25.0, -108.9, 0.4, 0.55],
+    ['trashbag', -35.6, -69.2, 1.1, 0.60],
+    ['trashbag', -21.2, -69.2, 2.3, 0.58],
     ['rubble', 33.4, -70.0, 0.8, 0.45],
     ['rubble', -35.5, -83.2, -0.4, 0.42],
     ['spilledCan', 18.2, -70.2, 0.6, 0.65],
@@ -625,27 +508,23 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
     const s = game.ch2V21;
     const drain = s ? (s.drained ? 1 : Math.min(1, Math.max(0, (s.drainElapsed || 0) / 9.0))) : 0;
 
-    // Animated floodwater shader + height drop on drain
     water.uniforms.uTime.value = t;
     water.uniforms.uDrain.value = drain;
-    water.mesh.position.y = y0 + 0.12 - drain * 0.15;
+    water.mesh.position.y = y0 + 0.11 - drain * 0.15;
 
-    // Hide barriers & disable north flood collider when drained
     const flooded = !s?.drained;
     barrierGroup.visible = flooded;
     northFloodCollider.disabled = !flooded;
 
-    // Pulse amber warning beacons while flooded
     if (flooded) {
-      const pulse = 0.6 + 1.5 * Math.pow(0.5 + 0.5 * Math.sin(t * 4.2), 2.0);
+      const pulse = 0.5 + 1.3 * Math.pow(0.5 + 0.5 * Math.sin(t * 4.0), 2.0);
       for (const bm of beacons) bm.emissiveIntensity = pulse;
     }
 
-    // Sync switchgear status lamps with actual Chapter 2 objective state
     const setLampGroup = (arr, on) => {
       for (const m of arr) {
-        m.emissive.setHex(on ? 0xffa842 : 0xff2c1a);
-        m.emissiveIntensity = on ? 1.7 : 0.7;
+        m.emissive.setHex(on ? 0xe89c3a : 0xd92818);
+        m.emissiveIntensity = on ? 1.5 : 0.65;
       }
     };
     setLampGroup(statusLamps.feeder, !!s?.feederIsolated);
@@ -657,6 +536,7 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
     if (disposed) return;
     disposed = true;
     root.removeFromParent();
+    for (const o of hiddenBlueProps) o.visible = true;
     for (const c of addedColliders) {
       const idx = game.world?.colliders?.indexOf(c) ?? -1;
       if (idx >= 0) game.world.colliders.splice(idx, 1);
@@ -670,7 +550,6 @@ export function installBelowGradeSceneV253(game, layout, THREE) {
     }
   }
 
-  // Expose minimal read-only state for verification
-  window.__PINEWOOD_CH2_V253__ = { version: 253, animatedWater: true, shiftMapBoard: true, fullPerimeterBarriers: true };
+  window.__PINEWOOD_CH2_V253__ = { version: 254, animatedWater: true, wallStencils: true, fullPerimeterBarriers: true, enclosureWalls: true };
   return { root, update, dispose };
 }

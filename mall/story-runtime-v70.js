@@ -134,10 +134,10 @@ export function relocateStoryV70({game,layout,THREE}={}){
     controlId:u.controlId||'',index});
    reposition(o,target);
    if(chapter===2){
-    if(u.type==='breaker'&&u.id==='D'){o.position.set(-36.93,layout.y+.95,-95);o.rotation.y=Math.PI/2;}
-    else if(u.type==='breaker'&&u.id==='E'){o.position.set(-11,layout.y+.95,-101.93);o.rotation.y=0;}
-    else if(u.type==='ch2_control_v21'&&u.controlId==='feeder'){o.position.set(2,layout.y+.65,-101.91);o.rotation.y=0;}
-    else if(u.type==='ch2_control_v21'&&u.controlId==='pump'){o.position.set(-29,layout.y+.65,-68.09);o.rotation.y=Math.PI;}
+    if(u.type==='breaker'&&u.id==='D'){o.position.set(-36.81,layout.y+1.05,-95);o.rotation.y=Math.PI/2;}
+    else if(u.type==='breaker'&&u.id==='E'){o.position.set(-11,layout.y+1.05,-101.81);o.rotation.y=0;}
+    else if(u.type==='ch2_control_v21'&&u.controlId==='feeder'){o.position.set(2,layout.y+.85,-101.79);o.rotation.y=0;}
+    else if(u.type==='ch2_control_v21'&&u.controlId==='pump'){o.position.set(-29,layout.y+.85,-68.32);o.rotation.y=Math.PI;}
     else if(o===game.exitObject){
      o.position.set(32.0,layout.y,-112.90);
      o.rotation.y=Math.PI/2;
