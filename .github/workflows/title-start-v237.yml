@@ -1,13 +1,5 @@
 name: V237 bass synced title start
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/menu-audio-v236.js'
-      - 'mall/title-start-v237.css'
-      - 'assets/audio/menu-v237/**'
-      - 'scripts/smoke-title-start-v237.mjs'
-      - '.github/workflows/title-start-v237.yml'
   workflow_dispatch:
 permissions:
   contents: read

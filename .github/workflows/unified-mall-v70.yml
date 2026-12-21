@@ -9,6 +9,7 @@ on:
       - 'scripts/test-opening-handoff-v70.mjs'
       - 'scripts/test-gameplay-layout-v70.mjs'
       - 'scripts/test-story-placement-v70.mjs'
+      - 'scripts/test-below-grade-v250.mjs'
       - '.github/workflows/unified-mall-v70.yml'
   push:
     branches: [main]
@@ -20,6 +21,7 @@ on:
       - 'scripts/test-opening-handoff-v70.mjs'
       - 'scripts/test-gameplay-layout-v70.mjs'
       - 'scripts/test-story-placement-v70.mjs'
+      - 'scripts/test-below-grade-v250.mjs'
 concurrency:
   group: unified-mall-v70-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -37,5 +39,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/test-gameplay-layout-v70.mjs scripts/test-story-placement-v70.mjs scripts/test-story-runtime-v70.mjs scripts/test-visual-anchors-v70.mjs scripts/test-opening-handoff-v70.mjs scripts/test-dialogue-v247.mjs
+      - run: node --test scripts/test-gameplay-layout-v70.mjs scripts/test-story-placement-v70.mjs scripts/test-story-runtime-v70.mjs scripts/test-visual-anchors-v70.mjs scripts/test-opening-handoff-v70.mjs scripts/test-dialogue-v247.mjs scripts/test-below-grade-v250.mjs
       - run: node --test scripts/test-physical-shell-v67.mjs scripts/test-furnishing-v69.mjs

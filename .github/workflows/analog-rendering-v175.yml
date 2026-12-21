@@ -1,14 +1,5 @@
 name: V175 analog rendering
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/graphics-profile-v175.mjs'
-      - 'mall/performance-profile-v166.mjs'
-      - 'opening/intro-v65.js'
-      - 'scripts/test-graphics-v175.mjs'
-      - 'scripts/smoke-graphics-v175.mjs'
-      - '.github/workflows/analog-rendering-v175.yml'
   workflow_dispatch:
 permissions:
   contents: read

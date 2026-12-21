@@ -1,36 +1,5 @@
 name: V180 public entrance and V177 freight regression
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/entrance-lobby-v180.mjs'
-      - 'mall/public-dressing-v203.js'
-      - 'mall/massage-cluster-v204.mjs'
-      - 'mall/floor-depth-v204.mjs'
-      - 'scripts/test-public-polish-v204.mjs'
-      - 'mall/render-entrance-lobby-v180.js'
-      - 'mall/render-gallery-amenities-v120.js'
-      - 'scripts/test-entrance-lobby-v180.mjs'
-      - 'scripts/smoke-entrance-lobby-v180.mjs'
-      - 'mall/freight-shaft-v172.mjs'
-      - 'mall/chapter1-wall-panels-v141.mjs'
-      - 'mall/chapter1-wall-panels-v141.js'
-      - 'mall/chapter1-atmosphere-v144.mjs'
-      - 'scripts/test-wall-panels-v141.mjs'
-      - 'scripts/test-chapter1-atmosphere-v144.mjs'
-      - 'mall/story-placement-v70.mjs'
-      - 'patches/industrial-cc0-v1.js.txt'
-      - 'patches/elevator-rebuild-v7.js.txt'
-      - 'patches/retail-geometry-v16.js.txt'
-      - 'patches/freight-elevator-reliability-v28.js.txt'
-      - 'mall/fit-freight-landing-v172.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/render-shell-v67.js'
-      - 'mall/story-runtime-v70.js'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'scripts/test-freight-shaft-v172.mjs'
-      - 'scripts/smoke-electrical-freight-v177.mjs'
-      - '.github/workflows/freight-shaft-v172.yml'
   workflow_dispatch:
 permissions:
   contents: read

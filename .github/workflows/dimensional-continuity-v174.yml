@@ -1,19 +1,5 @@
 name: V174 dimensional continuity
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'mall/structural-joins-v174.mjs'
-      - 'mall/retail-runs-v174.mjs'
-      - 'mall/render-retail-runs-v174.js'
-      - 'mall/human-scale-audit-v174.js'
-      - 'mall/physical-shell-v67.mjs'
-      - 'mall/gameplay-layout-v70.mjs'
-      - 'mall/media-shelf-geometry-v158.js'
-      - 'mall/render-furnishing-v69.js'
-      - 'scripts/test-dimensional-continuity-v174.mjs'
-      - 'scripts/smoke-dimensional-continuity-v174.mjs'
-      - '.github/workflows/dimensional-continuity-v174.yml'
   workflow_dispatch:
 permissions:
   contents: read
