@@ -145,6 +145,7 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   assert.ok(source.includes('addBasementSignageV250(world)'));
   assert.ok(source.includes('addFloodBarrierV250(world,9,-5.15)'));
   assert.ok(source.includes('setCabinetDoors(c,.42)') && source.includes('new THREE.Vector3(0,1.56,.20)'), 'V263 cabinet doors must stay cracked ajar with eye centered in upper compartment');
+  assert.ok(source.includes('_playPendingV264') && source.includes("err?.name==='AbortError'"), 'V264 music starter must guard pending play() and ignore AbortError');
   assert.ok(!source.includes('[-27,-6],[-25,-8],[-5,22],[25,-10],[15,16]'));
 
   const dir = await mkdtemp(join(tmpdir(), 'pinewood-v250-'));
@@ -326,7 +327,12 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
     const inst = installFn(game, layout, THREE);
     assert.ok(inst && globalThis.window.__PINEWOOD_CH2_V260__?.concreteFloor, 'V261 concrete floor flag must be set');
     assert.ok(inst.ready && typeof inst.ready.then === 'function', 'V262 must expose awaitable ready promise for loading screen');
+    assert.equal(typeof inst.syncLights, 'function', 'V264 must expose syncLights for loading-screen GPU warmup');
     await inst.ready;
+    let pointLights = 0, spotLights = 0;
+    inst.root.traverse(o => { if (o.isPointLight) pointLights++; if (o.isSpotLight) spotLights++; });
+    assert.ok(pointLights <= 4, `V264 B1 must pool PointLights to <=4 to prevent shader bloat (got ${pointLights})`);
+    assert.equal(spotLights, 0, `V264 B1 must add 0 extra SpotLights so NUM_SPOT_LIGHTS never recompiles (got ${spotLights})`);
     assert.notEqual(floorMock.material, null, 'floor_basement material swapped to worn concrete');
     const activeCols = colliders.filter(c => !c.disabled);
     const denseLayout = {

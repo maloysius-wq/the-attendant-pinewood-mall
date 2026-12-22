@@ -3,6 +3,36 @@ import {yieldToBrowserV194} from './responsive-loading-v194.mjs';
 /** Real gameplay-context draws, with exact live scene light budget/composer.
  * No world construction, simulation, input, or second GPU context here. */
 export async function prepareConcourseV202(game,index){
+ // V264: Warm up Below Grade (Chapter 2) GPU shaders, textures & composer behind the loading screen
+ // so Frame 1 after "Begin Shift" has zero shader-compile or texture-upload freeze.
+ if(index===1){
+  if(!game.loadingRenderV194?.renderForWarmup)return;
+  const p=game.controls.yaw.position,yaw=game.controls.yaw.rotation,pitch=game.controls.pitch.rotation;
+  const old=p.clone(),y=yaw.y,x=pitch.x,baseY=(game.mallLevelYV70??-4.2)+1.7;
+  const loadText=document.getElementById('loadText');
+  if(loadText)loadText.textContent='Warming up Below Grade lighting & shaders…';
+  try{
+   const shots=[
+    [old.x,old.z,y],
+    [11.0,-105.0,Math.PI/2],
+    [11.0,-92.0,-Math.PI/2],
+    [-12.0,-86.0,Math.PI],
+    [24.0,-74.5,-Math.PI/2]
+   ];
+   for(const [px,pz,heading] of shots){
+    await yieldToBrowserV194();
+    p.set(px,baseY,pz);yaw.y=heading;pitch.x=0;
+    game.belowGradeV253?.syncLights?.(px,pz);
+    game.camera.updateWorldMatrix(true,false);
+    game.loadingRenderV194.renderForWarmup();
+   }
+  }finally{
+   p.copy(old);yaw.y=y;pitch.x=x;
+   game.belowGradeV253?.syncLights?.(old.x,old.z);
+   game.camera.updateWorldMatrix(true,false);
+  }
+  return;
+ }
  if(index!==0)return;
  const finishedFilm=!!window.__PINEWOOD_OPENING_HANDOFF_V202__;
  window.__PINEWOOD_OPENING_HANDOFF_V202__=false;
