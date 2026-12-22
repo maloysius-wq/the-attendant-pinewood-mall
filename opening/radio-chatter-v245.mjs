@@ -1,4 +1,7 @@
-/** V256: mellow, warm formant-filtered radio & PA voice synthesis.
+/** V257: mellow, warm formant-filtered radio & PA voice synthesis.
+ * Non-PA radio/overlap uses brisker syllable pacing with minimal inter-sound gaps
+ * inside the exact same total duration; PCAS (PA) retains V256 cadence while
+ * adding louder mall presence and deeper cavernous 4-tap atrium echo.
  * No TTS, remote assets, or harsh 8-bit grunts. Retains exact V245-V248 exports,
  * embedded provenance bytes, duration/cadence timing, and squelch windows.
  * Source WAV SHA256: 784fc8a45a75b92e7ce4076e37eb6837d84ca0761d5bf8ef8eb87b2b2ec16f46
@@ -46,6 +49,24 @@ export function radioCadence(text,id=''){
  return {events,total:cursor+.14};
 }
 
+// Brisker conversational radio cadence for non-PA voices (tighter pauses & gaps, same total duration)
+function radioCadenceBrisk(text,id=''){
+ const rand=seeded('brisk-v257|'+id+'|'+text),events=[];let cursor=.025;
+ for(const token of text.match(/[A-Za-z0-9]+(?:['’][A-Za-z]+)?|[,.!?;:]/g)||[]){
+  if(/^[,.!?;:]$/.test(token)){cursor+=/[.!?]/.test(token)?.105:.055;continue;}
+  const count=Math.min(4,Math.max(1,(token.match(/[aeiouy]+/gi)||[]).length));
+  const contour=.97+.06*rand();
+  for(let i=0;i<count;i++){
+   const slot=.095+.028*rand();
+   const vowel=Math.floor(rand()*MELLOW_VOWELS.length);
+   events.push({at:cursor,slot,pitch:contour*(.96+.08*rand()),gain:.70+.18*rand(),vowel});
+   cursor+=slot;
+  }
+  cursor+=.012+.014*rand();
+ }
+ return {events,total:cursor+.03};
+}
+
 export function renderRadioWav(text,duration,id='',profile='radio'){
  if(!Number.isFinite(duration)||duration<.1||duration>60)throw RangeError('Invalid radio duration');
  const sr=RADIO_SAMPLE_RATE,frames=Math.round(duration*sr);
@@ -58,13 +79,16 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
 
  const pa=profile==='pa',overlap=profile==='overlap';
  const speech=radioSpeechWindow(duration);
- const {events,total}=radioCadence(text,id),stretch=(speech.end-speech.start)/total;
+ // PCAS (pa) retains exact V256 cadence; non-PA voices use tighter, speedier pacing across the same duration
+ const {events,total}=pa?radioCadence(text,id):radioCadenceBrisk(text,id);
+ const stretch=(speech.end-speech.start)/total;
 
  // Pre-map per-frame target pitch, formants, and smooth vocal envelope
  const dry=new Float32Array(frames);
  const baseF0=pa?98:overlap?142:162;
  const formantScale=pa?.84:overlap?.92:1.0;
  const randVoice=seeded('mellow-v256|'+id+'|'+text);
+ const randSplit=seeded('split-v257|'+id+'|'+text);
 
  // Build smooth continuous glottal + formant stream across scheduled syllables
  const targetEnv=new Float32Array(frames);
@@ -78,27 +102,38 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
  const speechSpan=Math.max(.01,speech.end-speech.start);
  for(let ei=0;ei<events.length;ei++){
   const ev=events[ei];
-  const sTime=speech.start+ev.at*stretch;
-  const start=Math.max(0,Math.round(sTime*sr));
-  const durSec=Math.max(.06,ev.slot*stretch*.90);
-  const len=Math.min(Math.round(durSec*sr),frames-start);
-  if(len<=8)continue;
-  // Natural gentle downward phrase declination (calm, mellow intonation)
-  const prog=Math.min(1,Math.max(0,(sTime-speech.start)/speechSpan));
-  const decl=1.05-.16*prog;
-  const f0=baseF0*decl*(pa?(.96+(ev.pitch-1)*.35):ev.pitch);
-  const [v1,v2]=MELLOW_VOWELS[ev.vowel??(ei%MELLOW_VOWELS.length)];
-  const f1=v1*formantScale,f2=v2*formantScale;
-  for(let i=0;i<len;i++){
-   const u=i/(len-1);
-   // Smooth raised-cosine syllable bell with soft attack & release
-   const bell=Math.pow(Math.sin(Math.PI*u),.75);
-   const idx=start+i;
-   if(bell*ev.gain>targetEnv[idx]){
-    targetEnv[idx]=bell*ev.gain;
-    targetF0[idx]=f0*(1-.035*u);
-    targetF1[idx]=f1;
-    targetF2[idx]=f2;
+  const baseTime=speech.start+ev.at*stretch;
+  const fullSlot=ev.slot*stretch;
+  // For non-PA voices, subdivide stretched slots so talking stays brisk with minimal gaps
+  // while keeping the exact total audio length intact.
+  const subCount=pa?1:(fullSlot>.145?Math.min(4,Math.max(1,Math.round(fullSlot/.122))):1);
+  const subSlot=fullSlot/subCount;
+  for(let si=0;si<subCount;si++){
+   const sTime=baseTime+si*subSlot;
+   const start=Math.max(0,Math.round(sTime*sr));
+   const durSec=pa?Math.max(.06,subSlot*.90):Math.max(.055,subSlot*1.08);
+   const len=Math.min(Math.round(durSec*sr),frames-start);
+   if(len<=8)continue;
+   // Natural gentle downward phrase declination (calm, mellow intonation)
+   const prog=Math.min(1,Math.max(0,(sTime-speech.start)/speechSpan));
+   const decl=1.05-.16*prog;
+   const subPitch=si===0?1:(.96+.08*randSplit());
+   const f0=baseF0*decl*(pa?(.96+(ev.pitch-1)*.35):ev.pitch*subPitch);
+   const vIdx=si===0?(ev.vowel??(ei%MELLOW_VOWELS.length)):Math.floor(randSplit()*MELLOW_VOWELS.length);
+   const [v1,v2]=MELLOW_VOWELS[vIdx];
+   const f1=v1*formantScale,f2=v2*formantScale;
+   const bellExp=pa?.75:.52;
+   const gain=ev.gain*(si===0?1:(.88+.14*randSplit()));
+   for(let i=0;i<len;i++){
+    const u=i/(len-1);
+    const bell=Math.pow(Math.sin(Math.PI*u),bellExp);
+    const idx=start+i;
+    if(bell*gain>targetEnv[idx]){
+     targetEnv[idx]=bell*gain;
+     targetF0[idx]=f0*(1-.035*u);
+     targetF1[idx]=f1;
+     targetF2[idx]=f2;
+    }
    }
   }
  }
@@ -111,9 +146,11 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
  const bw1=pa?85:95,bw2=pa?120:135;
  const r1=Math.exp(-Math.PI*bw1/sr),r2=Math.exp(-Math.PI*bw2/sr);
  const g1=1-r1,g2=1-r2;
+ const envAlpha=pa?.018:.034;
+ const dryGain=pa?7.4:5.2;
 
  for(let i=0;i<frames;i++){
-  curEnv+=(targetEnv[i]-curEnv)*.018;
+  curEnv+=(targetEnv[i]-curEnv)*envAlpha;
   curF0+=(targetF0[i]-curF0)*.012;
   curF1+=(targetF1[i]-curF1)*.010;
   curF2+=(targetF2[i]-curF2)*.010;
@@ -137,7 +174,7 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
   const out2=g2*(src-r2*x2_2)-a1_2*y1_2-(r2*r2)*y2_2;
   x2_2=x1_2;x1_2=src;y2_2=y1_2;y1_2=out2;
 
-  dry[i]=(out1*.76+out2*.40)*5.2;
+  dry[i]=(out1*.76+out2*.40)*dryGain;
  }
 
  // Warm mellow analog channel (gentle low-pass kills piercing highs; zero 1190 Hz whine; zero 8-bit grit)
@@ -145,14 +182,15 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
  const low=(hz)=>1-Math.exp(-2*Math.PI*hz/sr);
  const aHp=low(pa?110:180),bLp=low(pa?1200:1350);
  const na=low(220),nb=low(pa?950:1150);
- let hp1=0,lp1=0,hp2=0,lp2=0,nh=0,nl=0,nl2=0;
+ const echoLpA=low(950);
+ let hp1=0,lp1=0,hp2=0,lp2=0,nh=0,nl=0,nl2=0,echoLp=0;
  const mix=new Float32Array(frames);
 
  for(let i=0;i<frames;i++){
   const t=i/sr,raw=dry[i];
   hp1+=aHp*(raw-hp1);lp1+=bLp*((raw-hp1)-lp1);
   hp2+=aHp*(lp1-hp2);lp2+=bLp*((lp1-hp2)-lp2);
-  const voice=Math.tanh(lp2*1.45)*.84;
+  const voice=pa?(Math.tanh(lp2*1.75)*.94):(Math.tanh(lp2*1.45)*.84);
 
   // Soft warm pink-filtered radio squelch (mellow, non-piercing)
   const white=rand()*2-1;
@@ -164,22 +202,28 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
   const lead=t<speech.start,tail=t>=speech.end;
   const edge=lead?t/speech.start:tail?(t-speech.end)/(duration-speech.end):0;
   const env=lead?Math.min(1,edge*10)*(1-.45*edge):tail?Math.min(1,edge*14)*Math.min(1,(1-edge)*6):1;
-  const staticGain=pa?(lead||tail?.035:.012):lead?.17:tail?.18:.018;
-  const hum=pa?.005*Math.sin(2*Math.PI*60*t):0;
+  const staticGain=pa?(lead||tail?.040:.014):lead?.17:tail?.18:.018;
+  const hum=pa?.006*Math.sin(2*Math.PI*60*t):0;
 
-  // Empty-mall hall reflections for PA / overlap
+  // Empty-mall hall reflections for PA / overlap (V257: richer warm 4-tap mall atrium echo for PCAS)
   let echo=0;
   if(pa){
-   const d1=i-Math.round(.072*sr),d2=i-Math.round(.148*sr),d3=i-Math.round(.228*sr);
-   if(d1>=0)echo+=mix[d1]*.22;
-   if(d2>=0)echo+=mix[d2]*.13;
-   if(d3>=0)echo+=mix[d3]*.07;
+   const d1=i-Math.round(.092*sr),d2=i-Math.round(.195*sr),d3=i-Math.round(.325*sr),d4=i-Math.round(.480*sr);
+   let rawEcho=0;
+   if(d1>=0)rawEcho+=mix[d1]*.30;
+   if(d2>=0)rawEcho+=mix[d2]*.22;
+   if(d3>=0)rawEcho+=mix[d3]*.15;
+   if(d4>=0)rawEcho+=mix[d4]*.09;
+   echoLp+=echoLpA*(rawEcho-echoLp);
+   echo=echoLp;
   }else if(overlap){
    const d1=i-Math.round(.135*sr);
    if(d1>=0)echo+=mix[d1]*.24;
   }
 
-  const out=Math.tanh((voice+warmNoise*staticGain*env+hum+echo)*1.10)*.82;
+  const out=pa
+   ?Math.tanh((voice+warmNoise*staticGain*env+hum+echo)*1.18)*.92
+   :Math.tanh((voice+warmNoise*staticGain*env+hum+echo)*1.10)*.82;
   mix[i]=out;
   const fade=Math.min(1,i/48,(frames-1-i)/96);
   view.setInt16(44+2*i,Math.round(out*fade*32766),true);

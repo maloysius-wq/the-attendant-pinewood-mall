@@ -75,3 +75,25 @@ test('V256 mellow formant voice keeps >95% energy below 1.6 kHz and balances spe
   assert.ok(rms(speech)>rms(lead)*1.5,`${prof} speech must sit clearly above lead squelch`);
  }
 });
+
+test('V257 speedier radio keeps identical duration with tighter gaps; PCAS is louder with richer echo',()=>{
+ const rms=xs=>Math.sqrt(xs.reduce((s,x)=>s+x*x,0)/xs.length);
+ const activeRatio=pcm=>{
+  const win=Math.round(.04*16000);let active=0,total=0;
+  for(let i=Math.round(.35*16000);i<Math.round(4.55*16000);i+=win){
+   const r=rms(pcm.slice(i,i+win));total++;if(r>900)active++;
+  }
+  return active/total;
+ };
+ const text='Copy. You are on the clock. Check panels A, B and C.';
+ const rWav=renderRadioWav(text,5,'v257-cadence','radio');
+ const pWav=renderRadioWav(text,5,'v257-cadence','pa');
+ assert.equal(rWav.byteLength,pWav.byteLength,'total audio duration must stay identical');
+ const rPcm=new Int16Array(rWav,44),pPcm=new Int16Array(pWav,44);
+ const rDuty=activeRatio(rPcm);
+ assert.ok(rDuty>.72,`radio speech should fill >72% of window with minimal gaps (got ${rDuty.toFixed(2)})`);
+ const pSpeech=pPcm.slice(Math.round(.35*16000),Math.round(4.6*16000));
+ const pTail=pPcm.slice(Math.round(4.68*16000),Math.round(4.95*16000));
+ assert.ok(rms(pSpeech)>3800,`PCAS should be clearly louder (got RMS ${rms(pSpeech).toFixed(0)})`);
+ assert.ok(rms(pTail)>450,`PCAS should carry audible hall echo into trailing window (got RMS ${rms(pTail).toFixed(0)})`);
+});

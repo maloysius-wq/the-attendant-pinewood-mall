@@ -39,7 +39,7 @@ import {installChapter1StaffBelongingsV150} from './mall/chapter1-staff-belongin
 import {installChapter1StaffInspectionV151} from './mall/chapter1-staff-inspection-v151.js';
 import {patchStoryStaffRecognitionV151} from './mall/staff-recognition-source-v151.mjs';
 import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mjs';
-import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=256';
+import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=257';
 import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=250d';
 import {installBelowGradeSceneV253} from './mall/below-grade-scene-v253.js?v=255';
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
