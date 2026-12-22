@@ -3,7 +3,7 @@ import {preloadWrappedV184,installWrappedAttendantV184} from './mall/attendant-r
 import {installDeathV218} from './mall/death-runtime-v218.js';
 import {patchDeathSourceV218} from './mall/death-rules-v218.mjs';
 import {mountRetailHidingV186} from './mall/retail-hiding-v186.js';
-import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js';
+import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js?v=264';
 import {patchStrideSourceV200,updatePlayerStrideV200,resetPlayerStrideV200} from './mall/stride-v200.mjs';
 import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
 import {patchAttendantAudioV210} from './mall/attendant-audio-rules-v210.mjs';
@@ -39,9 +39,9 @@ import {installChapter1StaffBelongingsV150} from './mall/chapter1-staff-belongin
 import {installChapter1StaffInspectionV151} from './mall/chapter1-staff-inspection-v151.js';
 import {patchStoryStaffRecognitionV151} from './mall/staff-recognition-source-v151.mjs';
 import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mjs';
-import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=263';
+import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=264';
 import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=263';
-import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=262';
+import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=264';
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
 // Deployment loader for The Attendant: Pinewood Mall.
 // Runtime bundle stays immutable; authored room and world-prop overrides live in /patches.
@@ -417,7 +417,6 @@ try{
      const loadText=document.getElementById('loadText');
      if(loadText)loadText.textContent='Loading Below Grade machinery & concrete…';
      await args.game.belowGradeV253.ready;
-     try{args.game.renderer?.compile?.(args.game.scene,args.game.camera);}catch(_){}
     }
     try{await args.audio?.prewarmChapterDialogueV263?.(args.game.levelIndex);}catch(_){}
     applyGameRenderBudgetV166(args.game.renderer,{recovery:performanceModeV166()});

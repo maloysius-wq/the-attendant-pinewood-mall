@@ -78,5 +78,10 @@ export function patchDialogueV247(source){
  once("this.storyV17.queueDialogue('ch1_start',.7);","this.storyV17.queueDialogue('ch1_start',9);");
  once("if(this.breakers===0)ids=['ambient_ch1_public_exit','ambient_ch1_initializing','ambient_ch1_clear_public'];\n      else if(this.breakers===1)ids=['ch1_pcas_hold','ambient_ch1_cleanup'];\n      else if(this.breakers===2)ids=['ambient_ch1_camera_view','ambient_ch1_customer_service'];\n      else ids=['ambient_ch1_departure_pending','ambient_ch1_camera_view'];","if(this.breakers===0){this.nextAnnouncement=this.time+rand(24,38);return;}\n      else if(this.breakers===1||!this.pcasNamedV247)ids=['ambient_ch1_public_exit','ambient_ch1_cleanup','ambient_ch1_customer_service'];\n      else if(this.breakers===2)ids=['ambient_ch1_camera_view','ambient_ch1_customer_service'];\n      else ids=['ambient_ch1_departure_pending','ambient_ch1_camera_view'];");
  once('audio.cancelChapterSpeechV152();this.resetState();this.storyVoiceUntilV27=0;','audio.cancelChapterSpeechV152();this.resetState();this.storyVoiceUntilV27=0;this.pcasNamedV247=false;');
+ // V264: Prevent duplicate concurrent HTMLAudio play() calls and silence harmless AbortError when paused mid-play.
+ once(
+  "for(const a of [this.mallTrack,this.mallEchoA,this.mallEchoB,this.threatTrack])if(a?.paused)a.play().catch(err=>{if(!a.userDataWarned){a.userDataWarned=true;console.warn('CC0 music playback will retry after the next user gesture.',err);}});",
+  "for(const a of [this.mallTrack,this.mallEchoA,this.mallEchoB,this.threatTrack])if(a?.paused&&!a._playPendingV264){a._playPendingV264=true;Promise.resolve(a.play()).catch(err=>{if(err?.name==='AbortError')return;if(!a.userDataWarned){a.userDataWarned=true;console.warn('CC0 music playback will retry after the next user gesture.',err);}}).finally(()=>{a._playPendingV264=false;});}"
+ );
  return source;
 }

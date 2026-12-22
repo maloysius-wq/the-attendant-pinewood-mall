@@ -664,9 +664,6 @@ function buildSculptedGavinRemainsV260(THREE, root, y0, materials, trackGeo, tra
   pScreen.rotation.x = -Math.PI / 2;
   pScreen.position.y = 0.006;
   phone.add(pScreen);
-  const phoneLight = new THREE.PointLight(0x4b8ec2, 0.45, 2.2, 2);
-  phoneLight.position.set(-0.54, 0.18, 0.32);
-  gavin.add(phoneLight);
 
   // Feathered organic dried bloodstain decal pooling beneath shoulder & torso
   const bloodMat = trackMat(new THREE.MeshStandardMaterial({
@@ -936,6 +933,16 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     return mesh;
   };
 
+  // V264: Fixed 4-slot proximity PointLight pool (zero extra SpotLights!) so B1 never bloats
+  // WebGL NUM_POINT_LIGHTS / NUM_SPOT_LIGHTS or triggers a multi-second D3D11 shader recompile.
+  const B1_LIGHT_POOL_SIZE = 4;
+  const lightPool = Array.from({ length: B1_LIGHT_POOL_SIZE }, () => {
+    const l = new THREE.PointLight(0x9cb3aa, 0, 12, 2);
+    l.position.set(17.2, ceilY - 0.34, -113.0);
+    root.add(l);
+    return l;
+  });
+  const virtualLights = [];
   const addCeilingLamp = (x, z, color, intensity, range, rotY = 0, groupKey = null) => {
     const housing = addBox(x, ceilY - 0.05, z, 1.18, 0.06, 0.24, matDarkSteel, rotY);
     const lensMat = trackMat(new THREE.MeshStandardMaterial({
@@ -945,9 +952,8 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     lens.position.set(x, ceilY - 0.09, z);
     lens.rotation.y = rotY;
     root.add(lens);
-    const light = new THREE.PointLight(color, intensity, range, 2);
-    light.position.set(x, ceilY - 0.34, z);
-    root.add(light);
+    const light = { x, y: ceilY - 0.34, z, color, intensity, range };
+    virtualLights.push(light);
     const rec = { housing, lens, lensMat, light, baseIntensity: intensity };
     if (groupKey && progressiveLights[groupKey]) progressiveLights[groupKey].push(rec);
     return rec;
@@ -1052,9 +1058,8 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   const sparkCore = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.11, 0)), sparkMat);
   sparkCore.position.set(17.15, y0 + 0.24, -91.02);
   barrierGroup.add(sparkCore);
-  const sparkLight = new THREE.PointLight(0x74cbff, 0, 6.5, 2);
-  sparkLight.position.set(17.15, y0 + 0.42, -91.02);
-  barrierGroup.add(sparkLight);
+  const sparkLight = { x: 17.15, y: y0 + 0.42, z: -91.02, color: 0x74cbff, intensity: 0, range: 6.5 };
+  virtualLights.push(sparkLight);
 
   // 5. Diegetic color-coded overhead conduit runs (natural visual wayfinding!)
   // RED-BANDED TRUNK: Feeder 4 (-1, -101.79) -> ceiling -> west through feeder_room -> Relay D (-36.81, -95)
@@ -1587,17 +1592,9 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     root.add(s.mesh);
   }
 
-  // 9. Sculpted Gavin Cole Remains + Warm Dramatic Work-Light Spotlight in gavin_niche (x: 26..35, z: -82..-68)
+  // 9. Sculpted Gavin Cole Remains + Warm Dramatic Work-Light in gavin_niche (x: 26..35, z: -82..-68)
   buildSculptedGavinRemainsV260(THREE, root, y0, { denimTex, linenTex }, trackGeo, trackMat, trackTex);
-
-  const gavinSpot = new THREE.SpotLight(0xffb45c, 22, 11.5, 0.76, 0.65, 1.6);
-  gavinSpot.position.set(29.7, y0 + 1.38, -74.7);
-  gavinSpot.target.position.set(31.2, y0 + 0.25, -73.5);
-  root.add(gavinSpot);
-  root.add(gavinSpot.target);
-  const gavinWarmFill = new THREE.PointLight(0xe09644, 3.2, 7.5, 2);
-  gavinWarmFill.position.set(29.6, y0 + 1.22, -74.8);
-  root.add(gavinWarmFill);
+  virtualLights.push({ x: 30.2, y: y0 + 1.38, z: -74.2, color: 0xffb45c, intensity: 11.5, range: 11.0 });
 
   // 10. Dense grounded local vendored GLB industrial dressing (pre-normalized once per GLB, awaited during load screen!)
   const gltfLoader = new GLTFLoader();
@@ -1788,6 +1785,31 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     loadProp(thresholdBarrierSpec, barrierGroup)
   ]).catch(() => {});
 
+  const syncLights = (cx, cz) => {
+    const px = Number.isFinite(cx) ? cx : (game.controls?.yaw?.position?.x ?? 18.2);
+    const pz = Number.isFinite(cz) ? cz : (game.controls?.yaw?.position?.z ?? -113.0);
+    const ranked = virtualLights
+      .filter(l => l.intensity > 0.05)
+      .map(l => {
+        const dx = l.x - px, dz = l.z - pz;
+        return { l, d2: dx * dx + dz * dz };
+      })
+      .sort((a, b) => a.d2 - b.d2);
+    for (let i = 0; i < lightPool.length; i++) {
+      const slot = lightPool[i];
+      const hit = ranked[i];
+      if (hit && hit.d2 < 625) {
+        slot.position.set(hit.l.x, hit.l.y, hit.l.z);
+        slot.color.setHex(hit.l.color);
+        slot.intensity = hit.l.intensity;
+        slot.distance = hit.l.range;
+      } else {
+        slot.intensity = 0;
+      }
+    }
+  };
+  syncLights(18.2, -113.0);
+
   let t = 0;
   function update(dt) {
     if (disposed) return;
@@ -1854,6 +1876,8 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
       rec.light.intensity += (target - rec.light.intensity) * Math.min(1, dt * 3.5);
       rec.lensMat.emissiveIntensity = relayEOn ? 1.35 : 0.18;
     }
+
+    syncLights();
   }
 
   function dispose() {
@@ -1879,11 +1903,13 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   }
 
   window.__PINEWOOD_CH2_V260__ = {
-    version: 262,
+    version: 264,
     rebuiltLayout: true,
     concreteFloor: true,
     denseIndustrialDressing: true,
     preloadedBeforeFirstFrame: true,
+    pooledPointLights: B1_LIGHT_POOL_SIZE,
+    extraSpotLights: 0,
     relayEBeyondFlood: true,
     sculptedGavinBody: true,
     colorCodedConduits: true,
@@ -1895,5 +1921,5 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   };
   // Retain V253 telemetry alias for compatibility with any downstream inspector
   window.__PINEWOOD_CH2_V253__ = window.__PINEWOOD_CH2_V260__;
-  return { root, update, dispose, ready };
+  return { root, update, syncLights, dispose, ready };
 }
