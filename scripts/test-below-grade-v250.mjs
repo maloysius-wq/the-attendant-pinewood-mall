@@ -225,6 +225,9 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
 
   // Verify every lintel stencil in LINTEL_STENCILS_V260 sits cleanly on a real B1 lintel wall face
   const shell = constructPhysicalShell({ level: 'B1', chapter: 2 });
+  assert.equal(shell.floorPlates[0]?.material, 'concrete', 'B1 floor slab must use concrete, not retail tile');
+  assert.ok(sceneSrc.includes("getObjectByName('floor_basement')") && sceneSrc.includes('matPouredFloor'), 'V261 must swap floor_basement to worn poured concrete');
+  assert.ok(sceneSrc.includes('addBoilerChiller') && sceneSrc.includes('addMccIsland') && sceneSrc.includes('addIndustrialRack'), 'V261 must populate dense industrial plant equipment');
   const wallsById = new Map(shell.walls.map(w => [w.id, w]));
   const stencilMatches = [...sceneSrc.matchAll(/\{\s*wallId:\s*'([^']+)',\s*x:\s*([-\d.]+),\s*yOff:\s*([-\d.]+),\s*z:\s*([-\d.]+),/g)];
   assert.ok(stencilMatches.length >= 6, 'expected lintel stencils');
@@ -282,5 +285,67 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
   for (const [name, pt] of [['Relay E', relayE], ['Gavin Ticket', gavin], ['Keycard', keycard]]) {
     assert.equal(shortestRouteV70(floodedLayout, spawn, pt).length, 0, `${name} must be physically gated behind flood before Sump 2 drains`);
     assert.ok(shortestRouteV70(layout, spawn, pt).length > 0, `${name} must become reachable once flood drains`);
+  }
+
+  // Execute installBelowGradeSceneV260 with real THREE to verify ALL V261 plant colliders keep every route clear!
+  const THREE = await import('../vendor/three/build/three.module.js');
+  const runnable = sceneSrc
+    .replace(/^import .*$/m, 'class GLTFLoader{async loadAsync(){throw 0;}}')
+    .replaceAll('import.meta.url', "'file:///C:/'")
+    .replace(/export const /g, 'const ')
+    .replace(/export function /g, 'function ') + '\nreturn installBelowGradeSceneV260;';
+  const installFn = new Function(runnable)();
+  const prevWin = globalThis.window, prevDoc = globalThis.document, prevLoad = THREE.TextureLoader.prototype.load;
+  globalThis.window = {};
+  globalThis.document = {
+    createElement: () => ({
+      width: 256, height: 256,
+      getContext: () => ({
+        clearRect() {}, fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
+        closePath() {}, fill() {}, stroke() {}, arc() {}, fillText() {}, save() {}, restore() {},
+        translate() {}, scale() {},
+        createLinearGradient: () => ({ addColorStop() {} }),
+        createRadialGradient: () => ({ addColorStop() {} })
+      })
+    })
+  };
+  THREE.TextureLoader.prototype.load = () => new THREE.Texture();
+  try {
+    const colliders = layout.colliders.map(c => ({ ...c, disabled: false }));
+    const floorMock = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    floorMock.name = 'floor_basement';
+    const mallGroup = new THREE.Group();
+    mallGroup.add(floorMock);
+    const game = {
+      scene: new THREE.Scene(),
+      world: { root: new THREE.Group(), colliders, navCache: new Map() },
+      mallV70: { group: mallGroup },
+      ch2V21: {}
+    };
+    const inst = installFn(game, layout, THREE);
+    assert.ok(inst && globalThis.window.__PINEWOOD_CH2_V260__?.concreteFloor, 'V261 concrete floor flag must be set');
+    assert.notEqual(floorMock.material, null, 'floor_basement material swapped to worn concrete');
+    const activeCols = colliders.filter(c => !c.disabled);
+    const denseLayout = {
+      ...layout,
+      canStand: (x, z, r = 0.26) => {
+        if (!layout.canStand(x, z, r)) return false;
+        return !activeCols.some(c => x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
+      }
+    };
+    for (const [name, pt] of [
+      ['Feeder 4', feeder], ['Relay D', relayD], ['Sump 2', sump], ['LS-04', ls04],
+      ['Relay E', relayE], ['Gavin Ticket', gavin], ['Keycard', keycard], ['North Lift', lift],
+      ['Cab Spine', { x: 7.3, z: -86.0 }], ['Cab West', { x: -14.6, z: -85.5 }], ['Cab East', { x: 17.3, z: -72.5 }],
+      ['Gavin Cam', { x: 28.4, z: -74.8 }]
+    ]) {
+      assert.equal(denseLayout.canStand(pt.x, pt.z), true, `V261 plant collider obstructs ${name}`);
+      assert.ok(shortestRouteV70(denseLayout, spawn, pt).length > 0, `V261 plant collider blocks route to ${name}`);
+    }
+    inst.dispose();
+  } finally {
+    THREE.TextureLoader.prototype.load = prevLoad;
+    globalThis.window = prevWin;
+    globalThis.document = prevDoc;
   }
 });
