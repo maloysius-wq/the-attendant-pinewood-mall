@@ -305,7 +305,7 @@ function floorPlates(level){
     ANNEX_ANCHOR_ROOM_V128.z1,ANNEX_ANCHOR_ROOM_V128.z2),
     id:'v128_northstar_original_retail_tile',y,material:'tile'},employeeExitApronV164()];
  }
- if(level==='B1')return [{...MALL.footprints.B1,id:'basement',y,material:'tile'}];
+ if(level==='B1')return [{...MALL.footprints.B1,id:'basement',y,material:'concrete'}];
  return MALL.rooms.filter(r=>r.level==='M1').flatMap(r=>
   pieces(rect(r.x1,r.x2,r.z1,r.z2),r.id==='m1_stair'?[mezzStairFloorOpeningV164()]:[])
    .map((b,i)=>({...b,id:r.id+'_'+i,y,material:'carpet'})));

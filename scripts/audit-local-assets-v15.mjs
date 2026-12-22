@@ -185,7 +185,7 @@ const dialogueV247=await readFile('mall/dialogue-runtime-v247.mjs','utf8');
 if(/https?:\/\//.test(dialogueV247)||!loader.includes('patchDialogueV247(unifiedSource)')||!dialogueV247.includes('renderRadioWav(e.text,e.duration,id,profile)')||!introV245.includes('a.volume=RENEE_FILM_GAIN_V248'))fail('V247 shared local dialogue and gain');
 console.log('V247_SHARED_DIALOGUE_PASS');
 
-if(!loader.includes('./mall/dialogue-runtime-v247.mjs?v=257')||!index.includes('./game.js?v=260')||!radioV245.includes('PA_PITCH_RATIO_V248=.5')||!dialogueV247.includes('PA_GAME_GAIN_V248'))fail('V248 local dialogue mix');
+if(!loader.includes('./mall/dialogue-runtime-v247.mjs?v=257')||!index.includes('./game.js?v=261')||!radioV245.includes('PA_PITCH_RATIO_V248=.5')||!dialogueV247.includes('PA_GAME_GAIN_V248'))fail('V248 local dialogue mix');
 console.log('V248_DIALOGUE_MIX_PASS');
 
 const sceneV249=await readFile('opening/scene.js','utf8'),atmosphereV249=await readFile('opening/atmosphere-v178.js','utf8'),stormV249=await readFile('opening/storm-motion-v178.mjs','utf8');

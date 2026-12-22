@@ -15,6 +15,7 @@ const LOCAL_GLB = {
   pallet: 'assets/vendor/builder/vestibule-v98/models/wood-pallet.glb',
   brokenPallet: 'assets/vendor/builder/vestibule-v98/models/broken-wood-pallet.glb',
   palletJack: 'assets/vendor/builder/vestibule-v98/models/manual-pallet-jack.glb',
+  forklift: 'assets/vendor/builder/vestibule-v98/models/compact-forklift.glb',
   barrel: 'assets/vendor/builder/vestibule-v98/models/contractor-steel-barrel.glb',
   cableReel: 'assets/vendor/builder/vestibule-v98/models/electrical-cable-reel.glb',
   toolChest: 'assets/vendor/builder/vestibule-v98/models/rolling-tool-chest.glb',
@@ -30,9 +31,13 @@ const LOCAL_GLB = {
   cinderBlock: 'assets/vendor/builder/vestibule-v98/models/concrete-cinder-block.glb',
   broom: 'assets/vendor/builder/vestibule-v98/models/maintenance-broom.glb',
   corkBoard: 'assets/vendor/builder/wall-decay-v100/models/aged-cork-bulletin-board.glb',
+  whiteboard: 'assets/vendor/builder/wall-decay-v100/models/vintage-office-whiteboard.glb',
   crtPc: 'assets/vendor/builder/models/era-v87/retro-crt-pc-1990s.glb',
   rubble: 'assets/vendor/builder/models/era-v87/tile-rubble-pile.glb',
   spilledCan: 'assets/vendor/builder/models/era-v87/spilled-trash-can.glb',
+  boxClosed: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxclosed.glb',
+  boxOpen: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxopen.glb',
+  deskChair: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-chairdesk.glb',
   trashbag: 'assets/vendor/builder/decay-v105/models/trashbag.glb',
   jug: 'assets/vendor/builder/decay-v105/models/plastic_bottle_gallon.glb'
 };
@@ -768,6 +773,7 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
 
   const concreteTex = loadTex(LOCAL_TEX.concrete, 3, 1);
   const floorTex = loadTex(LOCAL_TEX.floor, 4, 4);
+  const basementSlabTex = loadTex(LOCAL_TEX.floor, 1, 1);
   const rustTex = loadTex(LOCAL_TEX.rust, 2, 1);
   const rustPaintTex = loadTex(LOCAL_TEX.rustPaint, 2, 1);
   const shutterTex = loadTex(LOCAL_TEX.shutter, 2, 1);
@@ -776,6 +782,40 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   const woodDeskTex = loadTex(LOCAL_TEX.woodDesk, 1, 1);
   const hazardTex = trackTex(makeHazardStripeTex(THREE));
   const chainTex = trackTex(makeChainLinkTex(THREE));
+  const oilStainTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.clearRect(0, 0, c.width, c.height);
+    const cx = c.width * 0.5, cy = c.height * 0.5;
+    for (const [ox, oy, rx, ry, a] of [[0, 0, 118, 92, 0.58], [-46, 26, 68, 52, 0.42], [54, -22, 64, 46, 0.38], [16, 48, 46, 34, 0.32]]) {
+      const g = ctx.createRadialGradient(cx + ox, cy + oy, rx * 0.1, cx + ox, cy + oy, rx);
+      g.addColorStop(0, `rgba(10, 14, 12, ${a})`);
+      g.addColorStop(0.6, `rgba(18, 22, 19, ${a * 0.65})`);
+      g.addColorStop(1, 'rgba(18, 22, 19, 0)');
+      ctx.save();
+      ctx.translate(cx + ox, cy + oy);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }, 256, 256));
+
+  // Replace the B1 floor slab material with weathered poured basement concrete (zero retail tile grid!)
+  const basementFloorMesh = game.mallV70?.group?.getObjectByName('floor_basement') || null;
+  const prevBasementFloorMat = basementFloorMesh ? basementFloorMesh.material : null;
+  const matPouredFloor = trackMat(new THREE.MeshStandardMaterial({
+    map: basementSlabTex,
+    color: 0x7a807c,
+    roughness: 0.90,
+    metalness: 0.04,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1
+  }));
+  if (basementFloorMesh) {
+    basementFloorMesh.material = matPouredFloor;
+  }
 
   // Reuse EXACT live B1 shell wall material so every closure/partition wall matches pixel-for-pixel
   const shellWallRef = game.mallV70?.group?.getObjectByName('freight_b1_x_16_-116')
@@ -788,9 +828,17 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   const matPipeRust = trackMat(new THREE.MeshStandardMaterial({ map: rustTex, color: 0x56463a, roughness: 0.74, metalness: 0.46 }));
   const matCastIron = trackMat(new THREE.MeshStandardMaterial({ map: rustPaintTex, color: 0x2e3230, roughness: 0.76, metalness: 0.48 }));
   const matSteel = trackMat(new THREE.MeshStandardMaterial({ map: shutterTex, color: 0x424744, roughness: 0.68, metalness: 0.46 }));
+  const matGalvDuct = trackMat(new THREE.MeshStandardMaterial({ map: shutterTex, color: 0x5d6462, roughness: 0.54, metalness: 0.56 }));
+  const matBoilerGreen = trackMat(new THREE.MeshStandardMaterial({ map: rustPaintTex, color: 0x35443e, roughness: 0.72, metalness: 0.34 }));
+  const matFireRed = trackMat(new THREE.MeshStandardMaterial({ color: 0x7c221c, roughness: 0.56, metalness: 0.30 }));
+  const matCarton = trackMat(new THREE.MeshStandardMaterial({ map: woodDeskTex, color: 0x756046, roughness: 0.92 }));
   const matDarkSteel = trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1d1c, roughness: 0.76, metalness: 0.40 }));
   const matHazard = trackMat(new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.70, metalness: 0.14 }));
   const matDeskWood = trackMat(new THREE.MeshStandardMaterial({ map: woodDeskTex, color: 0x5d4d3e, roughness: 0.86 }));
+  const matOilStain = trackMat(new THREE.MeshStandardMaterial({
+    map: oilStainTex, transparent: true, roughness: 0.34, metalness: 0.12,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+  }));
   const matChainLink = trackMat(new THREE.MeshStandardMaterial({
     map: chainTex, transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, roughness: 0.62, metalness: 0.55
   }));
@@ -1111,6 +1159,389 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   root.add(liftReader);
   statusLamps.lift.push(liftReaderMat);
 
+  // 6B. Dense Industrial Plant Infrastructure (V261 — eliminates sparse empty basement rooms!)
+  const addOilStain = (x, z, w = 2.4, d = 1.9, rotY = 0) => {
+    const m = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(w, d)), matOilStain);
+    m.rotation.x = -Math.PI / 2;
+    m.rotation.z = rotY;
+    m.position.set(x, y0 + 0.011, z);
+    root.add(m);
+  };
+
+  // Overhead galvanized HVAC ductwork with flange rings & hanger rods (zero floor obstruction, high ceiling density)
+  const addHvacDuct = (ax, az, bx, bz, w = 0.70, h = 0.36) => {
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 0.5) return;
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2, ang = Math.atan2(bz - az, bx - ax);
+    const yDuct = ceilY - 0.38;
+    const g = new THREE.Group();
+    g.position.set(mx, yDuct, mz);
+    g.rotation.y = -ang;
+    root.add(g);
+    g.add(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(len, h, w)), matGalvDuct));
+    const seams = Math.max(1, Math.floor(len / 2.6));
+    for (let i = 0; i <= seams; i++) {
+      const lx = -len / 2 + (i * len) / seams;
+      const flange = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.05, h + 0.05, w + 0.05)), matDarkSteel);
+      flange.position.x = lx;
+      g.add(flange);
+      for (const side of [-w / 2, w / 2]) {
+        const rod = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.010, 0.010, 0.38, 6)), matDarkSteel);
+        rod.position.set(lx, 0.22, side);
+        g.add(rod);
+      }
+    }
+  };
+
+  // Overhead dark-steel ladder cable tray carrying bundled insulated power cables
+  const addCableTray = (ax, az, bx, bz, w = 0.38) => {
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 0.5) return;
+    const mx = (ax + bx) / 2, mz = (az + bz) / 2, ang = Math.atan2(bz - az, bx - ax);
+    const yTray = ceilY - 0.28;
+    const g = new THREE.Group();
+    g.position.set(mx, yTray, mz);
+    g.rotation.y = -ang;
+    root.add(g);
+    for (const side of [-w / 2, w / 2]) {
+      const rail = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(len, 0.06, 0.025)), matDarkSteel);
+      rail.position.z = side;
+      g.add(rail);
+    }
+    const bundle = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(len, 0.04, w - 0.08)), matCastIron);
+    bundle.position.y = 0.015;
+    g.add(bundle);
+  };
+
+  // Stocked heavy-duty 3-tier steel industrial shelving rack + grounded shelf cargo + accurate collider
+  const addIndustrialRack = (x, z, rotY = 0, w = 2.4, d = 0.74, seed = 1) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0, z);
+    g.rotation.y = rotY;
+    root.add(g);
+    const h = 2.18;
+    for (const sx of [-w / 2 + 0.04, w / 2 - 0.04]) {
+      for (const sz of [-d / 2 + 0.04, d / 2 - 0.04]) {
+        const post = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.055, h, 0.055)), matDarkSteel);
+        post.position.set(sx, h / 2, sz);
+        g.add(post);
+      }
+    }
+    const tiers = [0.22, 0.86, 1.48, 2.08];
+    for (const ty of tiers) {
+      const deck = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w - 0.02, 0.04, d - 0.02)), matSteel);
+      deck.position.y = ty;
+      g.add(deck);
+    }
+    // Grounded shelf cargo (cartons, metal supply tins, coiled conduit rolls) on first 3 tiers
+    let s = seed * 137 + 19;
+    const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    for (let ti = 0; ti < 3; ti++) {
+      const baseY = tiers[ti] + 0.02;
+      for (let slot = -1; slot <= 1; slot++) {
+        const roll = rnd();
+        if (roll < 0.22) continue;
+        const bx = slot * (w * 0.29) + (rnd() - 0.5) * 0.12;
+        const bz = (rnd() - 0.5) * 0.12;
+        if (roll < 0.68) {
+          const cw = 0.36 + rnd() * 0.24, ch = 0.26 + rnd() * 0.22, cd = 0.34 + rnd() * 0.20;
+          const box = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(cw, ch, cd)), matCarton);
+          box.position.set(bx, baseY + ch / 2, bz);
+          box.rotation.y = (rnd() - 0.5) * 0.24;
+          g.add(box);
+        } else {
+          const cr = 0.12 + rnd() * 0.05, ch = 0.26 + rnd() * 0.12;
+          const tin = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(cr, cr, ch, 12)), roll > 0.84 ? matFireRed : matCastIron);
+          tin.position.set(bx, baseY + ch / 2, bz);
+          g.add(tin);
+        }
+      }
+    }
+    const rot = Math.abs(Math.sin(rotY)) > 0.5;
+    const hw = rot ? d / 2 + 0.05 : w / 2 + 0.05;
+    const hd = rot ? w / 2 + 0.05 : d / 2 + 0.05;
+    addSolidCollider(x - hw, x + hw, z - hd, z + hd, g);
+  };
+
+  // Horizontal cylindrical 1979 Mall Boiler / Chiller pressure vessel on concrete saddles
+  const addBoilerChiller = (x, z, rotY = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0, z);
+    g.rotation.y = rotY;
+    root.add(g);
+    const len = 3.8, rad = 0.64;
+    for (const sx of [-1.15, 1.15]) {
+      const saddle = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.42, 0.72, 1.24)), matBeamConcrete);
+      saddle.position.set(sx, 0.36, 0);
+      g.add(saddle);
+    }
+    const drum = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(rad, rad, len, 20)), matBoilerGreen);
+    drum.rotation.z = Math.PI / 2;
+    drum.position.set(0, 1.18, 0);
+    g.add(drum);
+    for (const ex of [-len / 2, len / 2]) {
+      const dome = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(rad, 16, 10)), matCastIron);
+      dome.scale.set(0.35, 1, 1);
+      dome.position.set(ex, 1.18, 0);
+      g.add(dome);
+    }
+    // Steam header risers & red shutoff handwheel valves
+    for (const rx of [-0.95, 0.95]) {
+      const riser = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.085, 0.085, ceilY - (y0 + 1.75), 10)), matPipeRust);
+      riser.position.set(rx, 1.75 + (ceilY - (y0 + 1.75)) / 2, 0);
+      g.add(riser);
+      const wheel = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.14, 0.022, 8, 16)), matFireRed);
+      wheel.position.set(rx, 1.98, 0.16);
+      g.add(wheel);
+    }
+    const rot = Math.abs(Math.sin(rotY)) > 0.5;
+    addSolidCollider(x - (rot ? 0.78 : 2.15), x + (rot ? 0.78 : 2.15), z - (rot ? 2.15 : 0.78), z + (rot ? 2.15 : 0.78), g);
+    addOilStain(x, z, 4.4, 2.2, rotY);
+  };
+
+  // Sheet-metal HVAC Air-Handler Unit (AHU) with intake louvers & ceiling duct plenum
+  const addAirHandler = (x, z, rotY = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0, z);
+    g.rotation.y = rotY;
+    root.add(g);
+    const body = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.45, 2.05, 3.10)), matGalvDuct);
+    body.position.set(0, 1.025, 0);
+    g.add(body);
+    for (let i = 0; i < 6; i++) {
+      const louver = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.06, 0.09, 1.15)), matDarkSteel);
+      louver.position.set(-0.74, 0.65 + i * 0.18, -0.55);
+      g.add(louver);
+    }
+    const hatch = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.05, 1.12, 0.86)), matSteel);
+    hatch.position.set(-0.74, 1.05, 0.85);
+    g.add(hatch);
+    const plenum = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.85, ceilY - (y0 + 2.05), 1.05)), matGalvDuct);
+    plenum.position.set(0, 2.05 + (ceilY - (y0 + 2.05)) / 2, 0.4);
+    g.add(plenum);
+    const rot = Math.abs(Math.sin(rotY)) > 0.5;
+    addSolidCollider(x - (rot ? 1.60 : 0.78), x + (rot ? 1.60 : 0.78), z - (rot ? 0.78 : 1.60), z + (rot ? 0.78 : 1.60), g);
+  };
+
+  // Back-to-back Motor Control Center (MCC) switchgear island (breaks up giant electrical rooms into aisles!)
+  const addMccIsland = (x, z, count = 4) => {
+    const totalW = count * 1.18;
+    const g = new THREE.Group();
+    g.position.set(x, y0, z);
+    root.add(g);
+    const plinth = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(totalW + 0.18, 0.12, 1.28)), matBeamConcrete);
+    plinth.position.y = 0.06;
+    g.add(plinth);
+    const body = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(totalW, 2.08, 1.08)), matSteel);
+    body.position.y = 1.14;
+    g.add(body);
+    for (let i = 0; i < count; i++) {
+      const bx = -totalW / 2 + (i + 0.5) * 1.18;
+      for (const side of [-1, 1]) {
+        const door = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.02, 1.86, 0.04)), matDarkSteel);
+        door.position.set(bx, 1.14, side * 0.55);
+        g.add(door);
+        const handle = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.05, 0.22, 0.06)), matSteel);
+        handle.position.set(bx + 0.34, 1.28, side * 0.58);
+        g.add(handle);
+        const led = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.032, 8, 8)), trackMat(new THREE.MeshStandardMaterial({
+          color: 0x2a0c04, emissive: i % 2 === 0 ? 0xe08d2e : 0xc92c1e, emissiveIntensity: 0.9
+        })));
+        led.position.set(bx - 0.32, 1.72, side * 0.58);
+        g.add(led);
+      }
+      addPipe(x + bx, y0 + 2.18, z, x + bx, ceilY - 0.24, z, 0.042, matCastIron);
+    }
+    addSolidCollider(x - totalW / 2 - 0.12, x + totalW / 2 + 0.12, z - 0.68, z + 0.68, g);
+  };
+
+  // Tall vertical steel hydro-pneumatic pressure/expansion tank on tripod legs
+  const addPressureTank = (x, z) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0, z);
+    root.add(g);
+    const cyl = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.50, 0.50, 1.78, 18)), matBoilerGreen);
+    cyl.position.y = 1.24;
+    g.add(cyl);
+    for (const dy of [0.35, 2.13]) {
+      const cap = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.50, 16, 10)), matBoilerGreen);
+      cap.scale.y = 0.42;
+      cap.position.y = dy;
+      g.add(cap);
+    }
+    for (let k = 0; k < 3; k++) {
+      const a = k * (Math.PI * 2 / 3);
+      const leg = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.045, 0.045, 0.48, 8)), matDarkSteel);
+      leg.position.set(Math.cos(a) * 0.34, 0.24, Math.sin(a) * 0.34);
+      g.add(leg);
+    }
+    addPipe(x, y0 + 2.34, z, x, ceilY - 0.22, z, 0.055, matPipeRust);
+    addSolidCollider(x - 0.56, x + 0.56, z - 0.56, z + 0.56, g);
+  };
+
+  // Cast-iron Booster Pump Skid on concrete pad
+  const addBoosterPumpSkid = (x, z) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0, z);
+    root.add(g);
+    const pad = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.4, 0.22, 1.25)), matBeamConcrete);
+    pad.position.y = 0.11;
+    g.add(pad);
+    for (const sx of [-0.62, 0.62]) {
+      const motor = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.24, 0.24, 0.72, 14)), matCastIron);
+      motor.rotation.z = Math.PI / 2;
+      motor.position.set(sx, 0.48, 0);
+      g.add(motor);
+      addPipe(x + sx, y0 + 0.72, z, x + sx, ceilY - 0.25, z, 0.062, matPipeRust);
+    }
+    addSolidCollider(x - 1.25, x + 1.25, z - 0.68, z + 0.68, g);
+    addOilStain(x, z, 3.0, 2.0, 0.2);
+  };
+
+  // Wall-mounted horizontal pipe valve manifold with red cast-iron handwheels
+  const addWallManifold = (x, z, rotY = 0) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0, z);
+    g.rotation.y = rotY;
+    root.add(g);
+    const header = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.068, 0.068, 2.3, 12)), matPipeRust);
+    header.rotation.z = Math.PI / 2;
+    header.position.set(0, 1.32, 0.12);
+    g.add(header);
+    for (const vx of [-0.72, 0, 0.72]) {
+      const drop = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.038, 0.038, 1.32, 8)), matCastIron);
+      drop.position.set(vx, 0.66, 0.12);
+      g.add(drop);
+      const wheel = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.11, 0.018, 8, 14)), matFireRed);
+      wheel.position.set(vx, 1.32, 0.22);
+      g.add(wheel);
+    }
+  };
+
+  // Vertical red fire-riser standpipe with brass valve fitting tucked flush against concrete wall
+  const addFireStandpipe = (x, z) => {
+    addPipe(x, y0, z, x, ceilY - 0.05, z, 0.062, matFireRed);
+    const wheel = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.11, 0.018, 8, 14)), matFireRed);
+    wheel.position.set(x, y0 + 1.28, z);
+    root.add(wheel);
+  };
+
+  // Yellow/black concrete protection bollard
+  const addBollard = (x, z) => {
+    const b = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.095, 0.105, 0.96, 12)), matHazard);
+    b.position.set(x, y0 + 0.48, z);
+    root.add(b);
+    addSolidCollider(x - 0.14, x + 0.14, z - 0.14, z + 0.14, b);
+  };
+
+  // Half-opened steel wall inspection access panel behind Gavin Cole (tells why he was in this corner!)
+  const addInspectionPanel = (x, z, rotY) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0 + 1.25, z);
+    g.rotation.y = rotY;
+    root.add(g);
+    g.add(new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.76, 0.92, 0.08)), matDarkSteel));
+    const recess = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.62, 0.78, 0.04)), matCastIron);
+    recess.position.z = 0.03;
+    g.add(recess);
+    const doorPivot = new THREE.Group();
+    doorPivot.position.set(-0.34, 0, 0.05);
+    doorPivot.rotation.y = -1.18; // Swung ajar!
+    g.add(doorPivot);
+    const door = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.84, 0.03)), matSteel);
+    door.position.set(0.34, 0, 0);
+    doorPivot.add(door);
+  };
+
+  // --- Place Overhead HVAC Ducts & Cable Trays Across All Corridors & Plant Rooms ---
+  addHvacDuct(12.6, -113.5, 12.6, -75.5);        // b1_spine main HVAC trunk
+  addCableTray(9.4, -113.5, 9.4, -75.5);         // b1_spine power cable tray
+  addHvacDuct(-36.0, -103.5, 34.0, -103.5);      // b1_cross full-length HVAC duct
+  addCableTray(-36.0, -106.4, 34.0, -106.4);     // b1_cross overhead cable tray
+  addHvacDuct(-12.0, -101.2, -12.0, -82.5, 0.56);// feeder_room west bypass HVAC
+  addHvacDuct(1.8, -101.2, 1.8, -82.8, 0.64);    // feeder_room boiler bay HVAC
+  addCableTray(-26.5, -101.2, -26.5, -82.5);     // relay_d main cable tray
+  addHvacDuct(-29.0, -81.5, -29.0, -68.8, 0.58); // sump_pit exhaust duct
+  addHvacDuct(18.6, -101.4, 18.6, -82.6, 0.52);  // flooded_walk sunken tunnel duct
+  addCableTray(21.4, -101.4, 21.4, -68.8);       // flooded_walk -> relay_e cable tray
+
+  // --- Place Dense Room-Specific Heavy Plant Equipment & Stocked Storage Racks ---
+  // 1. Freight Landing (freight_b1): receiving rack + standpipe
+  addIndustrialRack(25.1, -112.0, -Math.PI / 2, 2.8, 0.72, 1);
+  addFireStandpipe(20.8, -115.65);
+  addOilStain(23.5, -109.5, 2.4, 2.0, 0.3);
+
+  // 2. Spine & Cross-Corridor (b1_spine, b1_cross — keeps x:9..13 & z:-106..-103.5 clear!)
+  addIndustrialRack(6.9, -111.2, Math.PI / 2, 2.6, 0.72, 2);
+  addIndustrialRack(6.9, -78.8, Math.PI / 2, 2.8, 0.72, 3);
+  addIndustrialRack(15.1, -98.2, -Math.PI / 2, 2.8, 0.72, 4);
+  addIndustrialRack(15.1, -78.8, -Math.PI / 2, 2.8, 0.72, 5);
+  addIndustrialRack(11.0, -75.8, 0, 3.2, 0.74, 6); // South spine storage bay
+  addFireStandpipe(15.65, -86.5);
+  addWallManifold(15.65, -101.0, -Math.PI / 2);
+
+  addIndustrialRack(-32.5, -107.25, 0, 3.0, 0.72, 7);
+  addIndustrialRack(-15.5, -107.25, 0, 2.8, 0.72, 8);
+  addIndustrialRack(-2.0, -107.25, 0, 2.8, 0.72, 9);
+  addIndustrialRack(21.5, -107.25, 0, 2.6, 0.72, 10);
+  addFireStandpipe(-22.0, -107.65);
+  addFireStandpipe(2.5, -107.65);
+  addWallManifold(-9.5, -107.65, 0);
+  addWallManifold(28.5, -102.35, Math.PI);
+
+  // 3. Boiler & Compressor Bay + West Bypass (feeder_room)
+  addBoilerChiller(-2.5, -93.8, 0);            // Center horizontal Mall Boiler/Chiller
+  addAirHandler(4.8, -86.2, 0);                // East-south HVAC Air-Handler Unit
+  addIndustrialRack(-15.1, -98.0, Math.PI / 2, 3.0, 0.72, 11);
+  addIndustrialRack(-9.2, -86.5, -Math.PI / 2, 2.6, 0.72, 12);
+  addWallManifold(-8.1, -98.0, Math.PI / 2);   // Pipe manifold on concrete baffle wall
+  addOilStain(-3.5, -83.8, 4.6, 2.4, 0.1);
+
+  // 4. Relay D Main Electrical Substation (relay_d)
+  addMccIsland(-26.5, -92.0, 4);               // Center back-to-back MCC Switchgear Row!
+  addIndustrialRack(-17.0, -98.2, -Math.PI / 2, 2.8, 0.72, 13);
+  addIndustrialRack(-17.0, -85.6, -Math.PI / 2, 2.8, 0.72, 14);
+  // Third finned transformer core inside expanded cage feel
+  addBox(-33.8, y0 + 0.92, -83.4, 1.35, 1.84, 1.25, matCastIron);
+  addOilStain(-26.5, -92.0, 5.4, 2.4, 0);
+
+  // 5. Sump 2 Pump Room & Expanded 1997 Maintenance Shop (sump_pit)
+  addPressureTank(-19.5, -80.4);
+  addPressureTank(-17.5, -80.4);
+  addBoosterPumpSkid(-18.5, -70.0);
+  addWallManifold(-22.5, -68.45, Math.PI);
+  addIndustrialRack(-36.0, -78.8, Math.PI / 2, 2.4, 0.72, 15);
+  addIndustrialRack(-9.0, -74.5, -Math.PI / 2, 3.0, 0.72, 16);
+  addOilStain(-29.0, -72.8, 4.4, 3.2, 0.15);
+
+  // 6. Flooded Tunnel wall valve manifolds
+  addWallManifold(23.62, -96.0, -Math.PI / 2);
+  addWallManifold(23.62, -87.5, -Math.PI / 2);
+
+  // 7. East Auxiliary Switchgear (relay_e, beyond flooded tunnel)
+  addSwitchgear(24.0, -81.42, 0, 'relayE');
+  addSwitchgear(22.2, -81.42, 0, 'relayE');
+  addIndustrialRack(17.1, -78.4, Math.PI / 2, 2.6, 0.72, 17);
+  addBox(24.8, y0 + 0.72, -70.0, 1.35, 1.44, 1.35, matCastIron);
+  addSolidCollider(24.1, 25.5, -70.7, -69.3, root);
+  addOilStain(21.0, -74.5, 3.0, 2.2, 0.4);
+
+  // 8. Gavin Cole's Inspection Bay (gavin_niche — tight, lived-in dead-end work corner!)
+  addInspectionPanel(34.72, -73.6, -Math.PI / 2); // Open panel behind Gavin!
+  addWallManifold(31.2, -68.42, Math.PI);         // Wall valve manifold behind him!
+  addIndustrialRack(32.2, -81.1, 0, 2.8, 0.72, 18);
+  addIndustrialRack(27.6, -69.1, Math.PI, 2.4, 0.72, 19);
+  addOilStain(30.4, -74.2, 2.8, 2.4, 0.5);
+
+  // 9. North Service Lift Vestibule (b1_stair): hydraulic elevator pump tank + corner bollards
+  const hydTank = addBox(27.0, y0 + 0.78, -112.0, 1.15, 1.56, 1.85, matBoilerGreen);
+  addPipe(27.0, y0 + 1.56, -112.0, 31.0, y0 + 2.45, -113.2, 0.055, matPipeRust);
+  addSolidCollider(26.4, 27.6, -112.95, -111.05, hydTank);
+  addBollard(30.7, -112.35);
+  addBollard(33.3, -112.35);
+  addFireStandpipe(34.65, -112.0);
+  addOilStain(27.2, -112.0, 2.0, 2.2, 0.1);
+
   // 7. Progressive Moody Basement Lighting (wakes up naturally as circuits come online!)
   addCeilingLamp(17.2, -113.0, 0x9cb3aa, 8.5, 11, Math.PI / 2);          // Freight arrival
   addCeilingLamp(11.0, -105.0, 0x8ea69e, 8.5, 13, 0);                    // Main junction
@@ -1149,69 +1580,129 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   gavinWarmFill.position.set(29.6, y0 + 1.22, -74.8);
   root.add(gavinWarmFill);
 
-  // 10. Grounded local vendored GLB industrial dressing (Box3-clamped inside owning rooms)
+  // 10. Dense grounded local vendored GLB industrial dressing (cached clones, Box3-clamped inside rooms)
   const gltfLoader = new GLTFLoader();
+  const gltfCache = new Map();
   const propSpecs = [
-    // Freight landing (spawn arrival atmosphere)
-    ['pallet',        'freight_b1',   24.5, -114.7,  0.08, 0.16],
-    ['brokenPallet',  'freight_b1',   23.2, -114.6, -0.30, 0.18],
-    ['palletJack',    'freight_b1',   24.2, -109.4,  2.85, 1.15],
-    ['barrel',        'freight_b1',   21.8, -114.8,  0.40, 0.92],
-    ['trashbag',      'freight_b1',   24.7, -111.2,  0.80, 0.52],
+    // Freight landing (freight_b1)
+    ['forklift',      'freight_b1',   23.5, -109.5,  2.65, 1.92],
+    ['pallet',        'freight_b1',   23.4, -114.7,  0.08, 0.16],
+    ['brokenPallet',  'freight_b1',   22.0, -114.6, -0.30, 0.18],
+    ['palletJack',    'freight_b1',   23.8, -113.0,  2.85, 1.12],
+    ['barrel',        'freight_b1',   24.4, -114.7,  0.40, 0.92],
+    ['barrel',        'freight_b1',   23.6, -114.8,  1.20, 0.90],
+    ['boxClosed',     'freight_b1',   23.4, -114.7,  0.12, 0.54, 0.16],
+    ['trashbag',      'freight_b1',   21.5, -109.1,  0.80, 0.52],
 
-    // Spine & Cross-Corridor utility dressing (keeps x=11 centerline clear!)
-    ['pipeBundle',    'b1_spine',     14.9, -100.5,  0.02, 0.42],
+    // Spine & Cross-Corridor utility dressing (keeps x=9..13 & z=-106..-103.5 clear!)
+    ['pipeBundle',    'b1_spine',     14.9, -101.2,  0.02, 0.42],
     ['spareConduit',  'b1_spine',      6.9, -76.2,   1.57, 0.36],
-    ['cone',          'b1_spine',     15.1, -93.5,   0.30, 0.68],
-    ['cone',          'b1_spine',     15.1, -90.5,  -0.40, 0.68],
-    ['pushCart',      'b1_cross',     -19.5, -107.1, 0.04, 0.88],
+    ['cone',          'b1_spine',     15.1, -93.6,   0.30, 0.68],
+    ['cone',          'b1_spine',     15.1, -90.4,  -0.40, 0.68],
+    ['barrel',        'b1_spine',     14.9, -83.4,   0.50, 0.92],
+    ['barrel',        'b1_spine',     14.9, -82.4,   1.70, 0.90],
+    ['pallet',        'b1_spine',      7.5, -96.5,   0.04, 0.16],
+    ['boxClosed',     'b1_spine',      7.5, -96.5,   0.18, 0.54, 0.16],
+    ['boxOpen',       'b1_spine',      7.6, -98.0,  -0.30, 0.52],
+    ['barrel',        'b1_spine',      7.2, -83.0,   0.90, 0.92],
+    ['trashbag',      'b1_spine',     14.8, -76.2,   1.40, 0.54],
+    ['pushCart',      'b1_cross',    -19.5, -107.1,  0.04, 0.88],
+    ['pipeBundle',    'b1_cross',    -24.0, -107.1,  0.00, 0.40],
+    ['barrel',        'b1_cross',    -29.5, -107.1,  0.40, 0.92],
+    ['barrel',        'b1_cross',    -28.5, -107.1,  1.60, 0.90],
+    ['pallet',        'b1_cross',      4.0, -107.1,  0.10, 0.16],
+    ['boxClosed',     'b1_cross',      4.0, -107.1, -0.15, 0.54, 0.16],
+    ['cone',          'b1_cross',     18.0, -102.9,  0.20, 0.68],
+    ['pushCart',      'b1_cross',     25.0, -107.1, -0.08, 0.88],
+    ['cinderBlock',   'b1_cross',     33.6, -103.2,  0.40, 0.28],
 
     // Boiler & Compressor Bay + West Bypass (feeder_room)
-    ['cableReel',     'feeder_room',   4.6, -84.2,   0.35, 0.96],
-    ['toolChest',     'feeder_room',   4.7, -99.6,  -1.57, 1.04],
+    ['cableReel',     'feeder_room',   4.6, -96.5,   0.35, 0.96],
+    ['cableReel',     'feeder_room',  -9.6, -99.8,  -0.40, 0.94],
+    ['toolChest',     'feeder_room',   4.7, -99.8,  -1.57, 1.04],
     ['barrel',        'feeder_room',  -6.8, -84.0,   0.90, 0.92],
+    ['barrel',        'feeder_room',  -6.8, -85.1,   2.10, 0.90],
+    ['barrel',        'feeder_room',  -14.6,-93.8,   0.30, 0.92],
     ['pushCart',      'feeder_room',  -2.5, -88.5,   0.15, 0.84],
+    ['stepladder',    'feeder_room',   1.8, -84.0,   0.75, 1.48],
+    ['pipeBundle',    'feeder_room', -14.8, -83.4,   1.57, 0.42],
+    ['spareConduit',  'feeder_room',  -9.6, -91.0,   0.08, 0.36],
     ['cinderBlock',   'feeder_room', -14.8, -100.8,  0.22, 0.28],
+    ['pallet',        'feeder_room',  -9.6, -94.0,   0.05, 0.16],
+    ['boxClosed',     'feeder_room',  -9.6, -94.0,   0.25, 0.54, 0.16],
+    ['corkBoard',     'feeder_room',  -8.18,-95.2,   Math.PI / 2, 0.95, 1.25],
 
-    // Relay D Switchgear Room
+    // Relay D Main Electrical Substation (relay_d)
     ['stepladder',    'relay_d',     -21.5, -99.8,  -0.65, 1.48],
-    ['toolbox',       'relay_d',     -35.2, -99.8,   0.45, 0.34],
+    ['cableReel',     'relay_d',     -34.5, -100.4,  0.45, 0.96],
+    ['cableReel',     'relay_d',     -20.0, -83.4,  -0.30, 0.92],
+    ['toolChest',     'relay_d',     -31.5, -100.6,  0.05, 1.04],
+    ['toolbox',       'relay_d',     -35.2, -99.4,   0.45, 0.34],
+    ['pushCart',      'relay_d',     -21.5, -96.5,   0.40, 0.86],
+    ['cone',          'relay_d',     -23.2, -95.2,   0.20, 0.68],
+    ['cone',          'relay_d',     -29.8, -95.2,  -0.30, 0.68],
+    ['pallet',        'relay_d',     -19.5, -100.6,  0.12, 0.16],
     ['rubble',        'relay_d',     -17.6, -83.4,  -0.40, 0.38],
     ['cinderBlock',   'relay_d',     -22.4, -83.2,   0.18, 0.28],
 
-    // Sump 2 Pump Room & 1997 Maintenance Cage
-    ['crtPc',         'sump_pit',    -35.4, -71.2,   1.35, 0.56, 0.79], // Resting on top of cageDesk!
+    // Sump 2 Pump Room & 1997 Maintenance Shop (sump_pit)
+    ['crtPc',         'sump_pit',    -35.4, -71.2,   1.35, 0.56, 0.79],
+    ['deskChair',     'sump_pit',    -34.1, -71.2,  -1.25, 0.88],
+    ['whiteboard',    'sump_pit',    -36.55,-73.8,   Math.PI / 2, 1.05, 1.25],
+    ['corkBoard',     'sump_pit',    -35.2, -68.62,  Math.PI, 0.95, 1.28],
     ['broom',         'sump_pit',    -36.1, -69.2,   0.35, 1.38],
+    ['toolChest',     'sump_pit',    -24.0, -80.5,   0.00, 1.04],
     ['jug',           'sump_pit',    -24.2, -69.4,   0.60, 0.36],
+    ['jug',           'sump_pit',    -23.6, -69.6,   1.80, 0.34],
     ['trashbag',      'sump_pit',    -21.5, -69.6,   2.10, 0.54],
-    ['barrel',        'sump_pit',    -10.2, -69.6,   0.20, 0.92],
+    ['barrel',        'sump_pit',    -14.5, -69.6,   0.20, 0.92],
+    ['barrel',        'sump_pit',    -13.5, -69.6,   1.40, 0.90],
+    ['pallet',        'sump_pit',    -10.4, -69.8,   0.06, 0.16],
+    ['boxClosed',     'sump_pit',    -10.4, -69.8,  -0.15, 0.54, 0.16],
+    ['pipeBundle',    'sump_pit',    -14.8, -80.8,   0.02, 0.42],
 
     // East Auxiliary Switchgear (relay_e, beyond flooded tunnel)
-    ['cableReel',     'relay_e',      17.6, -80.4,   0.50, 0.94],
-    ['spareConduit',  'relay_e',      24.6, -69.6,   1.57, 0.34],
+    ['cableReel',     'relay_e',      18.2, -80.4,   0.50, 0.94],
+    ['toolChest',     'relay_e',      24.8, -78.8,  -1.57, 1.02],
+    ['spareConduit',  'relay_e',      17.4, -69.5,   0.05, 0.34],
     ['pushCart',      'relay_e',      23.2, -79.0,  -0.25, 0.84],
+    ['boxClosed',     'relay_e',      24.8, -72.0,   0.22, 0.52],
     ['trashbag',      'relay_e',      17.4, -76.5,  -0.80, 0.50],
 
     // Gavin Cole's Last Service Point (gavin_niche)
     ['workLight',     'gavin_niche',  29.7, -74.7,  -0.72, 1.42],
     ['toolbox',       'gavin_niche',  30.6, -72.2,   0.48, 0.34],
+    ['stepladder',    'gavin_niche',  33.6, -77.5,  -0.95, 1.48],
+    ['barrel',        'gavin_niche',  33.8, -79.4,   0.40, 0.92],
+    ['boxClosed',     'gavin_niche',  27.4, -79.8,   0.18, 0.54],
+    ['boxOpen',       'gavin_niche',  28.2, -79.6,  -0.35, 0.50],
+    ['cone',          'gavin_niche',  27.2, -72.4,   0.45, 0.66],
     ['rubble',        'gavin_niche',  33.6, -70.0,   0.85, 0.44],
-    ['spilledCan',    'gavin_niche',  27.4, -70.0,   0.55, 0.62],
+    ['spilledCan',    'gavin_niche',  27.4, -70.4,   0.55, 0.62],
 
     // North Service Lift vestibule (b1_stair)
     ['pallet',        'b1_stair',     27.5, -114.6,  0.12, 0.16],
+    ['boxClosed',     'b1_stair',     27.5, -114.6,  0.22, 0.52, 0.16],
+    ['barrel',        'b1_stair',     34.0, -114.5,  0.70, 0.92],
     ['plasticBarrier','b1_stair',     33.8, -109.3,  1.57, 0.92]
   ];
 
   // Threshold GLB metal barrier (toggled off with barrierGroup once drained)
   const thresholdBarrierSpec = ['metalBarrier', 'flooded_walk', 16.75, -92.0, Math.PI / 2, 1.02];
 
+  const loadGltfCached = (rel) => {
+    if (!gltfCache.has(rel)) {
+      const url = new URL('../' + rel, import.meta.url).href;
+      gltfCache.set(rel, gltfLoader.loadAsync(url));
+    }
+    return gltfCache.get(rel);
+  };
+
   const loadProp = async ([key, roomId, x, z, ry, targetH, surfaceYOffset = 0], parentGroup = root) => {
     try {
-      const url = new URL('../' + LOCAL_GLB[key], import.meta.url).href;
-      const gltf = await gltfLoader.loadAsync(url);
+      const gltf = await loadGltfCached(LOCAL_GLB[key]);
       if (disposed) return;
-      const obj = gltf.scene;
+      const obj = gltf.scene.clone(true);
       obj.rotation.y = ry;
       obj.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(obj);
@@ -1314,6 +1805,7 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     if (disposed) return;
     disposed = true;
     root.removeFromParent();
+    if (basementFloorMesh && prevBasementFloorMat) basementFloorMesh.material = prevBasementFloorMat;
     for (const o of hiddenBlueProps) o.visible = true;
     for (const o of hiddenLegacyGavin) o.visible = true;
     for (const c of disabledColliders) c.disabled = false;
@@ -1332,8 +1824,10 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   }
 
   window.__PINEWOOD_CH2_V260__ = {
-    version: 260,
+    version: 261,
     rebuiltLayout: true,
+    concreteFloor: true,
+    denseIndustrialDressing: true,
     relayEBeyondFlood: true,
     sculptedGavinBody: true,
     colorCodedConduits: true,
