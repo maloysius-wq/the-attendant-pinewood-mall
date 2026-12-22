@@ -324,6 +324,8 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
     };
     const inst = installFn(game, layout, THREE);
     assert.ok(inst && globalThis.window.__PINEWOOD_CH2_V260__?.concreteFloor, 'V261 concrete floor flag must be set');
+    assert.ok(inst.ready && typeof inst.ready.then === 'function', 'V262 must expose awaitable ready promise for loading screen');
+    await inst.ready;
     assert.notEqual(floorMock.material, null, 'floor_basement material swapped to worn concrete');
     const activeCols = colliders.filter(c => !c.disabled);
     const denseLayout = {

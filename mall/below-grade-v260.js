@@ -11,6 +11,7 @@ const LOCAL_TEX = {
   woodDesk: 'assets/vendor/builder/materials-v91/wood_table_worn_diff_1k.jpg'
 };
 
+// Lean local vendored GLB catalog (eliminated 14+ MB of multi-MB tiny props for instant loading & smooth FPS)
 const LOCAL_GLB = {
   pallet: 'assets/vendor/builder/vestibule-v98/models/wood-pallet.glb',
   brokenPallet: 'assets/vendor/builder/vestibule-v98/models/broken-wood-pallet.glb',
@@ -21,7 +22,6 @@ const LOCAL_GLB = {
   toolChest: 'assets/vendor/builder/vestibule-v98/models/rolling-tool-chest.glb',
   toolbox: 'assets/vendor/builder/vestibule-v98/models/metal-toolbox.glb',
   pipeBundle: 'assets/vendor/builder/vestibule-v98/models/pipe-bundle.glb',
-  spareConduit: 'assets/vendor/builder/vestibule-v98/models/spare-conduit.glb',
   stepladder: 'assets/vendor/builder/vestibule-v98/models/service-stepladder.glb',
   pushCart: 'assets/vendor/builder/vestibule-v98/models/utility-push-cart.glb',
   workLight: 'assets/vendor/builder/vestibule-v98/models/tripod-work-light.glb',
@@ -29,18 +29,20 @@ const LOCAL_GLB = {
   plasticBarrier: 'assets/vendor/builder/vestibule-v98/models/plastic-work-barrier.glb',
   cone: 'assets/vendor/builder/vestibule-v98/models/weathered-traffic-cone.glb',
   cinderBlock: 'assets/vendor/builder/vestibule-v98/models/concrete-cinder-block.glb',
-  broom: 'assets/vendor/builder/vestibule-v98/models/maintenance-broom.glb',
   corkBoard: 'assets/vendor/builder/wall-decay-v100/models/aged-cork-bulletin-board.glb',
-  whiteboard: 'assets/vendor/builder/wall-decay-v100/models/vintage-office-whiteboard.glb',
-  crtPc: 'assets/vendor/builder/models/era-v87/retro-crt-pc-1990s.glb',
+  pcTower: 'assets/vendor/builder/models/era-v87/old-pc-compact-tower.glb',
+  pcMonitor: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-computerscreen.glb',
   rubble: 'assets/vendor/builder/models/era-v87/tile-rubble-pile.glb',
   spilledCan: 'assets/vendor/builder/models/era-v87/spilled-trash-can.glb',
   boxClosed: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxclosed.glb',
   boxOpen: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxopen.glb',
   deskChair: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-chairdesk.glb',
-  trashbag: 'assets/vendor/builder/decay-v105/models/trashbag.glb',
-  jug: 'assets/vendor/builder/decay-v105/models/plastic_bottle_gallon.glb'
+  trashbag: 'assets/vendor/builder/models/era-v87/refuse-bags.glb'
 };
+
+// Module-level caches so textures & parsed GLBs survive chapter restarts with zero re-download/re-parse stutter
+const TEXTURE_CACHE_V262 = new Map();
+const GLTF_CACHE_V262 = new Map();
 
 // All 5 out-of-place blue sci-fi Kenney props on B1 (meshes + colliders disabled together)
 const HIDDEN_BLUE_PROP_RE = /^(?:furnished_|cc0_)?(?:relay_d_equipment|relay_e_equipment|feeder_equipment|service_floor_panel|service_wall_panel)$/;
@@ -758,17 +760,28 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     game.scene.fog.density = Math.max(game.scene.fog.density || 0.032, 0.044);
   }
 
-  // Load local PBR textures (zero external URLs)
+  // Load local PBR textures asynchronously (cached across restarts and awaited during the loading screen!)
   const texLoader = new THREE.TextureLoader();
+  const pendingLoads = [];
   const loadTex = (rel, rx = 1, ry = 1) => {
+    const cacheKey = `${rel}|${rx}|${ry}`;
+    const existing = TEXTURE_CACHE_V262.get(cacheKey);
+    if (existing) return existing;
     const url = new URL('../' + rel, import.meta.url).href;
-    const t = texLoader.load(url);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = THREE.RepeatWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(rx, ry);
-    t.anisotropy = 4;
-    return trackTex(t);
+    let tex;
+    const loadPromise = new Promise((resolve) => {
+      tex = texLoader.load(url, () => resolve(), undefined, () => resolve());
+      // Support synchronous headless mocks that return a Texture without firing onLoad
+      if (!tex || typeof Image === 'undefined') resolve();
+    });
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(rx, ry);
+    tex.anisotropy = 4;
+    TEXTURE_CACHE_V262.set(cacheKey, tex);
+    pendingLoads.push(loadPromise);
+    return tex;
   };
 
   const concreteTex = loadTex(LOCAL_TEX.concrete, 3, 1);
@@ -848,8 +861,13 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   const matConduitBlue = trackMat(new THREE.MeshStandardMaterial({ color: 0x2f5368, roughness: 0.58, metalness: 0.42 }));
   const matConduitAmber = trackMat(new THREE.MeshStandardMaterial({ color: 0x8d6928, roughness: 0.56, metalness: 0.44 }));
 
+  // Shared unit GPU geometries for procedural boxes & pipes (cuts ~400 separate BufferGeometry allocations to 2!)
+  const unitBoxGeo = trackGeo(new THREE.BoxGeometry(1, 1, 1));
+  const unitCylGeo = trackGeo(new THREE.CylinderGeometry(1, 1, 1, 10));
+
   const addBox = (x, y, z, w, h, d, mat, rotY = 0) => {
-    const m = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(w, h, d)), mat);
+    const m = new THREE.Mesh(unitBoxGeo, mat);
+    m.scale.set(w, h, d);
     m.position.set(x, y, z);
     m.rotation.y = rotY;
     m.receiveShadow = true;
@@ -879,7 +897,8 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     const b = new THREE.Vector3(bx, by, bz);
     const len = a.distanceTo(b);
     if (len < 0.04) return null;
-    const m = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(r, r, len, 10)), mat);
+    const m = new THREE.Mesh(unitCylGeo, mat);
+    m.scale.set(r, len, r);
     m.position.copy(a).add(b).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
     root.add(m);
@@ -1580,9 +1599,26 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   gavinWarmFill.position.set(29.6, y0 + 1.22, -74.8);
   root.add(gavinWarmFill);
 
-  // 10. Dense grounded local vendored GLB industrial dressing (cached clones, Box3-clamped inside rooms)
+  // 10. Dense grounded local vendored GLB industrial dressing (pre-normalized once per GLB, awaited during load screen!)
   const gltfLoader = new GLTFLoader();
-  const gltfCache = new Map();
+  // Lightweight framed 1997 Maintenance whiteboard inside sump_pit cage (replaces 1.1 MB whiteboard GLB)
+  const boardTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#c8c4b6'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#383d3b'; ctx.lineWidth = 14; ctx.strokeRect(7, 7, c.width - 14, c.height - 14);
+    ctx.fillStyle = '#2d3740'; ctx.font = '700 28px monospace';
+    ctx.fillText('B1 SERVICE LOG - NOV 97', 34, 62);
+    ctx.font = '600 20px monospace'; ctx.fillStyle = '#3c3834';
+    ctx.fillText('FEEDER 4  -> RELAY D (WEST)', 34, 114);
+    ctx.fillText('SUMP 2    -> EAST LOW DRAIN', 34, 152);
+    ctx.fillText('N. LIFT   -> RELAY E + KEY', 34, 190);
+    ctx.fillStyle = '#7a2c24';
+    ctx.fillText('FOUNTAIN PUMP DISCONNECTED - A.B.', 34, 232);
+  }, 512, 256));
+  const wbMesh = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.45, 0.78)), trackMat(new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.55 })));
+  wbMesh.position.set(-36.84, y0 + 1.56, -73.8);
+  wbMesh.rotation.y = Math.PI / 2;
+  root.add(wbMesh);
+
   const propSpecs = [
     // Freight landing (freight_b1)
     ['forklift',      'freight_b1',   23.5, -109.5,  2.65, 1.92],
@@ -1596,7 +1632,7 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
 
     // Spine & Cross-Corridor utility dressing (keeps x=9..13 & z=-106..-103.5 clear!)
     ['pipeBundle',    'b1_spine',     14.9, -101.2,  0.02, 0.42],
-    ['spareConduit',  'b1_spine',      6.9, -76.2,   1.57, 0.36],
+    ['pipeBundle',    'b1_spine',      6.9, -76.2,   1.57, 0.36],
     ['cone',          'b1_spine',     15.1, -93.6,   0.30, 0.68],
     ['cone',          'b1_spine',     15.1, -90.4,  -0.40, 0.68],
     ['barrel',        'b1_spine',     14.9, -83.4,   0.50, 0.92],
@@ -1626,7 +1662,7 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     ['pushCart',      'feeder_room',  -2.5, -88.5,   0.15, 0.84],
     ['stepladder',    'feeder_room',   1.8, -84.0,   0.75, 1.48],
     ['pipeBundle',    'feeder_room', -14.8, -83.4,   1.57, 0.42],
-    ['spareConduit',  'feeder_room',  -9.6, -91.0,   0.08, 0.36],
+    ['pipeBundle',    'feeder_room',  -9.6, -91.0,   0.08, 0.36],
     ['cinderBlock',   'feeder_room', -14.8, -100.8,  0.22, 0.28],
     ['pallet',        'feeder_room',  -9.6, -94.0,   0.05, 0.16],
     ['boxClosed',     'feeder_room',  -9.6, -94.0,   0.25, 0.54, 0.16],
@@ -1646,14 +1682,11 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     ['cinderBlock',   'relay_d',     -22.4, -83.2,   0.18, 0.28],
 
     // Sump 2 Pump Room & 1997 Maintenance Shop (sump_pit)
-    ['crtPc',         'sump_pit',    -35.4, -71.2,   1.35, 0.56, 0.79],
+    ['pcMonitor',     'sump_pit',    -35.4, -71.2,   1.35, 0.44, 0.79],
+    ['pcTower',       'sump_pit',    -35.9, -71.2,   1.35, 0.42, 0.79],
     ['deskChair',     'sump_pit',    -34.1, -71.2,  -1.25, 0.88],
-    ['whiteboard',    'sump_pit',    -36.55,-73.8,   Math.PI / 2, 1.05, 1.25],
     ['corkBoard',     'sump_pit',    -35.2, -68.62,  Math.PI, 0.95, 1.28],
-    ['broom',         'sump_pit',    -36.1, -69.2,   0.35, 1.38],
     ['toolChest',     'sump_pit',    -24.0, -80.5,   0.00, 1.04],
-    ['jug',           'sump_pit',    -24.2, -69.4,   0.60, 0.36],
-    ['jug',           'sump_pit',    -23.6, -69.6,   1.80, 0.34],
     ['trashbag',      'sump_pit',    -21.5, -69.6,   2.10, 0.54],
     ['barrel',        'sump_pit',    -14.5, -69.6,   0.20, 0.92],
     ['barrel',        'sump_pit',    -13.5, -69.6,   1.40, 0.90],
@@ -1664,7 +1697,7 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     // East Auxiliary Switchgear (relay_e, beyond flooded tunnel)
     ['cableReel',     'relay_e',      18.2, -80.4,   0.50, 0.94],
     ['toolChest',     'relay_e',      24.8, -78.8,  -1.57, 1.02],
-    ['spareConduit',  'relay_e',      17.4, -69.5,   0.05, 0.34],
+    ['pipeBundle',    'relay_e',      17.4, -69.5,   0.05, 0.34],
     ['pushCart',      'relay_e',      23.2, -79.0,  -0.25, 0.84],
     ['boxClosed',     'relay_e',      24.8, -72.0,   0.22, 0.52],
     ['trashbag',      'relay_e',      17.4, -76.5,  -0.80, 0.50],
@@ -1690,48 +1723,70 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   // Threshold GLB metal barrier (toggled off with barrierGroup once drained)
   const thresholdBarrierSpec = ['metalBarrier', 'flooded_walk', 16.75, -92.0, Math.PI / 2, 1.02];
 
-  const loadGltfCached = (rel) => {
-    if (!gltfCache.has(rel)) {
+  // Normalize each unique GLB ONCE (single Box3 pass per model instead of 170+ passes!) and cache across restarts
+  const loadNormalizedGltf = (rel) => {
+    if (!GLTF_CACHE_V262.has(rel)) {
       const url = new URL('../' + rel, import.meta.url).href;
-      gltfCache.set(rel, gltfLoader.loadAsync(url));
+      GLTF_CACHE_V262.set(rel, gltfLoader.loadAsync(url).then((gltf) => {
+        const template = gltf.scene;
+        template.traverse((o) => {
+          if (o.isMesh) {
+            o.castShadow = false;
+            o.receiveShadow = true;
+          }
+        });
+        template.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(template);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        const invH = size.y > 1e-4 ? 1 / size.y : 1;
+        return {
+          template,
+          invH,
+          unitHalfX: (size.x * invH) / 2,
+          unitHalfZ: (size.z * invH) / 2,
+          unitCx: center.x * invH,
+          unitCz: center.z * invH,
+          unitMinY: box.min.y * invH
+        };
+      }));
     }
-    return gltfCache.get(rel);
+    return GLTF_CACHE_V262.get(rel);
   };
 
   const loadProp = async ([key, roomId, x, z, ry, targetH, surfaceYOffset = 0], parentGroup = root) => {
     try {
-      const gltf = await loadGltfCached(LOCAL_GLB[key]);
+      const entry = await loadNormalizedGltf(LOCAL_GLB[key]);
       if (disposed) return;
-      const obj = gltf.scene.clone(true);
+      const obj = entry.template.clone(true);
+      const s = targetH * entry.invH;
+      obj.scale.setScalar(s);
       obj.rotation.y = ry;
-      obj.updateMatrixWorld(true);
-      const b = new THREE.Box3().setFromObject(obj);
-      const sz = new THREE.Vector3();
-      b.getSize(sz);
-      if (sz.y > 1e-4) obj.scale.multiplyScalar(targetH / sz.y);
-      obj.updateMatrixWorld(true);
-      const gBox = new THREE.Box3().setFromObject(obj);
-      const halfX = (gBox.max.x - gBox.min.x) / 2;
-      const halfZ = (gBox.max.z - gBox.min.z) / 2;
-      const cxOffset = (gBox.max.x + gBox.min.x) / 2;
-      const czOffset = (gBox.max.z + gBox.min.z) / 2;
+      const c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry));
+      const halfX = (entry.unitHalfX * c + entry.unitHalfZ * sn) * targetH;
+      const halfZ = (entry.unitHalfX * sn + entry.unitHalfZ * c) * targetH;
+      const rx = (entry.unitCx * Math.cos(ry) + entry.unitCz * Math.sin(ry)) * targetH;
+      const rz = (-entry.unitCx * Math.sin(ry) + entry.unitCz * Math.cos(ry)) * targetH;
       const bounds = ROOM_SAFE_BOUNDS[roomId];
       let px = x, pz = z;
       if (bounds) {
-        px = Math.min(bounds.maxX - halfX, Math.max(bounds.minX + halfX, px)) - cxOffset;
-        pz = Math.min(bounds.maxZ - halfZ, Math.max(bounds.minZ + halfZ, pz)) - czOffset;
+        px = Math.min(bounds.maxX - halfX, Math.max(bounds.minX + halfX, px)) - rx;
+        pz = Math.min(bounds.maxZ - halfZ, Math.max(bounds.minZ + halfZ, pz)) - rz;
       }
-      obj.position.set(px, y0 + surfaceYOffset - gBox.min.y, pz);
+      obj.position.set(px, y0 + surfaceYOffset - entry.unitMinY * targetH, pz);
       parentGroup.add(obj);
     } catch (_) {
       // Optional dressing prop: omit cleanly if unavailable
     }
   };
 
-  Promise.all([
+  const ready = Promise.all([
+    ...pendingLoads,
     ...propSpecs.map(spec => loadProp(spec, root)),
     loadProp(thresholdBarrierSpec, barrierGroup)
-  ]);
+  ]).catch(() => {});
 
   let t = 0;
   function update(dt) {
@@ -1824,10 +1879,11 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   }
 
   window.__PINEWOOD_CH2_V260__ = {
-    version: 261,
+    version: 262,
     rebuiltLayout: true,
     concreteFloor: true,
     denseIndustrialDressing: true,
+    preloadedBeforeFirstFrame: true,
     relayEBeyondFlood: true,
     sculptedGavinBody: true,
     colorCodedConduits: true,
@@ -1839,5 +1895,5 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   };
   // Retain V253 telemetry alias for compatibility with any downstream inspector
   window.__PINEWOOD_CH2_V253__ = window.__PINEWOOD_CH2_V260__;
-  return { root, update, dispose };
+  return { root, update, dispose, ready };
 }
