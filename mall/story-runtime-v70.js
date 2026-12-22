@@ -139,9 +139,9 @@ export function relocateStoryV70({game,layout,THREE}={}){
     else if(u.type==='ch2_control_v21'&&u.controlId==='feeder'){o.position.set(-1.0,layout.y+.85,-101.79);o.rotation.y=0;}
     else if(u.type==='ch2_control_v21'&&u.controlId==='pump'){o.position.set(-29.0,layout.y+.85,-68.32);o.rotation.y=Math.PI;}
     else if(u.type==='cabinet'){
-     if(u.id==='b1_cab_spine'){o.position.set(6.56,layout.y,-86.0);o.rotation.y=Math.PI/2;}
-     else if(u.id==='b1_cab_west'){o.position.set(-15.44,layout.y,-85.5);o.rotation.y=Math.PI/2;}
-     else if(u.id==='b1_cab_east'){o.position.set(16.56,layout.y,-72.5);o.rotation.y=Math.PI/2;}
+     if(u.id==='b1_cab_spine'){o.position.set(6.56,layout.y,-86.0);o.rotation.y=Math.PI/2;u.baseRot=Math.PI/2;}
+     else if(u.id==='b1_cab_west'){o.position.set(-15.44,layout.y,-85.5);o.rotation.y=Math.PI/2;u.baseRot=Math.PI/2;}
+     else if(u.id==='b1_cab_east'){o.position.set(16.56,layout.y,-72.5);o.rotation.y=Math.PI/2;u.baseRot=Math.PI/2;}
     }
     else if(u.type==='decoy'){
      o.position.y=layout.y+.88;

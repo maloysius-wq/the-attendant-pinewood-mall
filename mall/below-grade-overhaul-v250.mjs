@@ -82,6 +82,18 @@ export function patchBelowGradeV250(source){
     "this.belowGradeV253?.update?.(dt);if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.085-t*.14;s.water.material.opacity=.62*(1-t*.85);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;if(s.floodBarrier)s.floodBarrier.visible=false;"
   );
 
+  // 3B. V263: Crack hiding cabinet doors ajar (0.42 => ~7.4cm physical clear gap between the 9cm-thick GLB doors,
+  // ~21 deg horizontal FOV) and place hide eye centered in the upper compartment (y=1.56, z=0.20) so players have
+  // genuine limited sight out into the hallway instead of staring at solid metal doors.
+  replaceOnce('Hiding cabinet eye height and door crack sightline',
+    "enterCabinet(cab){const saved=this.controls.yaw.position.clone(),savedYaw=this.controls.yaw.rotation.y,savedPitch=this.controls.pitch.rotation.x,target=cab.localToWorld(new THREE.Vector3(0,1.70,.04));",
+    "enterCabinet(cab){const saved=this.controls.yaw.position.clone(),savedYaw=this.controls.yaw.rotation.y,savedPitch=this.controls.pitch.rotation.x,target=cab.localToWorld(new THREE.Vector3(0,1.56,.20));"
+  );
+  replaceOnce('Hiding cabinet keeps doors cracked ajar while peeking and exits smoothly',
+    "if(h.mode==='enter'){const t=h.t;let door=0;if(t<.32)door=clamp(t/.32,0,1);else if(t<.74)door=1;else door=1-clamp((t-.74)/.46,0,1);setCabinetDoors(c,door);const mt=clamp((t-.22)/.56,0,1),e=mt*mt*(3-2*mt);this.controls.yaw.position.lerpVectors(h.saved,h.target,e);this.controls.yaw.rotation.y=lerp(h.savedYaw,h.targetYaw,e);this.controls.pitch.rotation.x=lerp(h.savedPitch,0,e);if(t>=1.22){setCabinetDoors(c,0);this.hideTransition=null;this.playerHidden=true;this.hideSaved=h.saved;this.hideSavedYaw=h.savedYaw;this.hideSavedPitch=h.savedPitch;this.hiddenYaw=h.targetYaw;this.hiddenPitch=0;$('peekMask').classList.add('show');}}\n    else{const t=h.t;let door=t<.30?clamp(t/.30,0,1):t<.72?1:1-clamp((t-.72)/.38,0,1);",
+    "if(h.mode==='enter'){const t=h.t;let door=0;if(t<.32)door=clamp(t/.32,0,1);else if(t<.74)door=1;else door=1-clamp((t-.74)/.46,0,1)*.58;setCabinetDoors(c,door);const mt=clamp((t-.22)/.56,0,1),e=mt*mt*(3-2*mt);this.controls.yaw.position.lerpVectors(h.saved,h.target,e);this.controls.yaw.rotation.y=lerp(h.savedYaw,h.targetYaw,e);this.controls.pitch.rotation.x=lerp(h.savedPitch,0,e);if(t>=1.22){setCabinetDoors(c,.42);this.hideTransition=null;this.playerHidden=true;this.hideSaved=h.saved;this.hideSavedYaw=h.savedYaw;this.hideSavedPitch=h.savedPitch;this.hiddenYaw=h.targetYaw;this.hiddenPitch=0;$('peekMask').classList.add('show');}}\n    else{const t=h.t;let door=t<.30?.42+clamp(t/.30,0,1)*.58:t<.72?1:1-clamp((t-.72)/.38,0,1);"
+  );
+
   // 4. Inject V250 helper functions right before buildBelowGradeV21
   replaceOnce('Insert V250 basement atmosphere, signage, drain and barrier helpers',
     "async function buildBelowGradeV21(world){",
