@@ -73,22 +73,22 @@ export const VISUAL_VIEWPOINTS_V70=Object.freeze({
   "below-grade-gavin": {
     "chapter": 1,
     "p": [
-      23,
+      28.4,
       -2.6,
-      -77
+      -74.8
     ],
-    "yaw": 3.141592653589793,
-    "pitch": -0.12
+    "yaw": -1.18,
+    "pitch": -0.18
   },
   "below-grade-flood": {
     "chapter": 1,
     "p": [
-      24,
+      20,
       -2.6,
-      -94
+      -95
     ],
-    "yaw": 0,
-    "pitch": -0.09
+    "yaw": 3.141592653589793,
+    "pitch": -0.1
   },
   "security-cctv": {
     "chapter": 2,

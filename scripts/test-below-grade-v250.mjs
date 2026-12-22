@@ -18,6 +18,8 @@ import { patchStrideSourceV200 } from '../mall/stride-v200.mjs';
 import { patchDeathSourceV218 } from '../mall/death-rules-v218.mjs';
 import { patchDialogueV247 } from '../mall/dialogue-runtime-v247.mjs';
 import { constructPhysicalShell } from '../mall/physical-shell-v67.mjs';
+import { buildGameplayLayoutV70, shortestRouteV70 } from '../mall/gameplay-layout-v70.mjs';
+import { storyTargetV70 } from '../mall/story-placement-v70.mjs';
 
 const PARTS = [
   'bundle2/part-01.txt', 'bundle2/part-02.txt', 'bundle2/part-03.txt',
@@ -194,15 +196,15 @@ test('all V250 switches, breakers, and signs sit flush against real walls and wa
   }
 });
 
-test('V253 below-grade-scene parses cleanly, uses only existing local assets, and drops legacy pileup', async () => {
-  const sceneCheck = spawnSync(process.execPath, ['--check', 'mall/below-grade-scene-v253.js'], { encoding: 'utf8' });
-  assert.equal(sceneCheck.status, 0, sceneCheck.stderr || 'below-grade-scene-v253.js syntax check failed');
+test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves Relay E beyond flood, and sculpts Gavin', async () => {
+  const sceneCheck = spawnSync(process.execPath, ['--check', 'mall/below-grade-v260.js'], { encoding: 'utf8' });
+  assert.equal(sceneCheck.status, 0, sceneCheck.stderr || 'below-grade-v260.js syntax check failed');
 
-  const sceneSrc = await readFile('mall/below-grade-scene-v253.js', 'utf8');
-  assert.equal(/https?:\/\//i.test(sceneSrc), false, 'below-grade-scene-v253.js must not contain external URLs');
+  const sceneSrc = await readFile('mall/below-grade-v260.js', 'utf8');
+  assert.equal(/https?:\/\//i.test(sceneSrc), false, 'below-grade-v260.js must not contain external URLs');
 
   const assetRefs = [...sceneSrc.matchAll(/'(assets\/vendor\/[^']+)'/g)].map(m => m[1]);
-  assert.ok(assetRefs.length >= 10, 'expected local texture and GLB asset references');
+  assert.ok(assetRefs.length >= 20, 'expected local texture and GLB asset references');
   for (const rel of assetRefs) {
     await access(rel);
   }
@@ -210,21 +212,22 @@ test('V253 below-grade-scene parses cleanly, uses only existing local assets, an
   const runtimeV70 = await readFile('mall/story-runtime-v70.js', 'utf8');
   assert.ok(runtimeV70.includes('LEGACY_DROP_CH2_V253'), 'story-runtime-v70 must drop legacy ch2 setpieces');
   assert.ok(runtimeV70.includes('state.water.visible=false'), 'story-runtime-v70 must hide legacy flat blue water');
-  assert.ok(runtimeV70.includes("minX:15.75,maxX:16.35,minZ:-102.0,maxZ:-82.0"), 'floodBlocker must span full flooded_walk west opening');
+  assert.ok(runtimeV70.includes('minX:15.75,maxX:16.35,minZ:-93.6,maxZ:-90.4'), 'floodBlocker must seal flooded_walk doorway');
 
-  // V255 strict checks: matching shell material, all 5 blue props + colliders disabled, Box3 clamping
+  // V260 strict checks: matching shell material, all 5 blue props + colliders disabled, sculpted Gavin, zero boxed signs
   assert.ok(sceneSrc.includes("getObjectByName('freight_b1_x_16_-116')"), 'closure walls must reuse live B1 shell wall material');
+  assert.ok(sceneSrc.includes('buildSculptedGavinRemainsV260') && sceneSrc.includes('LatheGeometry') && sceneSrc.includes('CapsuleGeometry'), 'Gavin remains must use sculpted anatomy');
+  assert.ok(sceneSrc.includes('makeHiVisVestTex') && sceneSrc.includes('makeBloodDecalTex'), 'Gavin remains must use weathered vest and feathered blood decal');
   for (const id of ['relay_d_equipment', 'relay_e_equipment', 'feeder_equipment', 'service_floor_panel', 'service_wall_panel']) {
     assert.ok(sceneSrc.includes(id), `must hide blue sci-fi prop and collider: ${id}`);
   }
   assert.ok(!sceneSrc.includes('RESTORE ORDER'), 'must not include over-expositioned worker tutorial text');
-  assert.ok(!sceneSrc.includes('SWITCHGEAR   |   LIFT'), 'must not include floating mid-room stencil');
 
-  // Verify every lintel stencil in LINTEL_STENCILS sits cleanly on a real B1 lintel wall face
+  // Verify every lintel stencil in LINTEL_STENCILS_V260 sits cleanly on a real B1 lintel wall face
   const shell = constructPhysicalShell({ level: 'B1', chapter: 2 });
   const wallsById = new Map(shell.walls.map(w => [w.id, w]));
   const stencilMatches = [...sceneSrc.matchAll(/\{\s*wallId:\s*'([^']+)',\s*x:\s*([-\d.]+),\s*yOff:\s*([-\d.]+),\s*z:\s*([-\d.]+),/g)];
-  assert.ok(stencilMatches.length >= 5, 'expected lintel stencils');
+  assert.ok(stencilMatches.length >= 6, 'expected lintel stencils');
   for (const [, wallId, xs, yOffs, zs] of stencilMatches) {
     const w = wallsById.get(wallId);
     assert.ok(w, `stencil references missing B1 wall: ${wallId}`);
@@ -236,12 +239,12 @@ test('V253 below-grade-scene parses cleanly, uses only existing local assets, an
     assert.ok(y >= w.bottom + 0.15 && y <= w.top - 0.15, `stencil on ${wallId} out of vertical span`);
   }
 
-  // Verify all 4 mounted B1 switches/breakers sit proud of their real wall inner face
+  // Verify all 4 mounted B1 switches/breakers sit flush on their real wall inner face (Relay E now beyond flood!)
   const mounts = [
-    ['Relay D', 'relay_d_x_-37_-102', -36.81, 0.07, 1],
-    ['Relay E', 'relay_e_z_-102_-20', -101.81, 0.07, 1],
-    ['Feeder 4', 'feeder_room_z_-102_-2', -101.79, 0.09, 1],
-    ['Sump 2', 'basement_south_-43.00', -68.32, 0.09, -1]
+    ['Relay D',  'relay_d_x_-37_-102',       -36.81, 0.07,  1],
+    ['Relay E',  'basement_south_-43.00',    -68.30, 0.07, -1],
+    ['Feeder 4', 'feeder_room_z_-102_-3.725',-101.79, 0.09, 1],
+    ['Sump 2',   'basement_south_-43.00',    -68.32, 0.09, -1]
   ];
   for (const [label, wallId, pos, halfDepth, dir] of mounts) {
     const w = wallsById.get(wallId);
@@ -250,5 +253,34 @@ test('V253 below-grade-scene parses cleanly, uses only existing local assets, an
     const backFace = pos - dir * halfDepth;
     const gap = dir * (backFace - innerFace);
     assert.ok(gap >= -0.002 && gap <= 0.02, `${label} must sit flush on wall face, not sunk (gap=${gap.toFixed(4)}m)`);
+  }
+
+  // Verify physical flood gating: while floodBlocker seals x=16 doorway, West Act-1 goals are reachable
+  // while East Act-2 goals (Relay E + Gavin + Keycard) are physically blocked; once drained, all are reachable!
+  const layout = buildGameplayLayoutV70({ chapter: 2 });
+  const floodGate = { minX: 15.75, maxX: 16.35, minZ: -93.6, maxZ: -90.4 };
+  const floodedLayout = {
+    ...layout,
+    canStand: (x, z, r = 0.26) => {
+      if (!layout.canStand(x, z, r)) return false;
+      return !(x + r > floodGate.minX && x - r < floodGate.maxX && z + r > floodGate.minZ && z - r < floodGate.maxZ);
+    }
+  };
+  const spawn = layout.spawn;
+  const feeder = storyTargetV70({ chapter: 2, type: 'ch2_control_v21', controlId: 'feeder' });
+  const relayD = storyTargetV70({ chapter: 2, type: 'breaker', id: 'D' });
+  const sump   = storyTargetV70({ chapter: 2, type: 'ch2_control_v21', controlId: 'pump' });
+  const ls04   = storyTargetV70({ chapter: 2, type: 'journal', label: 'LS-04' });
+  const relayE = storyTargetV70({ chapter: 2, type: 'breaker', id: 'E' });
+  const gavin  = storyTargetV70({ chapter: 2, type: 'journal', label: 'GAVIN-TICKET' });
+  const keycard= storyTargetV70({ chapter: 2, type: 'key', label: 'Security Keycard' });
+  const lift   = storyTargetV70({ chapter: 2, type: 'door' });
+
+  for (const [name, pt] of [['Feeder 4', feeder], ['Relay D', relayD], ['Sump 2', sump], ['LS-04', ls04], ['North Lift', lift]]) {
+    assert.ok(shortestRouteV70(floodedLayout, spawn, pt).length > 0, `${name} must be reachable before draining flood`);
+  }
+  for (const [name, pt] of [['Relay E', relayE], ['Gavin Ticket', gavin], ['Keycard', keycard]]) {
+    assert.equal(shortestRouteV70(floodedLayout, spawn, pt).length, 0, `${name} must be physically gated behind flood before Sump 2 drains`);
+    assert.ok(shortestRouteV70(layout, spawn, pt).length > 0, `${name} must become reachable once flood drains`);
   }
 });

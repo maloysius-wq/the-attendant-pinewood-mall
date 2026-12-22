@@ -40,8 +40,8 @@ import {installChapter1StaffInspectionV151} from './mall/chapter1-staff-inspecti
 import {patchStoryStaffRecognitionV151} from './mall/staff-recognition-source-v151.mjs';
 import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mjs';
 import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=257';
-import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=250d';
-import {installBelowGradeSceneV253} from './mall/below-grade-scene-v253.js?v=255';
+import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=260';
+import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=260';
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
 // Deployment loader for The Attendant: Pinewood Mall.
 // Runtime bundle stays immutable; authored room and world-prop overrides live in /patches.
@@ -412,7 +412,7 @@ try{
    relocateStoryV70:args=>{
     const result=relocateStoryV70(args);
     args.game.belowGradeV253?.dispose?.();
-    args.game.belowGradeV253=args.game.levelIndex===1?installBelowGradeSceneV253(args.game,args.layout,args.THREE):null;
+    args.game.belowGradeV253=args.game.levelIndex===1?installBelowGradeSceneV260(args.game,args.layout,args.THREE):null;
     applyGameRenderBudgetV166(args.game.renderer,{recovery:performanceModeV166()});
     const composerV176=findComposerV176(args.game);
     if(performanceModeV166())installComposerSyncV176(args.game.renderer,composerV176);

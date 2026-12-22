@@ -19,12 +19,17 @@ const FIXED={
     'exit':['freight_lobby',17,-113]
   },
   2:{
-    'breaker:D':['relay_d',-36.4,-95],
-    'breaker:E':['relay_e',-11,-101.4],
-    'ch2_control_v21:feeder':['feeder_room',2,-101.4],
-    'ch2_control_v21:pump':['sump_pit',-29,-68.6],
-    'Security Keycard':['gavin_niche',23.6,-76.4],
-    'GAVIN-TICKET':['gavin_niche',22.6,-76.8],
+    'breaker:D':['relay_d',-36.0,-95],
+    'breaker:E':['relay_e',21.0,-69.2],
+    'ch2_control_v21:feeder':['feeder_room',-1.0,-101.0],
+    'ch2_control_v21:pump':['sump_pit',-29.0,-69.2],
+    'Security Keycard':['gavin_niche',30.5,-72.8],
+    'GAVIN-TICKET':['gavin_niche',29.9,-74.0],
+    'Maintenance Buzzer':['feeder_room',-2.5,-88.5],
+    'Service Buzzer':['relay_e',23.2,-79.0],
+    'cabinet:b1_cab_spine':['b1_spine',7.0,-86.0],
+    'cabinet:b1_cab_west':['feeder_room',-14.9,-85.5],
+    'cabinet:b1_cab_east':['relay_e',17.0,-72.5],
     'door':['b1_stair',32,-112.35]
   },
   3:{

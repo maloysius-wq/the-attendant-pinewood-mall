@@ -7,7 +7,7 @@ import {applyAuthoredCollidersV111} from './authored-colliders-v111.mjs';
 
 const STATE_KEYS=['','ch2V21','ch3V22','ch4V23','ch5V24','ch6V25'];
 const SPECIAL={
-  2:{gavinRoot:[23,-76],water:[25.5,-92],floodBlocker:[16.05,-92]},
+  2:{gavinRoot:[31.2,-73.6],water:[20.0,-92.0],floodBlocker:[16.05,-92.0]},
   3:{luisRoot:[43,-109]},
   5:{eliRoot:[60,-110]}
 };
@@ -21,11 +21,11 @@ const RITUAL_CONTROLS_V70={
 };
 const SETPIECES={
   2:{
-    'flooded-east-low-corridor-v21':[25.5,-92],
-    'flooded-east-corridor-v21':[25.5,-92],
-    'gavin-remains-v21':[23,-76],
-    'gavin-inspection-kit-v21':[22.15,-75.35],
-    'gavin-phone-v21':[22.85,-76.45]
+    'flooded-east-low-corridor-v21':[20.0,-92.0],
+    'flooded-east-corridor-v21':[20.0,-92.0],
+    'gavin-remains-v21':[31.2,-73.6],
+    'gavin-inspection-kit-v21':[30.6,-72.2],
+    'gavin-phone-v21':[30.7,-73.9]
   },
   3:{'primary-security-cctv-v22':[38,-110],'disconnected-pa-chain-v22':[42,-106],'luis-vhs-station-v22':[43,-108]},
   4:{'tessa-personal-effects-bench-v32':[73,-82]}
@@ -135,9 +135,18 @@ export function relocateStoryV70({game,layout,THREE}={}){
    reposition(o,target);
    if(chapter===2){
     if(u.type==='breaker'&&u.id==='D'){o.position.set(-36.81,layout.y+1.05,-95);o.rotation.y=Math.PI/2;}
-    else if(u.type==='breaker'&&u.id==='E'){o.position.set(-11,layout.y+1.05,-101.81);o.rotation.y=0;}
-    else if(u.type==='ch2_control_v21'&&u.controlId==='feeder'){o.position.set(2,layout.y+.85,-101.79);o.rotation.y=0;}
-    else if(u.type==='ch2_control_v21'&&u.controlId==='pump'){o.position.set(-29,layout.y+.85,-68.32);o.rotation.y=Math.PI;}
+    else if(u.type==='breaker'&&u.id==='E'){o.position.set(21.0,layout.y+1.05,-68.30);o.rotation.y=Math.PI;}
+    else if(u.type==='ch2_control_v21'&&u.controlId==='feeder'){o.position.set(-1.0,layout.y+.85,-101.79);o.rotation.y=0;}
+    else if(u.type==='ch2_control_v21'&&u.controlId==='pump'){o.position.set(-29.0,layout.y+.85,-68.32);o.rotation.y=Math.PI;}
+    else if(u.type==='cabinet'){
+     if(u.id==='b1_cab_spine'){o.position.set(6.56,layout.y,-86.0);o.rotation.y=Math.PI/2;}
+     else if(u.id==='b1_cab_west'){o.position.set(-15.44,layout.y,-85.5);o.rotation.y=Math.PI/2;}
+     else if(u.id==='b1_cab_east'){o.position.set(16.56,layout.y,-72.5);o.rotation.y=Math.PI/2;}
+    }
+    else if(u.type==='decoy'){
+     o.position.y=layout.y+.88;
+     if(Number.isFinite(u.floatBase))u.floatBase=layout.y+.88;
+    }
     else if(o===game.exitObject){
      o.position.set(32.0,layout.y,-112.90);
      o.rotation.y=Math.PI/2;
@@ -187,13 +196,16 @@ export function relocateStoryV70({game,layout,THREE}={}){
    Object.assign(c,{minX:x-1.2,maxX:x+1.2,minZ:z-.20,maxZ:z+.20});
   }else if(chapter===2&&owner===game.exitObject){
    Object.assign(c,{minX:31.12,maxX:32.88,minZ:-113.08,maxZ:-112.72});
+  }else if(chapter===2&&owner?.userData?.type==='cabinet'){
+   const x=owner.position.x,z=owner.position.z;
+   Object.assign(c,{minX:x-.34,maxX:x+.34,minZ:z-.50,maxZ:z+.50});
   }
   owned.push(c);
  }
  const shellCollision=layout.colliders.map(c=>({...c,navBlock:true,physicalBlock:true,disabled:false,owner:null}));
  if(chapter===2&&state?.floodBlocker){
   const c=state.floodBlocker;
-  Object.assign(c,{minX:15.75,maxX:16.35,minZ:-102.0,maxZ:-82.0});
+  Object.assign(c,{minX:15.75,maxX:16.35,minZ:-93.6,maxZ:-90.4});
   owned.push(c);
  }
  if(chapter===2&&state?.water){
