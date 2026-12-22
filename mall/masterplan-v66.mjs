@@ -362,75 +362,75 @@ export const MALL={
     },
     {
       "id": "relay_d",
-      "label": "Relay D Switch Room",
+      "label": "Relay D Switchgear Room",
       "level": "B1",
       "x1": -37,
-      "x2": -20,
+      "x2": -16,
       "z1": -102,
       "z2": -82,
       "chapter": 2,
       "kind": "plant",
-      "story": "Noisy first electrical objective."
+      "story": "West electrical switchgear bay; Relay D feeds Sump 2 once Feeder 4 is isolated."
     },
     {
       "id": "relay_e",
-      "label": "Relay E Switch Room",
+      "label": "East Auxiliary Switchgear (Relay E)",
       "level": "B1",
-      "x1": -20,
-      "x2": -2,
-      "z1": -102,
-      "z2": -82,
+      "x1": 16,
+      "x2": 26,
+      "z1": -82,
+      "z2": -68,
       "chapter": 2,
       "kind": "plant",
-      "story": "Second circuit and escalating machinery acoustics."
+      "story": "Physically beyond the flooded east tunnel; restores power to the North Service Lift."
     },
     {
       "id": "feeder_room",
-      "label": "Emergency Feeder Room",
+      "label": "Boiler & Compressor Bay (Feeder 4)",
       "level": "B1",
-      "x1": -2,
+      "x1": -16,
       "x2": 6,
       "z1": -102,
       "z2": -82,
       "chapter": 2,
       "kind": "plant",
-      "story": "Interlock and reading of the main emergency electrical ring."
+      "story": "Loud emergency compressor bay housing Feeder 4 isolation and the west stealth pipe bypass."
     },
     {
       "id": "sump_pit",
-      "label": "Sump and Pumping Room",
+      "label": "Sump 2 Pump Room & 1997 Maintenance Cage",
       "level": "B1",
       "x1": -37,
-      "x2": -20,
+      "x2": -8,
       "z1": -82,
       "z2": -68,
       "chapter": 2,
       "kind": "plant",
-      "story": "Leaking pumps and physically motivated wet floor."
+      "story": "Twin cast-iron sump pumps, floor drainage grates, and the caged 1997 maintenance desk holding LS-04."
     },
     {
       "id": "flooded_walk",
-      "label": "Flooded East Service Walk",
+      "label": "Flooded East Low Tunnel",
       "level": "B1",
       "x1": 16,
-      "x2": 35,
+      "x2": 24,
       "z1": -102,
       "z2": -82,
       "chapter": 2,
       "kind": "plant",
-      "story": "Flooding conceals footsteps and contains a path toward Gavin."
+      "story": "Narrow sunken concrete tunnel blocked by electrified murky water until Sump 2 drains it."
     },
     {
       "id": "gavin_niche",
       "label": "Gavin Cole's Last Service Point",
       "level": "B1",
-      "x1": 16,
+      "x1": 26,
       "x2": 35,
       "z1": -82,
       "z2": -68,
       "chapter": 2,
       "kind": "plant",
-      "story": "Contractor Thirteen's work stops here; recovered records document the next shift."
+      "story": "Compact utility dead-end beyond East Switchgear where Contractor Thirteen's shift ended."
     },
     {
       "id": "b1_stair",
@@ -712,18 +712,18 @@ export const MALL={
     },
     {
       "from": "b1_cross",
+      "to": "feeder_room",
+      "type": "passage",
+      "minChapter": 2
+    },
+    {
+      "from": "b1_cross",
       "to": "relay_d",
       "type": "passage",
       "minChapter": 2
     },
     {
       "from": "relay_d",
-      "to": "relay_e",
-      "type": "passage",
-      "minChapter": 2
-    },
-    {
-      "from": "relay_e",
       "to": "feeder_room",
       "type": "passage",
       "minChapter": 2
@@ -735,20 +735,14 @@ export const MALL={
       "minChapter": 2
     },
     {
-      "from": "b1_cross",
-      "to": "flooded_walk",
+      "from": "relay_d",
+      "to": "sump_pit",
       "type": "passage",
       "minChapter": 2
     },
     {
-      "from": "flooded_walk",
-      "to": "gavin_niche",
-      "type": "passage",
-      "minChapter": 2
-    },
-    {
-      "from": "b1_cross",
-      "to": "b1_stair",
+      "from": "feeder_room",
+      "to": "sump_pit",
       "type": "passage",
       "minChapter": 2
     },
@@ -759,8 +753,20 @@ export const MALL={
       "minChapter": 2
     },
     {
-      "from": "relay_d",
-      "to": "sump_pit",
+      "from": "flooded_walk",
+      "to": "relay_e",
+      "type": "passage",
+      "minChapter": 2
+    },
+    {
+      "from": "relay_e",
+      "to": "gavin_niche",
+      "type": "passage",
+      "minChapter": 2
+    },
+    {
+      "from": "b1_cross",
+      "to": "b1_stair",
       "type": "passage",
       "minChapter": 2
     },
@@ -926,8 +932,8 @@ export const MALL={
       "label": "Contractor Thirteen Last Service",
       "level": "B1",
       "room": "gavin_niche",
-      "x": 27,
-      "z": -75,
+      "x": 31,
+      "z": -74,
       "status": "active"
     },
     {
@@ -971,7 +977,7 @@ export const MALL={
     {
       "id": "LS-04",
       "chapter": 2,
-      "room": "gavin_niche",
+      "room": "sump_pit",
       "label": "Jo's torn shift-roster fragment"
     },
     {
@@ -1030,19 +1036,21 @@ export const MALL={
         "freight_lobby",
         "freight_b1",
         "b1_spine",
-        "b1_cross",
+        "feeder_room",
         "relay_d",
-        "relay_e",
+        "sump_pit",
         "feeder_room",
         "b1_spine",
-        "b1_cross",
         "flooded_walk",
+        "relay_e",
         "gavin_niche",
+        "relay_e",
         "flooded_walk",
+        "b1_spine",
         "b1_cross",
         "b1_stair"
       ],
-      "beats": "Recover the emergency ring, discover Gavin, and unlock the service lift."
+      "beats": "Isolate Feeder 4, restore Relay D, drain the flooded tunnel via Sump 2, cross to Relay E and Gavin Cole, and escape via the North Service Lift."
     },
     {
       "chapter": 3,

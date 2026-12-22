@@ -40,7 +40,7 @@ const TEXTURES=Object.freeze({
 });
 const CIRCULATION=new Set([
  'central_gallery','west_gallery','east_gallery','annex_threshold',
- 'east_wing_spine','b1_spine','b1_cross','flooded_walk','mezz_hall'
+ 'east_wing_spine','b1_spine','b1_cross','mezz_hall'
 ]);
 const room=id=>MALL.rooms.find(r=>r.id===id);
 const levelData=id=>MALL.levels.find(l=>l.id===id);

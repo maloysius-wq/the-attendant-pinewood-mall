@@ -530,8 +530,8 @@ export const FURNISHINGS_V69=Object.freeze({
       "id": "relay_e_equipment",
       "room": "relay_e",
       "model": "assets/vendor/runtime/67fae2655401a093/machine-window.glb",
-      "x": -15,
-      "z": -97,
+      "x": 19,
+      "z": -76,
       "targetHeight": 2.2,
       "radius": 2,
       "role": "equipment"
@@ -540,7 +540,7 @@ export const FURNISHINGS_V69=Object.freeze({
       "id": "feeder_equipment",
       "room": "feeder_room",
       "model": "assets/vendor/runtime/67fae2655401a093/machine-window.glb",
-      "x": 2,
+      "x": -3,
       "z": -97,
       "targetHeight": 2.2,
       "radius": 2,
@@ -550,8 +550,8 @@ export const FURNISHINGS_V69=Object.freeze({
       "id": "gavin_workbench",
       "room": "gavin_niche",
       "model": "assets/vendor/runtime/47206cda3d12810c/desk.glb",
-      "x": 26,
-      "z": -73,
+      "x": 32.5,
+      "z": -70.5,
       "targetHeight": 0.85,
       "radius": 1.05,
       "role": "desk"
@@ -1106,9 +1106,9 @@ export const FURNISHINGS_V69=Object.freeze({
     },
     {
       "id": "LS-04",
-      "room": "gavin_niche",
-      "x": 23,
-      "z": -76
+      "room": "sump_pit",
+      "x": -33.5,
+      "z": -73
     },
     {
       "id": "LS-05",

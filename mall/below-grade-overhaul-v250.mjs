@@ -20,7 +20,7 @@ export function patchBelowGradeV250(source){
 
   replaceOnce('Level 2 clear mid-walkway cabinet and scattered crates',
     "const cab=makeCabinet(new THREE.Vector3(-27.55,0,-8.35),Math.PI/2);world.root.add(cab);world.addCollider(-27.55,-8.35,.46,.82,{navBlock:true,owner:cab});world.interactables.push(cab);\n    const dec=makePickup('decoy',new THREE.Vector3(-8,.18,18),'Maintenance Buzzer');",
-    "const cab=makeCabinet(new THREE.Vector3(-27.5,0,-3.86),Math.PI);world.root.add(cab);world.addCollider(-27.5,-3.86,1.0,.7,{navBlock:true,owner:cab});world.interactables.push(cab);\n    const dec=makePickup('decoy',new THREE.Vector3(-7.2,.18,19.2),'Maintenance Buzzer');"
+    "for(const [cid,cx,cz,cr] of [['b1_cab_spine',-27.5,-3.86,Math.PI],['b1_cab_west',-25.5,-3.86,Math.PI],['b1_cab_east',-23.5,-3.86,Math.PI]]){const cab=makeCabinet(new THREE.Vector3(cx,0,cz),cr);cab.userData.id=cid;world.root.add(cab);world.addCollider(cx,cz,1.0,.7,{navBlock:true,owner:cab});world.interactables.push(cab);}\n    const dec2=makePickup('decoy',new THREE.Vector3(-6.0,.18,19.2),'Service Buzzer');world.root.add(dec2);world.interactables.push(dec2);\n    const dec=makePickup('decoy',new THREE.Vector3(-7.2,.18,19.2),'Maintenance Buzzer');"
   );
 
   replaceOnce('Level 2 replace scattered walkway crates with wall-tucked storage',

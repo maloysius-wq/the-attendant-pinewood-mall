@@ -24,12 +24,12 @@ function applyUnifiedMallV70(source){
   "const n=this.path[this.pathIndex],target=new THREE.Vector3(n.x,GAME.mallLevelYV70??0,n.z),v=target.clone().sub(this.root.position)",
   "Attendant physical route height");
  once("zone(-26.0,-7.0,6.6,s.loadingCompressor);zone(-10.0,24.0,8.2,s.pumpRunning);zone(9.0,-11.0,7.0,s.pumpRunning);",
-  "zone(2,-93,6.6,s.loadingCompressor);zone(-29,-75,8.2,s.pumpRunning);zone(24,-94,7.0,s.pumpRunning);",
+  "zone(-2.5,-90,9.5,s.loadingCompressor);zone(-29,-74,10.5,s.pumpRunning);zone(20,-92,8.5,s.pumpRunning);",
   "basement equipment acoustics");
  once("Math.hypot(p.x+27,p.z+8)<5.0",
-  "Math.hypot(p.x-2,p.z+93)<5.0","feeder discovery");
+  "Math.hypot(p.x+1.0,p.z+96.0)<6.0","feeder discovery");
  once("p.x>6.5&&p.x<11.5&&p.z<-6",
-  "p.x>17&&p.x<34&&p.z<-84&&p.z>-102","flooded corridor discovery");
+  "p.x>16.5&&p.x<23.8&&p.z<-82.5&&p.z>-101.5","flooded corridor discovery");
  once("p.x>11&&p.x<19&&p.z<-7",
   "p.x>58&&p.x<65&&p.z<-47&&p.z>-67","east-wing false route trigger");
  once("new THREE.Vector3(15,0,-15),.92,'east-wing-false-route'",
