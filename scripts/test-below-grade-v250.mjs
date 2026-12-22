@@ -144,6 +144,7 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   assert.ok(source.includes('applyBasementAtmosphereV250(world)'));
   assert.ok(source.includes('addBasementSignageV250(world)'));
   assert.ok(source.includes('addFloodBarrierV250(world,9,-5.15)'));
+  assert.ok(source.includes('setCabinetDoors(c,.42)') && source.includes('new THREE.Vector3(0,1.56,.20)'), 'V263 cabinet doors must stay cracked ajar with eye centered in upper compartment');
   assert.ok(!source.includes('[-27,-6],[-25,-8],[-5,22],[25,-10],[15,16]'));
 
   const dir = await mkdtemp(join(tmpdir(), 'pinewood-v250-'));

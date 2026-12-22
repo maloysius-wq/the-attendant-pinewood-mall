@@ -97,3 +97,31 @@ test('V257 speedier radio keeps identical duration with tighter gaps; PCAS is lo
  assert.ok(rms(pSpeech)>3800,`PCAS should be clearly louder (got RMS ${rms(pSpeech).toFixed(0)})`);
  assert.ok(rms(pTail)>450,`PCAS should carry audible hall echo into trailing window (got RMS ${rms(pTail).toFixed(0)})`);
 });
+
+test('V263 fast wavetable synthesis, loading-screen wavCache prewarm (even before AudioContext), and subtitle z-index',async()=>{
+ const t0=performance.now();
+ const wav=renderRadioWav('Fourteen, Ward on dispatch. I have you below grade. That freight car was not supposed to go down. Find a safe route and give me anything with a panel number or room label.',14.5,'ch2_start','radio');
+ const ms=performance.now()-t0;
+ assert.equal(wav.byteLength,44+Math.round(14.5*16000)*2);
+ assert.ok(ms<200,`14.5s synthesis should run well under 200ms without main-thread hitch (got ${ms.toFixed(1)}ms)`);
+
+ // Prewarm during loading screen when audio.ctx is still null, then verify playback hits wavCache (<25ms)
+ const c=read('assets/audio/characters/manifest.json'),p=read('assets/audio/pa/manifest.json'),story=structuredClone(STORY_DATA_V17);
+ globalThis.window={__PINEWOOD_AUDIO_V27__:{},__PINEWOOD_PCAS_V19__:{}};
+ const audio={buffers:new Map(),ctx:null,loadCharacterV27:async()=>null,loadPcas:async()=>null};
+ installDialogueAudioV247(audio,story,c,p);
+ await audio.prewarmChapterDialogueV263(1);
+ audio.ctx={createBuffer(_n,len,rate){const data=new Float32Array(len);return {duration:len/rate,getChannelData:()=>data};}};
+ const t1=performance.now();
+ const buf=await audio.loadCharacterV27('ch2_start');
+ const hitMs=performance.now()-t1;
+ assert.ok(buf&&buf.duration>5,'prewarmed ch2_start should build AudioBuffer immediately once ctx exists');
+ assert.ok(hitMs<25,`prewarmed ch2_start AudioBuffer copy should take <25ms (got ${hitMs.toFixed(1)}ms)`);
+
+ const html=readFileSync('index.html','utf8');
+ const peekZ=Number(html.match(/#peekMask\{[^}]*z-index:(\d+)/)?.[1]);
+ const subZ=Number(html.match(/#subtitle\{[^}]*z-index:(\d+)/)?.[1]);
+ const hintZ=Number(html.match(/#hint\{[^}]*z-index:(\d+)/)?.[1]);
+ assert.ok(subZ>peekZ,`#subtitle z-index (${subZ}) must sit above #peekMask (${peekZ})`);
+ assert.ok(hintZ>peekZ,`#hint z-index (${hintZ}) must sit above #peekMask (${peekZ})`);
+});

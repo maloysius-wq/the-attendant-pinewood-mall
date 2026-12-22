@@ -1,4 +1,4 @@
-import {renderRadioWav,RADIO_SAMPLE_RATE,RENEE_GAME_GAIN_V248,PA_GAME_GAIN_V248} from '../opening/radio-chatter-v245.mjs?v=257';
+import {renderRadioWav,RADIO_SAMPLE_RATE,RENEE_GAME_GAIN_V248,PA_GAME_GAIN_V248} from '../opening/radio-chatter-v245.mjs?v=263';
 import {CHAPTER1_LINES_V247,CHAPTER1_PA_V247,CHAPTER1_TIMING_V247 as T} from '../story/chapter1-dialogue-v247.mjs';
 export const RENEE_GAME_GAIN_V247=.585*.70;
 export const RENEE_FILM_GAIN_V247=.75*.70;
@@ -31,17 +31,33 @@ export function prepareDialogueV247(line,chapter,characters,announcements){
 export function installDialogueAudioV247(audio,story,characters,announcements){
  applyCurrentDialogueV247(story,characters,announcements);
  const originalCharacter=audio.loadCharacterV27.bind(audio),originalPA=audio.loadPcas.bind(audio);
+ const wavCache=new Map();
+ const renderCached=(id,e,kind)=>{
+  const key=kind+':'+id;
+  if(wavCache.has(key))return wavCache.get(key);
+  const profile=kind==='pcas'?'pa':e.profile==='overlap'?'overlap':'radio';
+  const bytes=renderRadioWav(e.text,e.duration,id,profile);
+  wavCache.set(key,bytes);
+  return bytes;
+ };
  const make=(id,e,kind)=>{
   if(!audio.ctx)return null;const key=kind+':'+id;
   if(audio.buffers.has(key))return audio.buffers.get(key);
-  const profile=kind==='pcas'?'pa':e.profile==='overlap'?'overlap':'radio';
-  const bytes=renderRadioWav(e.text,e.duration,id,profile);
+  const bytes=renderCached(id,e,kind);
   const pcm=new Int16Array(bytes,44),buffer=audio.ctx.createBuffer(1,pcm.length,RADIO_SAMPLE_RATE);
   const dst=buffer.getChannelData(0);for(let i=0;i<pcm.length;i++)dst[i]=pcm[i]/32768;
   audio.buffers.set(key,buffer);
   const telemetry=kind==='pcas'?window.__PINEWOOD_PCAS_V19__:window.__PINEWOOD_AUDIO_V27__;
   if(telemetry)telemetry.loaded=[...audio.buffers.keys()].filter(k=>k.startsWith(kind+':')).length;
   return buffer;
+ };
+ audio.prewarmChapterDialogueV263=async chapterIdx=>{
+  const startIds=['ch1_start','ch2_start','ch3_start','ch4_start','ch5_start','ch6_start'];
+  const id=startIds[chapterIdx];
+  const e=id&&characters.files[id];
+  if(!e||e.generator!=='v247')return;
+  renderCached(id,e,'character');
+  if(audio.ctx)make(id,e,'character');
  };
  audio.loadCharacterV27=async id=>{const e=characters.files[id];return e?.generator==='v247'?make(id,e,'character'):originalCharacter(id);};
  audio.loadPcas=async id=>{const e=announcements.files[id];return e?.generator==='v247'?make(id,e,'pcas'):originalPA(id);};
