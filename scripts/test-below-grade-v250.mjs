@@ -311,7 +311,7 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
       })
     })
   };
-  THREE.TextureLoader.prototype.load = () => new THREE.Texture();
+  THREE.TextureLoader.prototype.load = (_u, onLoad) => { onLoad?.(); return new THREE.Texture(); };
   try {
     const colliders = layout.colliders.map(c => ({ ...c, disabled: false }));
     const floorMock = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
@@ -351,6 +351,97 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
       assert.equal(denseLayout.canStand(pt.x, pt.z), true, `V261 plant collider obstructs ${name}`);
       assert.ok(shortestRouteV70(denseLayout, spawn, pt).length > 0, `V261 plant collider blocks route to ${name}`);
     }
+    inst.dispose();
+  } finally {
+    THREE.TextureLoader.prototype.load = prevLoad;
+    globalThis.window = prevWin;
+    globalThis.document = prevDoc;
+  }
+});
+
+test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools lights, subdivides Secondary Security, and keeps every route clear', async () => {
+  const check = spawnSync(process.execPath, ['--check', 'mall/security-chapter3-v265.js'], { encoding: 'utf8' });
+  assert.equal(check.status, 0, check.stderr || 'security-chapter3-v265.js syntax check failed');
+
+  const src = await readFile('mall/security-chapter3-v265.js', 'utf8');
+  assert.equal(/https?:\/\//i.test(src), false, 'security-chapter3-v265.js must not contain external URLs');
+
+  const refs = [...src.matchAll(/'(assets\/vendor\/[^']+)'/g)].map(m => m[1]);
+  assert.ok(refs.length >= 16, 'expected local texture and GLB asset references');
+  for (const rel of refs) await access(rel);
+
+  assert.ok(src.includes('buildSculptedLuisRemainsV265') && src.includes('LatheGeometry') && src.includes('CapsuleGeometry'), 'Luis remains must use sculpted anatomy');
+  assert.ok(src.includes('createLiveCrtMonitorTex') && src.includes('MOTION DETECTED'), 'Primary Security must render live animated CRT feeds');
+
+  const layout = buildGameplayLayoutV70({ chapter: 3 });
+  assert.deepEqual([layout.spawn.x, layout.spawn.z], [32, -112], 'Chapter 3 must spawn stepping out of the North Service Lift');
+
+  const THREE = await import('../vendor/three/build/three.module.js');
+  const runnable = src
+    .replace(/^import .*$/m, 'class GLTFLoader{async loadAsync(){throw 0;}}')
+    .replaceAll('import.meta.url', "'file:///C:/'")
+    .replace(/export function /g, 'function ') + '\nreturn installSecurityChapter3V265;';
+  const installFn = new Function(runnable)();
+  const prevWin = globalThis.window, prevDoc = globalThis.document, prevLoad = THREE.TextureLoader.prototype.load;
+  globalThis.window = {};
+  globalThis.document = {
+    createElement: () => ({
+      width: 256, height: 256,
+      getContext: () => ({
+        clearRect() {}, fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
+        closePath() {}, fill() {}, stroke() {}, arc() {}, fillText() {}, save() {}, restore() {},
+        translate() {}, scale() {},
+        createLinearGradient: () => ({ addColorStop() {} }),
+        createRadialGradient: () => ({ addColorStop() {} })
+      })
+    })
+  };
+  THREE.TextureLoader.prototype.load = (_u, onLoad) => { onLoad?.(); return new THREE.Texture(); };
+  try {
+    const colliders = layout.colliders.map(c => ({ ...c, disabled: false }));
+    const game = {
+      scene: new THREE.Scene(),
+      world: { root: new THREE.Group(), colliders, navCache: new Map() },
+      mallV70: { group: new THREE.Group() },
+      ch3V22: { feeds: [{ id: 'CAM 02', label: 'WEST JUNCTION', bounds: [-29, -11, -111, -43] }], route: 'west', luisRoot: new THREE.Group() }
+    };
+    const inst = installFn(game, layout, THREE);
+    assert.ok(inst.ready && typeof inst.ready.then === 'function', 'V265 must expose awaitable ready promise');
+    assert.equal(typeof inst.syncLights, 'function', 'V265 must expose syncLights');
+    await inst.ready;
+
+    let pointLights = 0, spotLights = 0;
+    inst.root.traverse(o => { if (o.isPointLight) pointLights++; if (o.isSpotLight) spotLights++; });
+    assert.ok(pointLights <= 4, `V265 Chapter 3 must pool PointLights to <=4 (got ${pointLights})`);
+    assert.equal(spotLights, 0, `V265 Chapter 3 must add 0 extra SpotLights (got ${spotLights})`);
+
+    const activeCols = colliders.filter(c => !c.disabled);
+    const ch3Layout = {
+      ...layout,
+      canStand: (x, z, r = 0.26) => {
+        if (!layout.canStand(x, z, r)) return false;
+        return !activeCols.some(c => x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
+      }
+    };
+    // Observation glass wall along z=-108.1 separates Primary & Secondary Security
+    assert.equal(ch3Layout.canStand(41.5, -108.1), false, 'observation glass wall must separate Primary and Secondary Security');
+
+    const cctv = storyTargetV70({ chapter: 3, type: 'ch3_console_v22', controlId: 'cctv' });
+    const route = storyTargetV70({ chapter: 3, type: 'ch3_console_v22', controlId: 'route' });
+    const luisNote = storyTargetV70({ chapter: 3, type: 'journal', label: 'LUIS-ROUTE' });
+    const ls05 = storyTargetV70({ chapter: 3, type: 'tape', label: 'LS-05' });
+    const fireDoor = storyTargetV70({ chapter: 3, type: 'door', label: 'East Wing Fire Door' });
+
+    for (const [name, pt] of [
+      ['CCTV Console', cctv], ['Route Console', route], ['LUIS-ROUTE', luisNote],
+      ['Barricade Breach', { x: 39.0, z: -104.2 }], ['LS-05', ls05],
+      ['Luis Discovery', { x: 41.5, z: -103.5 }], ['West Shutter Approach', { x: 30.2, z: -105.5 }],
+      ['East Shutter Approach', { x: 37.5, z: -102.2 }], ['East Wing Fire Door', fireDoor]
+    ]) {
+      assert.equal(ch3Layout.canStand(pt.x, pt.z), true, `V265 collider obstructs ${name}`);
+      assert.ok(shortestRouteV70(ch3Layout, layout.spawn, pt).length > 0, `V265 collider blocks route to ${name}`);
+    }
+    inst.update(0.5);
     inst.dispose();
   } finally {
     THREE.TextureLoader.prototype.load = prevLoad;
