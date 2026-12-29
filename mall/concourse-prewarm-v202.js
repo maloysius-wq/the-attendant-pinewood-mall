@@ -33,6 +33,38 @@ export async function prepareConcourseV202(game,index){
   }
   return;
  }
+ // V265: Warm up Chapter 3 (Eyes in Security) and Chapters 4-6 GPU shaders & textures behind #loadingScreen
+ if(index>=2){
+  if(!game.loadingRenderV194?.renderForWarmup)return;
+  const p=game.controls.yaw.position,yaw=game.controls.yaw.rotation,pitch=game.controls.pitch.rotation;
+  const old=p.clone(),y=yaw.y,x=pitch.x,baseY=(game.mallLevelYV70??0)+1.7;
+  const loadText=document.getElementById('loadText');
+  if(loadText)loadText.textContent=index===2?'Warming up Security surveillance & shaders…':'Warming up chapter lighting & shaders…';
+  try{
+   const shots=index===2?[
+    [old.x,old.z,y],
+    [37.5,-111.5,0],
+    [34.0,-105.5,-Math.PI/2],
+    [41.2,-104.5,-Math.PI*0.75],
+    [44.0,-99.0,-Math.PI/2]
+   ]:[
+    [old.x,old.z,y],
+    [old.x,old.z,y+Math.PI]
+   ];
+   for(const [px,pz,heading] of shots){
+    await yieldToBrowserV194();
+    p.set(px,baseY,pz);yaw.y=heading;pitch.x=0;
+    game.securityV265?.syncLights?.(px,pz);
+    game.camera.updateWorldMatrix(true,false);
+    game.loadingRenderV194.renderForWarmup();
+   }
+  }finally{
+   p.copy(old);yaw.y=y;pitch.x=x;
+   game.securityV265?.syncLights?.(old.x,old.z);
+   game.camera.updateWorldMatrix(true,false);
+  }
+  return;
+ }
  if(index!==0)return;
  const finishedFilm=!!window.__PINEWOOD_OPENING_HANDOFF_V202__;
  window.__PINEWOOD_OPENING_HANDOFF_V202__=false;

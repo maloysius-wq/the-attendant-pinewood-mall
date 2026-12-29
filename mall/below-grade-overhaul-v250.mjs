@@ -81,6 +81,11 @@ export function patchBelowGradeV250(source){
     "if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.035-t*.18;s.water.material.opacity=.48*(1-t*.82);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;",
     "this.belowGradeV253?.update?.(dt);if(s.pumpRunning&&!s.drained){s.drainElapsed+=dt;const t=clamp(s.drainElapsed/9.0,0,1);if(s.water){s.water.position.y=(this.mallLevelYV70??0)+.085-t*.14;s.water.material.opacity=.62*(1-t*.85);}if(t>=1){s.drained=true;if(s.floodBlocker)s.floodBlocker.disabled=true;if(s.floodBarrier)s.floodBarrier.visible=false;"
   );
+  // 3A. V265: Drive live 4-CRT surveillance monitors, shutter indicators, and pooled lighting in Chapter 3
+  replaceOnce('Chapter 3 security live update hook',
+    "updateSecurityV22(dt){\n    if(this.levelIndex!==2||!this.ch3V22)return;const s=this.ch3V22,p=this.controls.yaw.position;",
+    "updateSecurityV22(dt){\n    if(this.levelIndex!==2||!this.ch3V22)return;this.securityV265?.update?.(dt);const s=this.ch3V22,p=this.controls.yaw.position;"
+  );
 
   // 3B. V263: Crack hiding cabinet doors ajar (0.42 => ~7.4cm physical clear gap between the 9cm-thick GLB doors,
   // ~21 deg horizontal FOV) and place hide eye centered in the upper compartment (y=1.56, z=0.20) so players have
