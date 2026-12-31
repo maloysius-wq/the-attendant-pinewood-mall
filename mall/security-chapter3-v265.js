@@ -609,28 +609,59 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   };
 
   // 4. Institutional Subdivision: Primary Security vs. Luis's Barricaded Secondary Security
-  // North observation-glass partition separating Primary Security (z<-108) from Secondary Security (x: 39..43.9, z: -108..-101)
-  addMatchingWall(41.45, -108.10, 4.90, 0.22, 1.15, 0, true);      // lower concrete dado
-  addMatchingWall(41.45, -108.10, 4.90, 0.22, 1.10, 2.35, false);  // upper concrete soffit
-  addBox(41.45, y0 + 1.16, -108.10, 4.90, 0.05, 0.26, matDarkSteel);
-  addBox(41.45, y0 + 2.34, -108.10, 4.90, 0.05, 0.26, matDarkSteel);
-  for (const mx of [39.12, 40.68, 42.24, 43.80]) {
-    addBox(mx, y0 + 1.75, -108.10, 0.06, 1.18, 0.14, matDarkSteel);
+  // V269: North observation-glass partition sits at z = -109.20 (0.40m north of v127_security_tapes_shutter at z=-108.8..-107.2)
+  // so zero walls intersect any door and the tape vault sits cleanly inside Secondary Security!
+  addMatchingWall(41.75, -109.20, 4.30, 0.22, 1.15, 0, true);      // lower concrete dado
+  addMatchingWall(41.75, -109.20, 4.30, 0.22, 1.10, 2.35, false);  // upper concrete soffit
+  addBox(41.75, y0 + 1.16, -109.20, 4.30, 0.05, 0.26, matDarkSteel);
+  addBox(41.75, y0 + 2.34, -109.20, 4.30, 0.05, 0.26, matDarkSteel);
+  for (const mx of [39.72, 41.08, 42.44, 43.80]) {
+    addBox(mx, y0 + 1.75, -109.20, 0.06, 1.18, 0.14, matDarkSteel);
   }
-  addBox(41.45, y0 + 1.75, -108.10, 4.65, 1.16, 0.03, matObsGlass);
+  addBox(41.75, y0 + 1.75, -109.20, 4.10, 1.16, 0.03, matObsGlass);
 
-  // West partition of Secondary Security along x = 39.0, with a 2.2m doorway (z: -105.6..-103.4)
-  addMatchingWall(39.00, -106.85, 0.22, 2.50, 3.45, 0, true);
-  addMatchingWall(39.00, -102.25, 0.22, 2.30, 3.45, 0, true);
-  addMatchingWall(39.00, -104.50, 0.22, 2.20, 0.95, 2.50, false); // doorway lintel
-  addBox(39.00, y0 + 1.25, -105.55, 0.26, 2.50, 0.08, matDarkSteel);
-  addBox(39.00, y0 + 1.25, -103.45, 0.26, 2.50, 0.08, matDarkSteel);
+  // West partition of Secondary Security along x = 39.60 (0.825m clear of South Annex Shutter at x=36.225..38.775)
+  // with a clean 2.2m doorway (z: -105.10..-102.90)
+  addMatchingWall(39.60, -107.15, 0.22, 4.10, 3.45, 0, true);
+  addMatchingWall(39.60, -102.00, 0.22, 1.80, 3.45, 0, true);
+  addMatchingWall(39.60, -104.00, 0.22, 2.20, 0.95, 2.50, false); // doorway lintel
+  addBox(39.60, y0 + 1.25, -105.05, 0.26, 2.50, 0.08, matDarkSteel);
+  addBox(39.60, y0 + 1.25, -102.95, 0.26, 2.50, 0.08, matDarkSteel);
 
-  // Improvised 1997 barricade partially narrowing the doorway (leaves a clean 1.25m navigable breach at z=-104.2!)
-  const barDesk = addBox(39.55, y0 + 0.44, -105.30, 0.85, 0.88, 0.56, matHazardWood, 0.24);
-  addSolidCollider(39.10, 40.00, -105.62, -104.95, barDesk);
-  const barBox = addBox(38.58, y0 + 0.34, -103.12, 0.56, 0.68, 0.52, matHazardWood, -0.16);
-  addSolidCollider(38.28, 38.88, -103.40, -102.84, barBox);
+  // Improvised 1997 barricade crate tucked against the north doorway jamb (leaves a clean 1.7m breach at z=-103.9!)
+  const barDesk = addBox(40.15, y0 + 0.44, -105.05, 0.78, 0.88, 0.56, matHazardWood, 0.18);
+  addSolidCollider(39.72, 40.58, -105.36, -104.74, barDesk);
+
+  // V269: Locked 1997 Emergency Fire Bulkhead sealing east_gallery__annex_threshold (x=29.0, z=-101..-97)
+  // Makes South Annex Shutter (37.5, -101) the EXCLUSIVE way into annex_threshold -> East Wing Fire Door,
+  // giving the Shutter Interlock real tactical purpose (seal West Mall against Attendant, open South Annex to escape).
+  const bulkheadFrame = addBox(29.00, y0 + 0.52, -99.00, 0.22, 1.04, 4.02, matDarkSteel);
+  addBox(29.00, y0 + 3.22, -99.00, 0.24, 0.48, 4.04, matDarkSteel);
+  addBox(29.00, y0 + 1.72, -100.92, 0.24, 3.44, 0.18, matDarkSteel);
+  addBox(29.00, y0 + 1.72, -97.08,  0.24, 3.44, 0.18, matDarkSteel);
+  addBox(29.00, y0 + 2.02, -99.00, 0.14, 0.08, 3.96, matDarkSteel);
+  for (let bz = -100.62; bz <= -97.38; bz += 0.27) {
+    addPipe(29.00, y0 + 1.04, bz, 29.00, y0 + 2.98, bz, 0.022, matConduit);
+  }
+  addSolidCollider(28.80, 29.20, -101.00, -97.00, bulkheadFrame);
+  const bulkheadPlateTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#241414'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#d94d3f'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#f2d6ce'; ctx.font = '900 30px monospace';
+    ctx.fillText('FIRE BULKHEAD SEALED', c.width / 2, 46);
+    ctx.fillStyle = '#f0a668'; ctx.font = '700 20px monospace';
+    ctx.fillText('USE SECURITY SOUTH ANNEX SHUTTER', c.width / 2, 88);
+  }, 512, 128));
+  const bulkheadPlateMat = trackMat(new THREE.MeshStandardMaterial({
+    map: bulkheadPlateTex, emissiveMap: bulkheadPlateTex, emissive: 0x77332a, emissiveIntensity: 0.35, roughness: 0.45
+  }));
+  for (const [bx, ry] of [[28.87, -Math.PI / 2], [29.13, Math.PI / 2]]) {
+    const bp = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.75, 0.42)), bulkheadPlateMat);
+    bp.position.set(bx, y0 + 1.56, -99.0);
+    bp.rotation.y = ry;
+    root.add(bp);
+  }
 
   // 5. Primary Security Command Center (North Wall, x: 35..40.5, z: -114.80)
   // Recessed wall-mounted 4-screen LIVE CRT surveillance rack cleanly ABOVE cctvConsole & routeConsole (zero overlap!)
@@ -697,27 +728,29 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   const sectorMapTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
     ctx.fillStyle = '#141b1a'; ctx.fillRect(0, 0, c.width, c.height);
     ctx.strokeStyle = '#536e65'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
-    ctx.fillStyle = '#d6e4dc'; ctx.font = '900 22px monospace';
-    ctx.fillText('PINEWOOD SECURITY — SECTOR MAP', 24, 38);
-    // Schematic boxes
+    ctx.fillStyle = '#d6e4dc'; ctx.font = '900 21px monospace';
+    ctx.fillText('PINEWOOD SECURITY — ROUTE INTERLOCK', 22, 36);
+    // Primary Security box
     ctx.strokeStyle = '#7db89c'; ctx.lineWidth = 3;
-    ctx.strokeRect(30, 58, 210, 110);
-    ctx.fillStyle = '#9cd9bc'; ctx.font = '700 15px monospace';
-    ctx.fillText('PRIMARY SECURITY', 48, 84);
-    ctx.fillStyle = '#7aa492'; ctx.font = '600 13px monospace';
-    ctx.fillText('CCTV + SHUTTER CTRL', 48, 108);
-    ctx.fillStyle = '#5fd89c'; ctx.fillText('<- WEST MALL', 36, 152);
-    ctx.fillStyle = '#e5a45c'; ctx.fillText('v SOUTH ANNEX', 110, 162);
+    ctx.strokeRect(28, 54, 214, 108);
+    ctx.fillStyle = '#9cd9bc'; ctx.font = '700 14px monospace';
+    ctx.fillText('PRIMARY SECURITY', 42, 78);
+    ctx.fillStyle = '#7aa492'; ctx.font = '600 12px monospace';
+    ctx.fillText('1. CCTV  2. INTERLOCK', 42, 100);
+    ctx.fillStyle = '#5fd89c'; ctx.fillText('<- WEST MALL (ATTENDANT)', 34, 132);
+    ctx.fillStyle = '#e5a45c'; ctx.fillText('v SOUTH ANNEX (ESCAPE)', 52, 152);
     // Secondary Security box
-    ctx.strokeStyle = '#e5a45c'; ctx.strokeRect(250, 92, 224, 76);
-    ctx.fillStyle = '#f2c278'; ctx.font = '700 15px monospace';
-    ctx.fillText('SECONDARY SECURITY', 268, 118);
-    ctx.fillStyle = '#cbb48c'; ctx.font = '600 13px monospace';
-    ctx.fillText('LUIS STATION / VHS DECK', 268, 142);
-    // South Annex -> East Wing bar
-    ctx.strokeStyle = '#6ea2a6'; ctx.strokeRect(30, 182, 444, 54);
-    ctx.fillStyle = '#b4d8dc'; ctx.font = '700 15px monospace';
-    ctx.fillText('SOUTH ANNEX CORRIDOR  --->  EAST WING FIRE DOOR', 42, 214);
+    ctx.strokeStyle = '#e5a45c'; ctx.strokeRect(252, 84, 232, 78);
+    ctx.fillStyle = '#f2c278'; ctx.font = '700 14px monospace';
+    ctx.fillText('3. SECONDARY SECURITY', 266, 110);
+    ctx.fillStyle = '#cbb48c'; ctx.font = '600 12px monospace';
+    ctx.fillText('LUIS STATION + VHS LS-05', 266, 134);
+    // South Annex -> East Wing bar (showing West bulkhead sealed!)
+    ctx.strokeStyle = '#6ea2a6'; ctx.strokeRect(28, 178, 456, 56);
+    ctx.fillStyle = '#e85a4f'; ctx.font = '900 14px monospace';
+    ctx.fillText('[X SEALED]', 38, 211);
+    ctx.fillStyle = '#b4d8dc'; ctx.font = '700 14px monospace';
+    ctx.fillText('SOUTH ANNEX ---> 4. EAST WING DOOR', 142, 211);
   }, 512, 256));
   const sectorMap = new THREE.Mesh(
     trackGeo(new THREE.PlaneGeometry(1.62, 0.82)),
@@ -773,10 +806,10 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   addPipe(paRackX + 0.04, y0 + 0.66, paRackZ - 0.28, paRackX + 0.22, y0 + 0.04, paRackZ - 0.94, 0.018, matCable);
   addPipe(paRackX + 0.20, y0 + 1.18, paRackZ - 0.28, paRackX + 0.46, y0 + 0.05, paRackZ - 0.72, 0.016, matCable);
 
-  // Playback 04 Surveillance VCR + CRT Desk right beside LS-05 (x: 43.35, z: -106.0)
-  const vcrX = 43.35, vcrZ = -105.85;
-  const vcrDesk = addBox(vcrX, y0 + 0.40, vcrZ, 0.74, 0.80, 1.32, matDarkSteel);
-  addSolidCollider(vcrX - 0.42, vcrX + 0.42, vcrZ - 0.70, vcrZ + 0.70, vcrDesk);
+  // Playback 04 Surveillance VCR + CRT Desk right beside LS-05 (x: 43.35, z: -105.10 — clear of LS-05 & tape vault door!)
+  const vcrX = 43.35, vcrZ = -105.10;
+  const vcrDesk = addBox(vcrX, y0 + 0.40, vcrZ, 0.74, 0.80, 1.24, matDarkSteel);
+  addSolidCollider(vcrX - 0.42, vcrX + 0.42, vcrZ - 0.66, vcrZ + 0.66, vcrDesk);
   addBox(vcrX + 0.04, y0 + 0.90, vcrZ + 0.18, 0.44, 0.16, 0.56, matCabinetSteel); // VHS deck
   addBox(vcrX + 0.02, y0 + 1.24, vcrZ + 0.18, 0.46, 0.48, 0.54, matDarkSteel);   // CRT housing
   const pbTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
@@ -822,7 +855,7 @@ export function installSecurityChapter3V265(game, layout, THREE) {
 
   // 8. Quiet Concrete Doorway Stencils (auto-fitted width so never clipped; FrontSide so never mirrored!)
   const stencils = [
-    { text: 'SECONDARY SECURITY', x: 38.88, y: y0 + 2.86, z: -104.5, ry: -Math.PI / 2, w: 1.96, h: 0.34 },
+    { text: 'SECONDARY SECURITY', x: 39.48, y: y0 + 2.86, z: -104.0, ry: -Math.PI / 2, w: 1.96, h: 0.34 },
     { text: 'WEST MALL',          x: 29.14, y: y0 + 2.98, z: -105.5, ry:  Math.PI / 2, w: 1.85, h: 0.34 },
     { text: 'SOUTH ANNEX',        x: 37.50, y: y0 + 2.98, z: -101.14, ry: Math.PI,     w: 1.85, h: 0.34 },
     { text: 'EAST WING',          x: 55.55, y: y0 + 2.98, z: -99.0,  ry: -Math.PI / 2, w: 1.85, h: 0.34 }
@@ -853,10 +886,10 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     { key: 'spilledCan',  x: 33.75, z: -114.30, h: 0.52, rot: 0.2,                bounds: [29.4, 43.6, -114.8, -101.4] },
     { key: 'boxClosed',   x: 29.6,  z: -113.6,  h: 0.54, rot: 0.12,               bounds: [29.4, 43.6, -114.7, -101.4] },
     { key: 'boxOpen',     x: 29.7,  z: -102.0,  h: 0.62, rot: -0.08,              bounds: [29.4, 38.6, -114.7, -101.4] },
-    // Secondary Security archive clutter & knocked chair behind Luis's barricade
-    { key: 'boxClosed',   x: 41.3,  z: -107.4,  h: 0.52, rot: 0.18,               bounds: [39.3, 43.7, -107.8, -101.4] },
-    { key: 'deskChair',   x: 41.9,  z: -106.2,  h: 0.88, rot: 2.4,                bounds: [39.3, 43.7, -107.8, -101.4] },
-    { key: 'vhs',         x: 43.25, z: -106.4,  yOff: 0.80, h: 0.04, rot: 0.35,   bounds: [39.3, 43.7, -107.8, -101.4], noCol: true },
+    // Secondary Security archive clutter & knocked chair behind Luis's barricade (clear of tape vault door!)
+    { key: 'boxClosed',   x: 40.9,  z: -108.4,  h: 0.52, rot: 0.18,               bounds: [39.9, 43.7, -108.9, -101.4] },
+    { key: 'deskChair',   x: 41.8,  z: -106.8,  h: 0.88, rot: 2.4,                bounds: [39.9, 43.7, -108.9, -101.4] },
+    { key: 'vhs',         x: 43.25, z: -105.55, yOff: 0.80, h: 0.04, rot: 0.35,   bounds: [39.9, 43.7, -108.9, -101.4], noCol: true },
     // Annex Threshold service corridor utility props (strictly along south wall z=-97.5 so 2.6m lane stays wide open!)
     { key: 'barrel',      x: 33.4,  z: -97.55,  h: 0.92, rot: 0,                  bounds: [29.5, 55.2, -100.7, -97.2] },
     { key: 'pushCart',    x: 42.2,  z: -97.55,  h: 0.88, rot: 0.04,               bounds: [29.5, 55.2, -100.7, -97.2] },
@@ -974,9 +1007,10 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   }
 
   window.__PINEWOOD_CH3_V265__ = {
-    version: 268,
+    version: 269,
     northLiftSpawn: true,
     secondarySecuritySubdivided: true,
+    westAnnexBulkheadSealed: true,
     liveCrtWall: crtMonitors.length,
     sculptedLuisRemains: true,
     luisWallPropped: true,

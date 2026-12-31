@@ -1,4 +1,4 @@
-import {renderRadioWav,RADIO_SAMPLE_RATE,RENEE_GAME_GAIN_V248,PA_GAME_GAIN_V248} from '../opening/radio-chatter-v245.mjs?v=266';
+import {renderRadioWav,RADIO_SAMPLE_RATE,RENEE_GAME_GAIN_V248,PA_GAME_GAIN_V248} from '../opening/radio-chatter-v245.mjs?v=269';
 import {CHAPTER1_LINES_V247,CHAPTER1_PA_V247,CHAPTER1_TIMING_V247 as T} from '../story/chapter1-dialogue-v247.mjs';
 export const RENEE_GAME_GAIN_V247=.585*.70;
 export const RENEE_FILM_GAIN_V247=.75*.70;
@@ -52,12 +52,20 @@ export function installDialogueAudioV247(audio,story,characters,announcements){
   return buffer;
  };
  audio.prewarmChapterDialogueV263=async chapterIdx=>{
-  const startIds=['ch1_start','ch2_start','ch3_start','ch4_start','ch5_start','ch6_start'];
-  const id=startIds[chapterIdx];
-  const e=id&&characters.files[id];
-  if(!e||e.generator!=='v247')return;
-  renderCached(id,e,'character');
-  if(audio.ctx)make(id,e,'character');
+  const prefix=`ch${chapterIdx+1}_`;
+  const ambPrefix=`ambient_ch${chapterIdx+1}_`;
+  const jobs=[];
+  for(const [id,e] of Object.entries(characters.files)){
+   if(e?.generator==='v247'&&id.startsWith(prefix))jobs.push([id,e,'character']);
+  }
+  for(const [id,e] of Object.entries(announcements.files)){
+   if(e?.generator==='v247'&&(id.startsWith(prefix)||id.startsWith(ambPrefix)))jobs.push([id,e,'pcas']);
+  }
+  for(const [id,e,kind] of jobs){
+   renderCached(id,e,kind);
+   if(audio.ctx)make(id,e,kind);
+   await new Promise(r=>setTimeout(r,0));
+  }
  };
  audio.loadCharacterV27=async id=>{const e=characters.files[id];return e?.generator==='v247'?make(id,e,'character'):originalCharacter(id);};
  audio.loadPcas=async id=>{const e=announcements.files[id];return e?.generator==='v247'?make(id,e,'pcas'):originalPA(id);};

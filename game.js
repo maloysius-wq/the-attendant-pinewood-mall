@@ -3,7 +3,7 @@ import {preloadWrappedV184,installWrappedAttendantV184} from './mall/attendant-r
 import {installDeathV218} from './mall/death-runtime-v218.js';
 import {patchDeathSourceV218} from './mall/death-rules-v218.mjs';
 import {mountRetailHidingV186} from './mall/retail-hiding-v186.js';
-import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js?v=265';
+import {prepareConcourseV202} from './mall/concourse-prewarm-v202.js?v=269';
 import {patchStrideSourceV200,updatePlayerStrideV200,resetPlayerStrideV200} from './mall/stride-v200.mjs';
 import {patchAttendantSourceV184} from './mall/attendant-rules-v184.mjs';
 import {patchAttendantAudioV210} from './mall/attendant-audio-rules-v210.mjs';
@@ -39,10 +39,11 @@ import {installChapter1StaffBelongingsV150} from './mall/chapter1-staff-belongin
 import {installChapter1StaffInspectionV151} from './mall/chapter1-staff-inspection-v151.js';
 import {patchStoryStaffRecognitionV151} from './mall/staff-recognition-source-v151.mjs';
 import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mjs';
-import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=266';
-import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=268';
+import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=269';
+import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=269';
 import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=267';
-import {installSecurityChapter3V265,installGroundWallGapSealerV268} from './mall/security-chapter3-v265.js?v=268';
+import {installSecurityChapter3V265,installGroundWallGapSealerV268} from './mall/security-chapter3-v265.js?v=269';
+import {openEvidenceOverlayV269} from './mall/evidence-overlay-v269.js?v=269';
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
 // Deployment loader for The Attendant: Pinewood Mall.
 // Runtime bundle stays immutable; authored room and world-prop overrides live in /patches.
@@ -369,7 +370,7 @@ try{
   // publication or explicit same-browser Builder preview persists across
   // chapters without touching chapter events or the immutable game bundle.
   window.__PINEWOOD_V70_BRIDGE__={
-   installDialogueAudioV247,prepareDialogueV247,
+   installDialogueAudioV247,prepareDialogueV247,openEvidenceOverlayV269,
    prepareConcourseV202,
    updatePlayerStrideV200:(game,distance,dt,sprint,holding,moving)=>updatePlayerStrideV200(game,distance,dt,sprint,holding,moving,window.matchMedia('(prefers-reduced-motion: reduce)').matches),
    resetPlayerStrideV200,
@@ -428,7 +429,17 @@ try{
      if(loadText)loadText.textContent='Loading Pinewood Security & CCTV feeds…';
      await args.game.securityV265.ready;
     }
-    try{await args.audio?.prewarmChapterDialogueV263?.(args.game.levelIndex);}catch(_){}
+    // V269: Decode ALL CC0 SFX and synthesize ALL chapter dialogue lines inside #loadingScreen
+    // so Frame 1 after "Begin Shift" has zero audio-decode or voice-synth stutter.
+    try{
+     const loadText=document.getElementById('loadText');
+     if(loadText)loadText.textContent='Preloading chapter audio & dispatch channels…';
+     args.audio?.ensure?.();
+     if(args.audio?.preloadPromise){
+      await Promise.race([args.audio.preloadPromise,new Promise(r=>setTimeout(r,6000))]);
+     }
+     await args.audio?.prewarmChapterDialogueV263?.(args.game.levelIndex);
+    }catch(_){}
     applyGameRenderBudgetV166(args.game.renderer,{recovery:performanceModeV166()});
     const composerV176=findComposerV176(args.game);
     if(performanceModeV166())installComposerSyncV176(args.game.renderer,composerV176);
