@@ -32,7 +32,6 @@ const LOCAL_GLB = {
   corkBoard: 'assets/vendor/builder/wall-decay-v100/models/aged-cork-bulletin-board.glb',
   pcTower: 'assets/vendor/builder/models/era-v87/old-pc-compact-tower.glb',
   pcMonitor: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-computerscreen.glb',
-  rubble: 'assets/vendor/builder/models/era-v87/tile-rubble-pile.glb',
   spilledCan: 'assets/vendor/builder/models/era-v87/spilled-trash-can.glb',
   boxClosed: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxclosed.glb',
   boxOpen: 'assets/vendor/builder/models/furniture-kit/kenney-furniture-kit-cardboardboxopen.glb',
@@ -1675,7 +1674,6 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     ['cone',          'relay_d',     -23.2, -95.2,   0.20, 0.68],
     ['cone',          'relay_d',     -29.8, -95.2,  -0.30, 0.68],
     ['pallet',        'relay_d',     -19.5, -100.6,  0.12, 0.16],
-    ['rubble',        'relay_d',     -17.6, -83.4,  -0.40, 0.38],
     ['cinderBlock',   'relay_d',     -22.4, -83.2,   0.18, 0.28],
 
     // Sump 2 Pump Room & 1997 Maintenance Shop (sump_pit)
@@ -1707,7 +1705,6 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     ['boxClosed',     'gavin_niche',  27.4, -79.8,   0.18, 0.54],
     ['boxOpen',       'gavin_niche',  28.2, -79.6,  -0.35, 0.50],
     ['cone',          'gavin_niche',  27.2, -72.4,   0.45, 0.66],
-    ['rubble',        'gavin_niche',  33.6, -70.0,   0.85, 0.44],
     ['spilledCan',    'gavin_niche',  27.4, -70.4,   0.55, 0.62],
 
     // North Service Lift vestibule (b1_stair)
