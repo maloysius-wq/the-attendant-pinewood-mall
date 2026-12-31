@@ -147,6 +147,8 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   assert.ok(source.includes('setCabinetDoors(c,.42)') && source.includes('new THREE.Vector3(0,1.56,.20)'), 'V263 cabinet doors must stay cracked ajar with eye centered in upper compartment');
   assert.ok(source.includes('_playPendingV264') && source.includes("err?.name==='AbortError'"), 'V264 music starter must guard pending play() and ignore AbortError');
   assert.ok(source.includes('startB1LiftExitV267(o)') && source.includes('updateB1LiftExitV267(dt)') && source.includes('!audio.voiceBusyV27()'), 'V267 Level 2 lift exit must animate boarding, Attendant close call, and wait for Renee to finish speaking');
+  assert.ok(!source.includes('alongZ?new THREE.Vector3(.35,2.8,5.35):new THREE.Vector3(5.35,2.8,.35)'), 'V268 makeShutter must use hollow steel frame jambs instead of a solid black blocking wall');
+  assert.ok(source.includes('Inspect the CCTV console on the north Security wall'), 'V268 Chapter 3 objectives must be clear and specific');
   assert.ok(!source.includes('[-27,-6],[-25,-8],[-5,22],[25,-10],[15,16]'));
 
   const dir = await mkdtemp(join(tmpdir(), 'pinewood-v250-'));
@@ -306,7 +308,7 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
       getContext: () => ({
         clearRect() {}, fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
         closePath() {}, fill() {}, stroke() {}, arc() {}, fillText() {}, save() {}, restore() {},
-        translate() {}, scale() {},
+        translate() {}, scale() {}, measureText: t => ({ width: String(t).length * 16 }),
         createLinearGradient: () => ({ addColorStop() {} }),
         createRadialGradient: () => ({ addColorStop() {} })
       })
@@ -372,6 +374,9 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
   for (const rel of refs) await access(rel);
 
   assert.ok(src.includes('buildSculptedLuisRemainsV265') && src.includes('LatheGeometry') && src.includes('CapsuleGeometry'), 'Luis remains must use sculpted anatomy');
+  assert.ok(src.includes('luis.position.set(42.55, y0, -101.42)'), 'V268 Luis must be propped flush against the real south concrete wall');
+  assert.ok(src.includes('ctx.measureText(text).width') && src.includes('side: THREE.FrontSide'), 'V268 wall stencils must auto-fit width and use FrontSide');
+  assert.ok(src.includes('installGroundWallGapSealerV268'), 'V268 must export ground-floor wall gap sealer');
   assert.ok(src.includes('createLiveCrtMonitorTex') && src.includes('MOTION DETECTED'), 'Primary Security must render live animated CRT feeds');
 
   const layout = buildGameplayLayoutV70({ chapter: 3 });
@@ -391,7 +396,7 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
       getContext: () => ({
         clearRect() {}, fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
         closePath() {}, fill() {}, stroke() {}, arc() {}, fillText() {}, save() {}, restore() {},
-        translate() {}, scale() {},
+        translate() {}, scale() {}, measureText: t => ({ width: String(t).length * 16 }),
         createLinearGradient: () => ({ addColorStop() {} }),
         createRadialGradient: () => ({ addColorStop() {} })
       })

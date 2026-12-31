@@ -8,7 +8,7 @@ import {applyAuthoredCollidersV111} from './authored-colliders-v111.mjs';
 const STATE_KEYS=['','ch2V21','ch3V22','ch4V23','ch5V24','ch6V25'];
 const SPECIAL={
   2:{gavinRoot:[31.2,-73.6],water:[20.0,-92.0],floodBlocker:[16.05,-92.0]},
-  3:{luisRoot:[42.55,-102.55]},
+  3:{luisRoot:[42.55,-101.42]},
   5:{eliRoot:[60,-110]}
 };
 const RITUAL_CONTROLS_V70={
@@ -160,8 +160,8 @@ export function relocateStoryV70({game,layout,THREE}={}){
      root.add(lamp);
     }
    }else if(chapter===3){
-    if(u.type==='ch3_console_v22'&&u.controlId==='cctv'){o.position.set(36.2,layout.y,-113.85);o.rotation.y=0;}
-    else if(u.type==='ch3_console_v22'&&u.controlId==='route'){o.position.set(39.2,layout.y,-113.85);o.rotation.y=0;}
+    if(u.type==='ch3_console_v22'&&u.controlId==='cctv'){o.position.set(36.2,layout.y,-114.22);o.rotation.y=0;}
+    else if(u.type==='ch3_console_v22'&&u.controlId==='route'){o.position.set(39.2,layout.y,-114.22);o.rotation.y=0;}
     else if(u.type==='cabinet'){o.position.set(29.65,layout.y,-110.0);o.rotation.y=Math.PI/2;u.baseRot=Math.PI/2;}
     else if(u.type==='decoy'){o.position.set(33.2,layout.y+.86,-102.7);if(Number.isFinite(u.floatBase))u.floatBase=layout.y+.86;}
     else if(o===game.exitObject){o.position.set(55.65,layout.y,-99.0);o.rotation.y=0;o.scale.set(1,.90,.78);o.updateWorldMatrix(true,true);}
