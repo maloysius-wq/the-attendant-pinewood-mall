@@ -1494,8 +1494,71 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   addCableTray(21.4, -101.4, 21.4, -68.8);       // flooded_walk -> relay_e cable tray
 
   // --- Place Dense Room-Specific Heavy Plant Equipment & Stocked Storage Racks ---
-  // 1. Freight Landing (freight_b1): receiving rack + standpipe
+  // 1. Freight Landing (freight_b1): receiving rack, standpipe, and V270 animated Freight Elevator cab + roll-up gate
   addIndustrialRack(25.1, -112.0, -Math.PI / 2, 2.8, 0.72, 1);
+  // Hide static flat B1 closed freight slab and replace with real lit Freight Elevator cab + animated roll-up gate
+  const staticFreightLanding = game.mallV70?.group?.getObjectByName?.('v172_B1_closed_landing');
+  if (staticFreightLanding && staticFreightLanding.visible) {
+    staticFreightLanding.visible = false;
+    hiddenBlueProps.push(staticFreightLanding);
+  }
+  // Enclosed lit steel Freight Elevator cab interior (x: 18.54..20.56, z: -113.90..-112.10, opening faces WEST at x=18.5)
+  addBox(19.55, y0 + 0.02, -113.0, 2.04, 0.04, 1.82, matDarkSteel);   // Cab floor plate
+  addBox(19.55, y0 + 2.74, -113.0, 2.04, 0.06, 1.82, matDarkSteel);   // Cab ceiling panel
+  addBox(20.54, y0 + 1.38, -113.0, 0.06, 2.70, 1.82, matSteel);       // East back wall
+  addBox(19.55, y0 + 1.38, -113.88, 2.00, 2.70, 0.06, matSteel);      // North cab wall
+  addBox(19.55, y0 + 1.38, -112.12, 2.00, 2.70, 0.06, matSteel);      // South cab wall
+  addBox(20.47, y0 + 0.96, -113.0, 0.06, 0.05, 1.56, matCastIron);    // Back handrail
+  addBox(19.55, y0 + 0.96, -113.81, 1.72, 0.05, 0.06, matCastIron);   // North handrail
+  addBox(19.55, y0 + 0.96, -112.19, 1.72, 0.05, 0.06, matCastIron);   // South handrail
+  const freightCabLightMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff, emissive: 0xffe0a8, emissiveIntensity: 1.35, roughness: 0.3
+  }));
+  addBox(19.55, y0 + 2.70, -113.0, 1.10, 0.025, 0.22, freightCabLightMat);
+  virtualLights.push({ x: 19.55, y: y0 + 2.48, z: -113.0, color: 0xffd896, intensity: 6.0, range: 6.5 });
+
+  // Heavy industrial steel Freight Elevator roll-up gate (x = 18.48, faces West into freight_b1)
+  addBox(18.48, y0 + 1.38, -113.94, 0.16, 2.76, 0.12, matDarkSteel);  // North steel jamb
+  addBox(18.48, y0 + 1.38, -112.06, 0.16, 2.76, 0.12, matDarkSteel);  // South steel jamb
+  addBox(18.48, y0 + 2.82, -113.0,  0.18, 0.16, 2.02, matDarkSteel);  // Door header housing
+  const freightDoorSlab = new THREE.Group();
+  freightDoorSlab.position.set(18.48, y0, -113.0);
+  root.add(freightDoorSlab);
+  const fLeaf = new THREE.Mesh(unitBoxGeo, matSteel);
+  fLeaf.scale.set(0.08, 2.72, 1.82);
+  fLeaf.position.set(0, 1.36, 0);
+  freightDoorSlab.add(fLeaf);
+  for (let ribY = 0.45; ribY <= 2.35; ribY += 0.48) {
+    const rib = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+    rib.scale.set(0.11, 0.05, 1.78);
+    rib.position.set(0, ribY, 0);
+    freightDoorSlab.add(rib);
+  }
+  const fStripe = new THREE.Mesh(unitBoxGeo, trackMat(new THREE.MeshStandardMaterial({
+    color: 0xb88b2a, roughness: 0.72, metalness: 0.15
+  })));
+  fStripe.scale.set(0.10, 0.14, 1.80);
+  fStripe.position.set(0, 0.14, 0);
+  freightDoorSlab.add(fStripe);
+  const b1IndTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#121514'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#55605c'; ctx.lineWidth = 8; ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+    ctx.fillStyle = '#ffb854'; ctx.font = '900 54px monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('B1 · FREIGHT', c.width / 2, c.height / 2);
+  }, 384, 96));
+  const b1IndMesh = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(0.92, 0.24)),
+    trackMat(new THREE.MeshStandardMaterial({ map: b1IndTex, emissiveMap: b1IndTex, emissive: 0xffb854, emissiveIntensity: 0.7, roughness: 0.35 }))
+  );
+  b1IndMesh.position.set(18.37, y0 + 2.98, -113.0);
+  b1IndMesh.rotation.y = -Math.PI / 2;
+  root.add(b1IndMesh);
+
+  const setFreightDoorOpen = frac => {
+    const f = Math.max(0, Math.min(1, Number(frac) || 0));
+    freightDoorSlab.position.y = y0 + f * 2.48;
+  };
   addFireStandpipe(20.8, -115.65);
   addOilStain(23.5, -109.5, 2.4, 2.0, 0.3);
 
@@ -1943,5 +2006,5 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   };
   // Retain V253 telemetry alias for compatibility with any downstream inspector
   window.__PINEWOOD_CH2_V253__ = window.__PINEWOOD_CH2_V260__;
-  return { root, update, syncLights, dispose, ready };
+  return { root, update, syncLights, setFreightDoorOpen, dispose, ready };
 }
