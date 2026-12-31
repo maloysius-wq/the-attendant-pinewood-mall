@@ -399,13 +399,12 @@ function createLiveCrtMonitorTex(THREE, feedId, feedLabel) {
     if (offline) {
       ctx.fillStyle = '#140808';
       ctx.fillRect(0, 0, c.width, c.height);
-      // Faint static snow bars
-      for (let y = 0; y < c.height; y += 6) {
-        const a = 0.06 + (((y * 19 + sec * 37) % 10) * 0.015);
+      for (let y = 0; y < c.height; y += 5) {
+        const a = 0.05 + (((y * 19 + sec * 37) % 10) * 0.018);
         ctx.fillStyle = `rgba(220,95,82,${a})`;
         ctx.fillRect(0, y, c.width, 3);
       }
-      ctx.strokeStyle = 'rgba(215,78,66,0.55)';
+      ctx.strokeStyle = 'rgba(215,78,66,0.62)';
       ctx.lineWidth = 3;
       ctx.strokeRect(10, 10, c.width - 20, c.height - 20);
       ctx.font = '700 16px monospace';
@@ -413,7 +412,7 @@ function createLiveCrtMonitorTex(THREE, feedId, feedLabel) {
       ctx.textAlign = 'left';
       ctx.fillText(feedId, 16, 28);
       ctx.textAlign = 'center';
-      ctx.font = '900 19px monospace';
+      ctx.font = '900 20px monospace';
       ctx.fillStyle = (sec % 2 === 0) ? '#ff6454' : '#c94538';
       ctx.fillText('NO SIGNAL', c.width / 2, 92);
       ctx.font = '700 13px monospace';
@@ -426,29 +425,62 @@ function createLiveCrtMonitorTex(THREE, feedId, feedLabel) {
       return;
     }
 
-    ctx.fillStyle = seen ? '#180909' : '#06110d';
+    // Richer 1997 monochrome-green CRT scene per camera zone (depth floor grid, pillars/fountain/shutters)
+    const bg = ctx.createLinearGradient(0, 0, 0, c.height);
+    if (seen) {
+      bg.addColorStop(0, '#1e0b0a'); bg.addColorStop(0.55, '#120707'); bg.addColorStop(1, '#220d0c');
+    } else {
+      bg.addColorStop(0, '#091812'); bg.addColorStop(0.52, '#050e0b'); bg.addColorStop(1, '#0c2219');
+    }
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, c.width, c.height);
 
-    // Subtle security hall perspective wireframe
-    ctx.strokeStyle = seen ? 'rgba(235,88,72,0.34)' : 'rgba(92,186,144,0.28)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 34, 208, 124);
-    ctx.strokeRect(72, 62, 112, 68);
+    // Perspective floor tiles + side corridor walls
+    const lineCol = seen ? 'rgba(235,95,80,0.34)' : 'rgba(95,210,158,0.32)';
+    ctx.strokeStyle = lineCol;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(24, 34); ctx.lineTo(72, 62);
-    ctx.moveTo(232, 34); ctx.lineTo(184, 62);
-    ctx.moveTo(24, 158); ctx.lineTo(72, 130);
-    ctx.moveTo(232, 158); ctx.lineTo(184, 130);
+    ctx.moveTo(0, 28); ctx.lineTo(84, 72); ctx.lineTo(172, 72); ctx.lineTo(256, 28);
+    ctx.moveTo(0, 178); ctx.lineTo(84, 122); ctx.lineTo(172, 122); ctx.lineTo(256, 178);
+    ctx.moveTo(84, 72); ctx.lineTo(84, 122);
+    ctx.moveTo(172, 72); ctx.lineTo(172, 122);
+    // Floor perspective lines
+    for (let k = 1; k <= 4; k++) {
+      const fy = 122 + k * 14;
+      ctx.moveTo(84 - k * 21, fy); ctx.lineTo(172 + k * 21, fy);
+    }
     ctx.stroke();
 
-    // If Attendant is in camera zone, render ominous silhouette + blinking alert frame
+    // Zone-specific architectural landmark silhouette so each monitor looks distinct!
+    ctx.fillStyle = seen ? 'rgba(235,105,88,0.18)' : 'rgba(105,225,170,0.16)';
+    if (feedId === 'CAM 05') {
+      // Dry Fountain basin in center of Atrium
+      ctx.beginPath(); ctx.ellipse(128, 134, 42, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (feedId === 'CAM 09') {
+      // West Mall Security Shutter bars straight ahead
+      for (let sy = 76; sy < 120; sy += 7) ctx.fillRect(92, sy, 72, 3);
+    } else if (feedId === 'CAM 12') {
+      // Luis's VCR desk & slumped figure silhouette in Secondary Security
+      ctx.fillRect(156, 100, 44, 28);
+      ctx.beginPath(); ctx.arc(106, 122, 9, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // Storefront piers along West Shopping Walk
+      ctx.fillRect(28, 48, 18, 96);
+      ctx.fillRect(210, 48, 18, 96);
+    }
+
+    // If Attendant is in camera zone, render animated tracking bracket + glowing eyes
     if (seen) {
-      ctx.fillStyle = 'rgba(255,66,54,0.22)';
-      ctx.fillRect(108, 66, 40, 62);
-      ctx.fillStyle = 'rgba(255,215,190,0.85)';
+      const ox = Math.sin(sec * 0.9) * 14;
+      ctx.fillStyle = 'rgba(255,66,54,0.26)';
+      ctx.fillRect(110 + ox, 70, 36, 58);
+      ctx.strokeStyle = '#ff6254';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(106 + ox, 66, 44, 66);
+      ctx.fillStyle = 'rgba(255,225,205,0.9)';
       ctx.beginPath();
-      ctx.arc(123, 82, 2.4, 0, Math.PI * 2);
-      ctx.arc(133, 82, 2.4, 0, Math.PI * 2);
+      ctx.arc(123 + ox, 84, 2.5, 0, Math.PI * 2);
+      ctx.arc(133 + ox, 84, 2.5, 0, Math.PI * 2);
       ctx.fill();
       if (sec % 2 === 0) {
         ctx.strokeStyle = '#ff4b3e';
@@ -457,9 +489,12 @@ function createLiveCrtMonitorTex(THREE, feedId, feedLabel) {
       }
     }
 
-    // Horizontal CRT scanlines
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    // Horizontal CRT scanlines + subtle scrolling bar
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
     for (let y = 0; y < c.height; y += 4) ctx.fillRect(0, y, c.width, 1);
+    const barY = (sec * 19) % c.height;
+    ctx.fillStyle = 'rgba(155,255,210,0.08)';
+    ctx.fillRect(0, barY, c.width, 8);
 
     // Top-left CAM ID + REC indicator
     ctx.font = '700 16px monospace';
@@ -505,8 +540,10 @@ export function installSecurityChapter3V265(game, layout, THREE) {
 
   const disposables = { geos: [], mats: [], texs: [] };
   const addedColliders = [];
+  const disabledLegacyColliders = [];
   const addedInteractables = [];
   const hiddenLegacy = [];
+  const addedConsoleChildren = [];
   const pendingLoads = [];
   let disposed = false;
 
@@ -569,12 +606,33 @@ export function installSecurityChapter3V265(game, layout, THREE) {
       hiddenLegacy.push(game.ch3V22.luisRoot);
     }
   }
-  // V270: Hide duplicate shell gate behind East Wing Fire Door AND blank flat Ground North Service Lift wall
-  for (const shellName of ['gate_annex_threshold__east_wing_spine', 'v187_G_lift_sealed_front']) {
+  // V270/V271: Hide duplicate shell gate, blank flat Ground lift wall, AND all 6 mismatched/backward legacy Security furniture props!
+  const legacySecurityNames = [
+    'gate_annex_threshold__east_wing_spine',
+    'v187_G_lift_sealed_front',
+    'cc0_security_desk',
+    'furnished_security_chair',
+    'furnished_security_radio',
+    'furnished_v188_security_files',
+    'furnished_v188_security_report_desk',
+    'furnished_v188_security_report_seat'
+  ];
+  for (const shellName of legacySecurityNames) {
     const m = game.mallV70?.group?.getObjectByName?.(shellName);
     if (m && m.visible) {
       m.visible = false;
       hiddenLegacy.push(m);
+    }
+  }
+  const legacyColIds = [
+    'security_desk', 'security_chair', 'v188_security_files',
+    'v188_security_report_desk', 'v188_security_report_seat'
+  ];
+  for (const c of game.world?.colliders || []) {
+    const cid = String(c.id || '');
+    if (!c.disabled && legacyColIds.some(k => cid.includes(k))) {
+      c.disabled = true;
+      disabledLegacyColliders.push(c);
     }
   }
   // V270 Option A state initialization on ch3V22
@@ -739,24 +797,30 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   addBox(30.92, y0 + 1.25, -112.88, 0.38, 2.52, 0.26, matDarkSteel);   // West jamb
   addBox(33.08, y0 + 1.25, -112.88, 0.38, 2.52, 0.26, matDarkSteel);   // East jamb
   addBox(32.00, y0 + 2.52, -112.88, 2.54, 0.08, 0.28, matDarkSteel);   // Steel lintel trim
-  // Animated center-parting double steel elevator doors
-  const liftLeftDoor = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
-  liftLeftDoor.scale.set(0.89, 2.48, 0.08);
-  liftLeftDoor.position.set(31.555, y0 + 1.24, -112.88);
-  root.add(liftLeftDoor);
-  const liftRightDoor = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
-  liftRightDoor.scale.set(0.89, 2.48, 0.08);
-  liftRightDoor.position.set(32.445, y0 + 1.24, -112.88);
-  root.add(liftRightDoor);
-  const liftCenterSeam = new THREE.Mesh(unitBoxGeo, matCable);
-  liftCenterSeam.scale.set(0.03, 2.48, 0.095);
-  liftCenterSeam.position.set(32.00, y0 + 1.24, -112.88);
-  root.add(liftCenterSeam);
+  // V271: Single vertical roll-up steel service gate (exact match to Level 2 North Service Lift vertical gate!)
+  addBox(32.00, y0 + 2.56, -112.84, 2.02, 0.22, 0.30, matDarkSteel);   // Overhead roll-up drum housing
+  const liftGateGroup = new THREE.Group();
+  liftGateGroup.position.set(32.00, y0, -112.88);
+  root.add(liftGateGroup);
+  const liftLeaf = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+  liftLeaf.scale.set(1.78, 2.48, 0.08);
+  liftLeaf.position.set(0, 1.24, 0);
+  liftGateGroup.add(liftLeaf);
+  for (let ribY = 0.44; ribY <= 2.18; ribY += 0.42) {
+    const rib = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+    rib.scale.set(1.76, 0.05, 0.11);
+    rib.position.set(0, ribY, 0);
+    liftGateGroup.add(rib);
+  }
+  const liftSafetyStripe = new THREE.Mesh(unitBoxGeo, trackMat(new THREE.MeshStandardMaterial({
+    color: 0xb88b2a, roughness: 0.72, metalness: 0.15
+  })));
+  liftSafetyStripe.scale.set(1.76, 0.13, 0.10);
+  liftSafetyStripe.position.set(0, 0.12, 0);
+  liftGateGroup.add(liftSafetyStripe);
   const setLiftDoorOpen = frac => {
     const f = Math.max(0, Math.min(1, Number(frac) || 0));
-    liftLeftDoor.position.x = 31.555 - f * 0.84;
-    liftRightDoor.position.x = 32.445 + f * 0.84;
-    liftCenterSeam.visible = f < 0.04;
+    liftGateGroup.position.y = y0 + f * 2.38;
   };
   // Backlit "G" floor indicator box + stainless hall call button panel
   const gIndTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
@@ -913,66 +977,298 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     root.add(bp);
   }
 
-  // 5. Primary Security Command Center (North Wall, x: 35..40.5, z: -114.80)
-  // Recessed wall-mounted 4-screen LIVE CRT surveillance rack cleanly ABOVE cctvConsole & routeConsole (zero overlap!)
-  const wallMountZ = -114.78;
-  addBox(37.70, y0 + 1.92, wallMountZ - 0.04, 4.95, 1.56, 0.16, matDarkSteel);
+  // 5. V271 Overhauled Primary Security Command Center (North Wall, x: 34.4..41.2, z: -114.88..-113.68)
+  // Replace chunky legacy V22 cctvConsole & routeConsole boxes with a unified 1997 Surveillance Console & Tilted 4-CRT Gantry!
+  const matConsoleTop = trackMat(new THREE.MeshStandardMaterial({ color: 0x222929, roughness: 0.62, metalness: 0.35 }));
+  const matBezel = trackMat(new THREE.MeshStandardMaterial({ color: 0x181d1e, roughness: 0.56, metalness: 0.45 }));
+  const matChrome = trackMat(new THREE.MeshStandardMaterial({ color: 0xaab4b2, roughness: 0.28, metalness: 0.82 }));
+  const matWoodWarm = makeTiledMat(TEX.woodDesk, null, null, 1, 1, { color: 0x7b634b, roughness: 0.78, metalness: 0.05 });
+
+  // Hide chunky legacy primitive children on cctvConsole & routeConsole while keeping clean raycast hitboxes over our new console!
+  const skinLegacyConsole = (consoleObj, hitW, hitH, hitD) => {
+    if (!consoleObj) return;
+    for (const ch of consoleObj.children || []) {
+      if (ch.visible) {
+        ch.visible = false;
+        hiddenLegacy.push(ch);
+      }
+    }
+    const hitMat = trackMat(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    const hit = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(hitW, hitH, hitD)), hitMat);
+    hit.position.set(0, hitH * 0.5, 0.12);
+    consoleObj.add(hit);
+    addedConsoleChildren.push({ parent: consoleObj, child: hit });
+  };
+  skinLegacyConsole(game.ch3V22?.cctvConsole, 2.25, 1.45, 1.05);
+  skinLegacyConsole(game.ch3V22?.routeConsole, 2.05, 1.35, 1.05);
+
+  // Continuous 6.2m sculpted institutional Security Command Desk (x: 34.5..40.7, z: -114.32)
+  addBox(37.65, y0 + 0.78, -114.32, 6.20, 0.07, 1.02, matConsoleTop);  // Continuous worktop
+  addBox(37.65, y0 + 0.78, -113.80, 6.22, 0.08, 0.06, matDarkSteel);   // Bullnose wrist-rest edge
+  addBox(34.72, y0 + 0.38, -114.32, 0.44, 0.76, 0.92, matCabinetSteel);// West equipment pedestal
+  addBox(37.72, y0 + 0.38, -114.32, 0.34, 0.76, 0.88, matCabinetSteel);// Center divider pedestal
+  addBox(40.54, y0 + 0.38, -114.32, 0.44, 0.76, 0.92, matCabinetSteel);// East equipment pedestal
+  addBox(37.65, y0 + 0.42, -114.78, 6.16, 0.74, 0.08, matDarkSteel);   // Rear cable modesty panel
+  addSolidCollider(34.45, 40.82, -114.86, -113.76, root);
+
+  // Left Console Bay (x = 36.20): Ergonomic 15-deg sloped 1997 CCTV Matrix Switcher Panel + PTZ Joystick + LED Bus
+  const cctvBay = new THREE.Group();
+  cctvBay.position.set(36.20, y0 + 0.84, -114.22);
+  root.add(cctvBay);
+  const swBase = new THREE.Mesh(unitBoxGeo, matBezel);
+  swBase.scale.set(2.08, 0.16, 0.68); swBase.position.set(0, 0.06, 0); swBase.rotation.x = 0.24;
+  cctvBay.add(swBase);
+  const swPlateTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#121817'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#4e7468'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+    ctx.fillStyle = '#9be0c2'; ctx.font = '900 22px monospace';
+    ctx.fillText('CCTV MATRIX 97-MX   [E] OPEN MONITOR', 22, 38);
+    ctx.fillStyle = '#5a786e'; ctx.font = '700 15px monospace';
+    ctx.fillText('CAM 02      CAM 05      CAM 09      CAM 12', 26, 98);
+  }, 512, 128));
+  const swPlate = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.94, 0.44)),
+    trackMat(new THREE.MeshStandardMaterial({ map: swPlateTex, emissiveMap: swPlateTex, emissive: 0x5c9680, emissiveIntensity: 0.45, roughness: 0.4 }))
+  );
+  swPlate.position.set(0, 0.15, 0.03); swPlate.rotation.x = -Math.PI / 2 + 0.24;
+  cctvBay.add(swPlate);
+  // 4 illuminated live camera-select pushbuttons on the CCTV Switcher!
+  const switcherBtnMats = [];
+  for (let bi = 0; bi < 4; bi++) {
+    const bm = trackMat(new THREE.MeshStandardMaterial({
+      color: 0x20382e, emissive: bi < 2 ? 0xe83c2c : 0x4ae096, emissiveIntensity: 1.35, roughness: 0.28
+    }));
+    const btn = new THREE.Mesh(unitBoxGeo, bm);
+    btn.scale.set(0.18, 0.04, 0.11);
+    btn.position.set(-0.68 + bi * 0.44, 0.145, 0.13);
+    btn.rotation.x = 0.24;
+    cctvBay.add(btn);
+    switcherBtnMats.push(bm);
+  }
+  // Physical PTZ Camera Control Joystick (right side of switcher bay)
+  const joyBoot = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.035, 0.06, 0.06, 12)), matCable);
+  joyBoot.position.set(0.86, 0.14, 0.08);
+  const joyShaft = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.012, 0.012, 0.13, 10)), matChrome);
+  joyShaft.position.set(0.86, 0.22, 0.08); joyShaft.rotation.z = -0.14;
+  const joyKnob = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.026, 12, 10)), matCable);
+  joyKnob.position.set(0.88, 0.28, 0.08);
+  cctvBay.add(joyBoot, joyShaft, joyKnob);
+
+  // Right Console Bay (x = 39.20): Sculpted Sloped Shutter Interlock Panel with Live West/South Status Tiles & Pivoting Lever!
+  const routeBay = new THREE.Group();
+  routeBay.position.set(39.20, y0 + 0.84, -114.22);
+  root.add(routeBay);
+  const rtBase = new THREE.Mesh(unitBoxGeo, matBezel);
+  rtBase.scale.set(1.98, 0.16, 0.68); rtBase.position.set(0, 0.06, 0); rtBase.rotation.x = 0.24;
+  routeBay.add(rtBase);
+  const rtPlateTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#12181c'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#5a8eb8'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+    ctx.fillStyle = '#b4dcff'; ctx.font = '900 21px monospace';
+    ctx.fillText('SHUTTER INTERLOCK   [E] SWITCH ROUTE', 20, 36);
+    ctx.fillStyle = '#7ea6c8'; ctx.font = '700 15px monospace';
+    ctx.fillText('WEST MALL              SOUTH ANNEX', 34, 98);
+  }, 512, 128));
+  const rtPlate = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.86, 0.44)),
+    trackMat(new THREE.MeshStandardMaterial({ map: rtPlateTex, emissiveMap: rtPlateTex, emissive: 0x5c8ab5, emissiveIntensity: 0.45, roughness: 0.4 }))
+  );
+  rtPlate.position.set(0, 0.15, 0.03); rtPlate.rotation.x = -Math.PI / 2 + 0.24;
+  routeBay.add(rtPlate);
+  const rtWestTileMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x1a3828, emissive: 0x4ae096, emissiveIntensity: 1.4, roughness: 0.25 }));
+  const rtWestTile = new THREE.Mesh(unitBoxGeo, rtWestTileMat);
+  rtWestTile.scale.set(0.42, 0.04, 0.12); rtWestTile.position.set(-0.52, 0.145, 0.13); rtWestTile.rotation.x = 0.24;
+  const rtSouthTileMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x3a1210, emissive: 0xe63a2c, emissiveIntensity: 1.4, roughness: 0.25 }));
+  const rtSouthTile = new THREE.Mesh(unitBoxGeo, rtSouthTileMat);
+  rtSouthTile.scale.set(0.42, 0.04, 0.12); rtSouthTile.position.set(0.32, 0.145, 0.13); rtSouthTile.rotation.x = 0.24;
+  const rtLeverPivot = new THREE.Group();
+  rtLeverPivot.position.set(0.78, 0.15, 0.08);
+  const rtLeverArm = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.015, 0.015, 0.18, 10)), matChrome);
+  rtLeverArm.position.set(0, 0.09, 0);
+  const rtLeverGrip = new THREE.Mesh(unitBoxGeo, trackMat(new THREE.MeshStandardMaterial({ color: 0xc83e2e, roughness: 0.45 })));
+  rtLeverGrip.scale.set(0.10, 0.045, 0.045); rtLeverGrip.position.set(0, 0.18, 0);
+  rtLeverPivot.add(rtLeverArm, rtLeverGrip);
+  routeBay.add(rtWestTile, rtSouthTile, rtLeverPivot);
+
+  // Heavy Overhead Steel Gantry & Tilted 4-CRT Industrial Monitor Rack (angled 12 deg downward toward operator!)
+  for (const gx of [35.05, 37.65, 40.25]) {
+    addBox(gx, y0 + 2.08, -114.74, 0.10, 2.66, 0.12, matDarkSteel);  // Vertical rack posts up to ceiling
+  }
+  addBox(37.65, y0 + 1.38, -114.66, 5.42, 0.08, 0.36, matDarkSteel); // Lower CRT rack shelf
+  addBox(37.65, y0 + 2.86, -114.66, 5.42, 0.10, 0.38, matDarkSteel); // Upper canopy beam
+
+  // Integrated Backlit Surveillance Canopy Fascia Header
+  const fasciaTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#0f1614'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#4e7d6c'; ctx.lineWidth = 6; ctx.strokeRect(5, 5, c.width - 10, c.height - 10);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#d4eee2'; ctx.font = '900 32px monospace';
+    ctx.fillText('PINEWOOD SECURITY  ·  SURVEILLANCE & INTERLOCK', c.width / 2, c.height / 2);
+  }, 1024, 96));
+  const fascia = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(5.10, 0.32)),
+    trackMat(new THREE.MeshStandardMaterial({ map: fasciaTex, emissiveMap: fasciaTex, emissive: 0x6ea894, emissiveIntensity: 0.42, roughness: 0.38 }))
+  );
+  fascia.position.set(37.65, y0 + 3.04, -114.47);
+  root.add(fascia);
 
   const feeds = game.ch3V22?.feeds || [
     { id: 'CAM 02', label: 'WEST JUNCTION', bounds: [-29, -11, -111, -43] },
-    { id: 'CAM 05', label: 'RECEIVING', bounds: [47, 56, -115, -101] },
-    { id: 'CAM 09', label: 'NORTH SECURITY HALL', bounds: [29, 46, -115, -101] },
-    { id: 'CAM 12', label: 'SECONDARY SECURITY', bounds: [29, 56, -101, -97] }
+    { id: 'CAM 05', label: 'ATRIUM / CONCOURSE', bounds: [-11, 29, -112, -43] },
+    { id: 'CAM 09', label: 'NORTH SECURITY HALL', bounds: [11, 29, -110, -96] },
+    { id: 'CAM 12', label: 'SECONDARY SECURITY', bounds: [39.5, 44.5, -109.2, -101.0] }
   ];
   const crtMonitors = [];
   feeds.forEach((feed, i) => {
+    // 2x2 angled CRT array centered neatly above the Security Command Console
     const col = i % 2;
     const row = Math.floor(i / 2);
-    const mx = 36.75 + col * 1.90;
-    const my = y0 + 1.62 + (1 - row) * 0.68;
-    addBox(mx, my, wallMountZ + 0.08, 1.18, 0.58, 0.34, matDarkSteel);
+    const mx = 36.35 + col * 2.60;
+    const my = y0 + 1.72 + (1 - row) * 0.72;
+    const crtUnit = new THREE.Group();
+    crtUnit.position.set(mx, my, -114.54);
+    crtUnit.rotation.x = 0.16; // Ergonomic downward tilt toward operator!
+    root.add(crtUnit);
+
+    // Deep molded CRT shell + beveled front frame + rear neck housing
+    const body = new THREE.Mesh(unitBoxGeo, matBezel);
+    body.scale.set(1.38, 0.62, 0.36); crtUnit.add(body);
+    const rear = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+    rear.scale.set(0.92, 0.46, 0.22); rear.position.set(0, 0, -0.24); crtUnit.add(rear);
+    // Bevel trim rails framing the recessed glowing CRT phosphor glass
+    const topLip = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+    topLip.scale.set(1.36, 0.045, 0.06); topLip.position.set(0, 0.285, 0.19); crtUnit.add(topLip);
+    const botLip = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+    botLip.scale.set(1.36, 0.065, 0.06); botLip.position.set(0, -0.275, 0.19); crtUnit.add(botLip);
+
     const crt = createLiveCrtMonitorTex(THREE, feed.id, feed.label);
     trackTex(crt.tex);
     const screenMat = trackMat(new THREE.MeshStandardMaterial({
-      map: crt.tex, emissiveMap: crt.tex, emissive: 0xffffff, emissiveIntensity: 0.92, roughness: 0.24
+      map: crt.tex, emissiveMap: crt.tex, emissive: 0xffffff, emissiveIntensity: 0.96, roughness: 0.20
     }));
-    const screen = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(0.96, 0.46)), screenMat);
-    screen.position.set(mx, my, wallMountZ + 0.26);
-    root.add(screen);
+    const screen = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.16, 0.48)), screenMat);
+    screen.position.set(0, 0.015, 0.186);
+    crtUnit.add(screen);
+
     const ledMat = trackMat(new THREE.MeshStandardMaterial({
-      color: 0x1a3828, emissive: 0x3ed982, emissiveIntensity: 0.7, roughness: 0.25
+      color: 0x1a3828, emissive: 0x3ed982, emissiveIntensity: 0.8, roughness: 0.25
     }));
-    const led = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.028, 10, 10)), ledMat);
-    led.position.set(mx + 0.48, my - 0.20, wallMountZ + 0.27);
-    root.add(led);
+    const led = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.024, 10, 10)), ledMat);
+    led.position.set(0.56, -0.275, 0.225);
+    crtUnit.add(led);
     crtMonitors.push({ feed, crt, screenMat, ledMat });
   });
 
-  // Clear diegetic console headers above CCTV (left) & Shutter Interlock (right) + Security Sector Diagram
-  const makeWallPlate = (title, sub, accent, x, y, z, ry, w = 1.65, h = 0.36) => {
-    const tx = trackTex(makeCanvasTex(THREE, (ctx, c) => {
-      ctx.fillStyle = '#141a18'; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.strokeStyle = accent; ctx.lineWidth = 8; ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#e2eae2'; ctx.font = '900 34px monospace';
-      ctx.fillText(title, c.width / 2, sub ? 44 : 64);
-      if (sub) { ctx.fillStyle = accent; ctx.font = '700 22px monospace'; ctx.fillText(sub, c.width / 2, 88); }
-    }, 512, 128));
-    const m = new THREE.Mesh(
-      trackGeo(new THREE.PlaneGeometry(w, h)),
-      trackMat(new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0x88aa9c, emissiveIntensity: 0.35, roughness: 0.42 }))
-    );
-    m.position.set(x, y, z);
-    m.rotation.y = ry;
-    root.add(m);
-    return m;
+  // 5B. V271 Overhauled Security Room Furniture (cohesive, grounded, properly facing!)
+  const addOfficeSwivelChair = (cx, cz, rotY) => {
+    const ch = new THREE.Group();
+    ch.position.set(cx, y0, cz);
+    ch.rotation.y = rotY;
+    root.add(ch);
+    const matFabric = trackMat(new THREE.MeshStandardMaterial({ color: 0x26323a, roughness: 0.92 }));
+    // 5-star caster base + pneumatic stem
+    const stem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.03, 0.035, 0.42, 10)), matDarkSteel);
+    stem.position.set(0, 0.24, 0); ch.add(stem);
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const leg = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+      leg.scale.set(0.04, 0.035, 0.28);
+      leg.position.set(Math.sin(a) * 0.14, 0.06, Math.cos(a) * 0.14);
+      leg.rotation.y = a;
+      ch.add(leg);
+    }
+    const seat = new THREE.Mesh(unitBoxGeo, matFabric);
+    seat.scale.set(0.50, 0.08, 0.48); seat.position.set(0, 0.47, 0); ch.add(seat);
+    const back = new THREE.Mesh(unitBoxGeo, matFabric);
+    back.scale.set(0.46, 0.48, 0.08); back.position.set(0, 0.74, -0.22); back.rotation.x = -0.10; ch.add(back);
+    for (const sx of [-0.26, 0.26]) {
+      const arm = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+      arm.scale.set(0.04, 0.22, 0.34); arm.position.set(sx, 0.58, -0.04); ch.add(arm);
+    }
+    addSolidCollider(cx - 0.28, cx + 0.28, cz - 0.28, cz + 0.28, ch);
+    return ch;
   };
-  makeWallPlate('1. CCTV MATRIX', 'INSPECT FEEDS [E]', '#5fd89c', 36.20, y0 + 2.86, -114.84, 0, 1.72, 0.38);
-  makeWallPlate('2. SHUTTER INTERLOCK', 'SWITCH ROUTE [E]', '#64b8ff', 39.20, y0 + 2.86, -114.84, 0, 1.72, 0.38);
+  // Two pushed-back operator swivel chairs facing the Surveillance Console (clear of CCTV & Route approach lanes!)
+  addOfficeSwivelChair(34.95, -112.90, Math.PI + 0.38);
+  addOfficeSwivelChair(40.75, -112.90, Math.PI - 0.45);
 
-  // Compact side stand for PC tower + coffee cup (west of CCTV console, zero console overlap!)
-  const sideStand = addBox(34.55, y0 + 0.42, -114.42, 0.72, 0.84, 0.68, matCabinetSteel);
-  addSolidCollider(34.15, 34.95, -114.80, -114.04, sideStand);
+  // Two sculpted 4-drawer institutional steel filing cabinets along the East wall (facing WEST into Security!)
+  const addFilingCabinet = (cx, cz, rotY) => {
+    const fc = new THREE.Group();
+    fc.position.set(cx, y0, cz);
+    fc.rotation.y = rotY;
+    root.add(fc);
+    const shell = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+    shell.scale.set(0.56, 1.38, 0.68); shell.position.set(0, 0.69, 0); fc.add(shell);
+    for (let d = 0; d < 4; d++) {
+      const dy = 0.20 + d * 0.32;
+      const front = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+      front.scale.set(0.48, 0.27, 0.03); front.position.set(0, dy, 0.345); fc.add(front);
+      const pull = new THREE.Mesh(unitBoxGeo, matChrome);
+      pull.scale.set(0.14, 0.024, 0.035); pull.position.set(0, dy + 0.06, 0.37); fc.add(pull);
+      const label = new THREE.Mesh(unitBoxGeo, trackMat(new THREE.MeshStandardMaterial({ color: 0xddd6c2, roughness: 0.8 })));
+      label.scale.set(0.12, 0.055, 0.01); label.position.set(0, dy - 0.03, 0.365); fc.add(label);
+    }
+    addSolidCollider(cx - 0.36, cx + 0.36, cz - 0.34, cz + 0.34, fc);
+  };
+  addFilingCabinet(43.45, -113.60, -Math.PI / 2);
+  addFilingCabinet(43.45, -112.50, -Math.PI / 2);
+
+  // Framed 1997 Security Incident Bulletin Board mounted cleanly on the East wall facing WEST!
+  const bullTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#6f5236'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#302822'; ctx.lineWidth = 18; ctx.strokeRect(9, 9, c.width - 18, c.height - 18);
+    // Pinned 1997 paper notices
+    const notes = [
+      [34, 34, 130, 95, '#ebe2ca', 'SHIFT ROSTER'],
+      [188, 28, 140, 110, '#f0e7cf', 'PCAS MEMO 97'],
+      [350, 40, 126, 88, '#e3d5b8', 'PATROL LOG'],
+      [62, 146, 154, 78, '#eadec4', 'WEST SHUTTER'],
+      [256, 152, 190, 74, '#f2dfc0', 'CALL EXTENSION 14']
+    ];
+    for (const [nx, ny, nw, nh, col, txt] of notes) {
+      ctx.fillStyle = col; ctx.fillRect(nx, ny, nw, nh);
+      ctx.fillStyle = '#b83228'; ctx.beginPath(); ctx.arc(nx + nw / 2, ny + 8, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#24211e'; ctx.font = '700 13px monospace'; ctx.fillText(txt, nx + 10, ny + 32);
+      ctx.fillStyle = '#666058';
+      for (let li = 0; li < 3; li++) ctx.fillRect(nx + 10, ny + 44 + li * 10, nw - 24, 3);
+    }
+  }, 512, 256));
+  const bullMesh = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.60, 0.84)),
+    trackMat(new THREE.MeshStandardMaterial({ map: bullTex, roughness: 0.88 }))
+  );
+  bullMesh.position.set(43.84, y0 + 1.66, -110.80);
+  bullMesh.rotation.y = -Math.PI / 2;
+  root.add(bullMesh);
+
+  // South-West Shift Report Desk (flush along south wall at x = 32.0, z = -101.65, facing NORTH!)
+  const repDesk = new THREE.Group();
+  repDesk.position.set(32.00, y0, -101.65);
+  root.add(repDesk);
+  const rdTop = new THREE.Mesh(unitBoxGeo, matWoodWarm);
+  rdTop.scale.set(1.88, 0.06, 0.78); rdTop.position.set(0, 0.76, 0); repDesk.add(rdTop);
+  for (const sx of [-0.82, 0.82]) {
+    const leg = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+    leg.scale.set(0.16, 0.74, 0.70); leg.position.set(sx, 0.37, 0); repDesk.add(leg);
+  }
+  const rdBack = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+  rdBack.scale.set(1.52, 0.56, 0.04); rdBack.position.set(0, 0.44, 0.34); repDesk.add(rdBack);
+  // Warm green-shaded security desk lamp + logbook on report desk
+  const lampBase = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.08, 0.10, 0.04, 12)), matChrome);
+  lampBase.position.set(-0.66, 0.81, 0.16);
+  const lampNeck = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.014, 0.014, 0.34, 8)), matChrome);
+  lampNeck.position.set(-0.66, 0.98, 0.16);
+  const lampShade = new THREE.Mesh(unitBoxGeo, trackMat(new THREE.MeshStandardMaterial({
+    color: 0x1b5e3c, emissive: 0x3eb874, emissiveIntensity: 0.65, roughness: 0.35
+  })));
+  lampShade.scale.set(0.24, 0.10, 0.14); lampShade.position.set(-0.60, 1.15, 0.14);
+  const logBook = new THREE.Mesh(unitBoxGeo, trackMat(new THREE.MeshStandardMaterial({ color: 0xe2dac6, roughness: 0.9 })));
+  logBook.scale.set(0.32, 0.025, 0.42); logBook.position.set(0.05, 0.805, -0.05); logBook.rotation.y = 0.14;
+  repDesk.add(lampBase, lampNeck, lampShade, logBook);
+  addSolidCollider(31.04, 32.96, -102.08, -101.22, repDesk);
+  // Swivel chair tucked neatly on the north side of the Report Desk facing SOUTH toward the desk
+  addOfficeSwivelChair(31.85, -102.42, 0.18);
 
   // Institutional Security Sector Map mounted cleanly on west wall next to Key Control
   const sectorMapTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
@@ -1132,15 +1428,16 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   // 10. Grounded Local CC0 Institutional Dressing (pre-normalized once per GLB, awaited inside loading screen!)
   const gltfLoader = new GLTFLoader();
   const propSpecs = [
-    // Primary Security command office & 1990s workstation dressing (tucked strictly against walls/stands)
-    { key: 'pcTower',     x: 34.45, z: -114.42, yOff: 0.84, h: 0.36, rot: 0,      bounds: [29.4, 43.6, -114.8, -101.4], noCol: true },
-    { key: 'cup',         x: 34.78, z: -114.28, yOff: 0.84, h: 0.13, rot: 0.4,    bounds: [29.4, 43.6, -114.8, -101.4], noCol: true },
-    { key: 'spilledCan',  x: 33.75, z: -114.30, h: 0.52, rot: 0.2,                bounds: [29.4, 43.6, -114.8, -101.4] },
-    { key: 'boxClosed',   x: 29.6,  z: -113.6,  h: 0.54, rot: 0.12,               bounds: [29.4, 43.6, -114.7, -101.4] },
-    { key: 'boxOpen',     x: 29.7,  z: -102.0,  h: 0.62, rot: -0.08,              bounds: [29.4, 38.6, -114.7, -101.4] },
+    // Primary Security console & report desk 1990s workstation dressing (strictly grounded on surfaces & walls!)
+    { key: 'pcTower',     x: 34.74, z: -114.34, yOff: 0.82, h: 0.36, rot: 0,      bounds: [34.4, 40.8, -114.8, -113.8], noCol: true },
+    { key: 'cup',         x: 35.12, z: -113.98, yOff: 0.82, h: 0.13, rot: 0.4,    bounds: [34.4, 40.8, -114.8, -113.8], noCol: true },
+    { key: 'cup',         x: 32.55, z: -101.55, yOff: 0.79, h: 0.13, rot: -0.5,   bounds: [31.0, 33.0, -102.1, -101.2], noCol: true },
+    { key: 'spilledCan',  x: 34.12, z: -114.36, h: 0.48, rot: 0.2,                bounds: [33.6, 34.5, -114.8, -113.8] },
+    { key: 'boxClosed',   x: 29.60, z: -113.70, h: 0.54, rot: 0.08,               bounds: [29.2, 30.5, -114.7, -112.9] },
+    { key: 'boxOpen',     x: 29.75, z: -101.95, h: 0.58, rot: -0.06,              bounds: [29.2, 30.7, -102.8, -101.3] },
     // Secondary Security archive clutter & knocked chair behind Luis's barricade (clear of tape vault door!)
-    { key: 'boxClosed',   x: 40.9,  z: -108.4,  h: 0.52, rot: 0.18,               bounds: [39.9, 43.7, -108.9, -101.4] },
-    { key: 'deskChair',   x: 41.8,  z: -106.8,  h: 0.88, rot: 2.4,                bounds: [39.9, 43.7, -108.9, -101.4] },
+    { key: 'boxClosed',   x: 40.90, z: -108.40, h: 0.52, rot: 0.18,               bounds: [39.9, 43.7, -108.9, -101.4] },
+    { key: 'deskChair',   x: 41.80, z: -106.80, h: 0.88, rot: 2.4,                bounds: [39.9, 43.7, -108.9, -101.4] },
     { key: 'vhs',         x: 43.25, z: -105.55, yOff: 0.80, h: 0.04, rot: 0.35,   bounds: [39.9, 43.7, -108.9, -101.4], noCol: true },
     // Annex Threshold service corridor utility props (strictly along south wall z=-97.5 so 2.6m lane stays wide open!)
     { key: 'barrel',      x: 33.4,  z: -97.55,  h: 0.92, rot: 0,                  bounds: [29.5, 55.2, -100.7, -97.2] },
@@ -1225,14 +1522,21 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     const s = game.ch3V22;
     const attPos = game.attendant?.root?.visible ? game.attendant.root.position : null;
 
-    // 1. Update live 4-CRT Surveillance Monitor Wall (real motion alerts, offline static for CAM 02/05 until restored!)
-    for (const m of crtMonitors) {
+    // 1. Update live 4-CRT Surveillance Monitor Wall & Switcher LEDs
+    for (let mi = 0; mi < crtMonitors.length; mi++) {
+      const m = crtMonitors[mi];
       const offline = (m.feed.id === 'CAM 02' && !s?.cam02Online) || (m.feed.id === 'CAM 05' && !s?.cam05Online);
       const b = m.feed.bounds;
       const seen = !offline && !!(attPos && attPos.x >= b[0] && attPos.x <= b[1] && attPos.z >= b[2] && attPos.z <= b[3]);
       m.crt.draw(seen, t, offline);
-      m.ledMat.emissive.setHex(offline ? 0xd94528 : seen ? 0xff3b2c : 0x3ed982);
-      m.ledMat.emissiveIntensity = offline ? (0.45 + 0.35 * Math.sin(t * 3.5)) : seen ? (1.2 + 0.5 * Math.sin(t * 8)) : 0.65;
+      const ledHex = offline ? 0xd94528 : seen ? 0xff3b2c : 0x3ed982;
+      const ledInt = offline ? (0.45 + 0.35 * Math.sin(t * 3.5)) : seen ? (1.2 + 0.5 * Math.sin(t * 8)) : 0.72;
+      m.ledMat.emissive.setHex(ledHex);
+      m.ledMat.emissiveIntensity = ledInt;
+      if (switcherBtnMats[mi]) {
+        switcherBtnMats[mi].emissive.setHex(ledHex);
+        switcherBtnMats[mi].emissiveIntensity = ledInt;
+      }
     }
 
     // 2. Sync Camera Relay Junctions, Luis Keycard float, & Secondary Security sliding Mag-Door
@@ -1254,11 +1558,14 @@ export function installSecurityChapter3V265(game, layout, THREE) {
       secReaderLedMat.emissiveIntensity = 1.0 + 0.5 * Math.sin(t * 5);
     }
 
-    // 3. Sync overhead shutter & East Wing Fire Door indicator bars
+    // 3. Sync overhead shutter bars & sloped Shutter Interlock console tiles + lever!
     const westOpen = !s || s.route === 'west';
     westInd.mat.emissive.setHex(westOpen ? 0x3ed982 : 0xd93428);
     eastInd.mat.emissive.setHex(westOpen ? 0xd93428 : 0x3ed982);
     exitInd.mat.emissive.setHex(s?.luisEvidence ? 0x3ed982 : 0xe59c38);
+    rtWestTileMat.emissive.setHex(westOpen ? 0x4ae096 : 0xe63a2c);
+    rtSouthTileMat.emissive.setHex(westOpen ? 0xe63a2c : 0x4ae096);
+    rtLeverPivot.rotation.x = westOpen ? -0.42 : 0.42;
 
     syncLights();
   }
@@ -1268,6 +1575,8 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     disposed = true;
     root.removeFromParent();
     for (const o of hiddenLegacy) o.visible = true;
+    for (const c of disabledLegacyColliders) c.disabled = false;
+    for (const rec of addedConsoleChildren) rec.parent?.remove?.(rec.child);
     for (const obj of addedInteractables) {
       const idx = game.world?.interactables?.indexOf(obj) ?? -1;
       if (idx >= 0) game.world.interactables.splice(idx, 1);
@@ -1283,11 +1592,14 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   }
 
   window.__PINEWOOD_CH3_V265__ = {
-    version: 270,
+    version: 271,
     northLiftSpawn: true,
-    northLiftLandingDoor: true,
+    northLiftVerticalGate: true,
     eastWingDuplicateGateHidden: true,
     eastWingPortalHeaderSealed: true,
+    securityFurnitureOverhauled: true,
+    surveillanceCommandConsole: true,
+    interactiveCctvTerminal: true,
     secondarySecuritySubdivided: true,
     secondarySecurityMagLocked: true,
     mallCamRelaysAndLuisKey: true,

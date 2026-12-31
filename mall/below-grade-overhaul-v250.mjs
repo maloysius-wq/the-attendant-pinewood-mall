@@ -380,10 +380,14 @@ export function patchBelowGradeV250(source){
     "addBox(g,new THREE.Vector3(0,1.35,0),alongZ?new THREE.Vector3(.35,2.8,5.35):new THREE.Vector3(5.35,2.8,.35),frame);",
     "if(alongZ){addBox(g,new THREE.Vector3(0,1.35,-2.62),new THREE.Vector3(.36,2.8,.16),frame);addBox(g,new THREE.Vector3(0,1.35,2.62),new THREE.Vector3(.36,2.8,.16),frame);addBox(g,new THREE.Vector3(0,2.76,0),new THREE.Vector3(.38,.22,5.40),frame);}else{addBox(g,new THREE.Vector3(-2.62,1.35,0),new THREE.Vector3(.16,2.8,.36),frame);addBox(g,new THREE.Vector3(2.62,1.35,0),new THREE.Vector3(.16,2.8,.36),frame);addBox(g,new THREE.Vector3(0,2.76,0),new THREE.Vector3(5.40,.22,.38),frame);}"
   );
-  // 3A4. V268/V269/V270: Option A expanded Chapter 3 surveillance loop, interactive prompts, offline CCTV & objectives
-  replaceOnce('Chapter 3 Option A CCTV offline feed status',
+  // 3A4. V268/V269/V270/V271: Interactive Live 3D CCTV Terminal + Option A surveillance loop & objectives
+  replaceOnce('Chapter 3 interactive live 3D CCTV terminal on console use',
     "audio.toggle();UI.subtitle('CCTV · '+feed.id,feed.label+'\\n'+(seen?'MOTION: FIGURE IN FRAME':'NO MOVEMENT DETECTED'),'log',2600);",
-    "const off=(feed.id==='CAM 02'&&!s.cam02Online)||(feed.id==='CAM 05'&&!s.cam05Online);audio.toggle();UI.subtitle('CCTV · '+feed.id,feed.label+'\\n'+(off?'SIGNAL LOST — RESTORE RELAY IN MALL':seen?'MOTION: FIGURE IN FRAME':'NO MOVEMENT DETECTED'),'log',2900);"
+    "audio.toggle();if(window.__PINEWOOD_V70_BRIDGE__?.openCctvTerminalV271){window.__PINEWOOD_V70_BRIDGE__.openCctvTerminalV271({game,audio,THREE});}else{const off=(feed.id==='CAM 02'&&!s.cam02Online)||(feed.id==='CAM 05'&&!s.cam05Online);UI.subtitle('CCTV · '+feed.id,feed.label+'\\n'+(off?'SIGNAL LOST — RESTORE RELAY IN MALL':seen?'MOTION: FIGURE IN FRAME':'NO MOVEMENT DETECTED'),'log',2900);}"
+  );
+  replaceOnce('Chapter 3 clear CCTV terminal hover hint',
+    "UI.hint('E  View '+(feed?.id||'next camera')+' • '+(feed?.label||'Security feed'));",
+    "UI.hint('E  Open Pinewood CCTV Surveillance Terminal');"
   );
   replaceOnce('Chapter 3 Option A interaction prompts',
     "else UI.hint('E  Switch interlocked Security route');}else if(t==='ch4_route_map_v23')",
