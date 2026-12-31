@@ -148,6 +148,9 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   assert.ok(source.includes('_playPendingV264') && source.includes("err?.name==='AbortError'"), 'V264 music starter must guard pending play() and ignore AbortError');
   assert.ok(source.includes('startB1LiftExitV267(o)') && source.includes('updateB1LiftExitV267(dt)') && source.includes('!audio.voiceBusyV27()'), 'V267 Level 2 lift exit must animate boarding, Attendant close call, and wait for Renee to finish speaking');
   assert.ok(source.includes('startCh3ExitV269(o)') && source.includes('updateCh3ExitV269(dt)'), 'V269 Chapter 3 East Wing fire door exit must wait for Renee to finish ch3_exit');
+  assert.ok(source.includes('startB1ArrivalV270()') && source.includes('updateB1ArrivalV270(dt)'), 'V270 Chapter 2 must animate stepping out of the Freight Elevator');
+  assert.ok(source.includes('startCh3ArrivalV270()') && source.includes('updateCh3ArrivalV270(dt)'), 'V270 Chapter 3 must animate stepping out of the North Service Lift');
+  assert.ok(source.includes('ch3_cam_relay_v270') && source.includes('ch3_luis_key_v270') && source.includes('ch3_sec_door_v270'), 'V270 Chapter 3 Option A surveillance loop must be wired');
   assert.ok(source.includes('openEvidenceOverlayV269'), 'V269 note/tape pickup must open paused evidence overlay');
   assert.ok(!source.includes("UI.subtitle('THE LAST SHIFT',o.userData.text,'log',5200)"), 'V269 must replace old bottom popup on note/tape pickup');
   assert.ok(!source.includes('alongZ?new THREE.Vector3(.35,2.8,5.35):new THREE.Vector3(5.35,2.8,.35)'), 'V268 makeShutter must use hollow steel frame jambs instead of a solid black blocking wall');
@@ -334,6 +337,9 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
     assert.ok(inst && globalThis.window.__PINEWOOD_CH2_V260__?.concreteFloor, 'V261 concrete floor flag must be set');
     assert.ok(inst.ready && typeof inst.ready.then === 'function', 'V262 must expose awaitable ready promise for loading screen');
     assert.equal(typeof inst.syncLights, 'function', 'V264 must expose syncLights for loading-screen GPU warmup');
+    assert.equal(typeof inst.setFreightDoorOpen, 'function', 'V270 must expose setFreightDoorOpen for B1 elevator arrival intro');
+    inst.setFreightDoorOpen(1);
+    inst.setFreightDoorOpen(0);
     await inst.ready;
     let pointLights = 0, spotLights = 0;
     inst.root.traverse(o => { if (o.isPointLight) pointLights++; if (o.isSpotLight) spotLights++; });
@@ -408,15 +414,27 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
   THREE.TextureLoader.prototype.load = (_u, onLoad) => { onLoad?.(); return new THREE.Texture(); };
   try {
     const colliders = layout.colliders.map(c => ({ ...c, disabled: false }));
+    const mallGroup = new THREE.Group();
+    const dupGate = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    dupGate.name = 'gate_annex_threshold__east_wing_spine';
+    const flatLift = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    flatLift.name = 'v187_G_lift_sealed_front';
+    mallGroup.add(dupGate, flatLift);
     const game = {
       scene: new THREE.Scene(),
-      world: { root: new THREE.Group(), colliders, navCache: new Map() },
-      mallV70: { group: new THREE.Group() },
-      ch3V22: { feeds: [{ id: 'CAM 02', label: 'WEST JUNCTION', bounds: [-29, -11, -111, -43] }], route: 'west', luisRoot: new THREE.Group() }
+      world: { root: new THREE.Group(), colliders, interactables: [], navCache: new Map() },
+      mallV70: { group: mallGroup },
+      ch3V22: { feeds: [{ id: 'CAM 02', label: 'WEST JUNCTION', bounds: [-29, -11, -111, -43] }, { id: 'CAM 05', label: 'RECEIVING', bounds: [47, 56, -115, -101] }], route: 'west', luisRoot: new THREE.Group() }
     };
     const inst = installFn(game, layout, THREE);
     assert.ok(inst.ready && typeof inst.ready.then === 'function', 'V265 must expose awaitable ready promise');
     assert.equal(typeof inst.syncLights, 'function', 'V265 must expose syncLights');
+    assert.equal(typeof inst.setLiftDoorOpen, 'function', 'V270 must expose setLiftDoorOpen for Chapter 3 lift arrival intro');
+    assert.equal(typeof inst.unlockSecondaryDoor, 'function', 'V270 must expose unlockSecondaryDoor');
+    assert.equal(dupGate.visible, false, 'V270 must hide duplicate shell gate behind East Wing Fire Door');
+    assert.equal(flatLift.visible, false, 'V270 must hide blank flat North Service Lift wall and replace with real doors');
+    inst.setLiftDoorOpen(1);
+    inst.setLiftDoorOpen(0);
     await inst.ready;
 
     let pointLights = 0, spotLights = 0;
@@ -424,18 +442,23 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
     assert.ok(pointLights <= 4, `V265 Chapter 3 must pool PointLights to <=4 (got ${pointLights})`);
     assert.equal(spotLights, 0, `V265 Chapter 3 must add 0 extra SpotLights (got ${spotLights})`);
 
-    const activeCols = colliders.filter(c => !c.disabled);
-    const ch3Layout = {
-      ...layout,
-      canStand: (x, z, r = 0.26) => {
-        if (!layout.canStand(x, z, r)) return false;
-        return !activeCols.some(c => x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
-      }
+    const makeCh3Layout = () => {
+      const activeCols = colliders.filter(c => !c.disabled);
+      return {
+        ...layout,
+        canStand: (x, z, r = 0.26) => {
+          if (!layout.canStand(x, z, r)) return false;
+          return !activeCols.some(c => x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
+        }
+      };
     };
+    const lockedLayout = makeCh3Layout();
     // V269: Observation glass wall sits at z=-109.20 (clear of tape vault shutter at z=-108.8..-107.2)
-    assert.equal(ch3Layout.canStand(41.5, -109.2), false, 'observation glass wall must separate Primary and Secondary Security at z=-109.2');
+    assert.equal(lockedLayout.canStand(41.5, -109.2), false, 'observation glass wall must separate Primary and Secondary Security at z=-109.2');
     // V269: Locked fire bulkhead seals east_gallery__annex_threshold (x=29, z=-101..-97) so Shutter Interlock is meaningful
-    assert.equal(ch3Layout.canStand(29.0, -99.0), false, 'West Annex fire bulkhead must seal east_gallery__annex_threshold');
+    assert.equal(lockedLayout.canStand(29.0, -99.0), false, 'West Annex fire bulkhead must seal east_gallery__annex_threshold');
+    // V270: Secondary Security mag-door blocks entry until Camera Relays + Luis Key are recovered
+    assert.equal(lockedLayout.canStand(39.6, -103.9), false, 'V270 Secondary Security mag-door must be locked initially');
 
     const cctv = storyTargetV70({ chapter: 3, type: 'ch3_console_v22', controlId: 'cctv' });
     const route = storyTargetV70({ chapter: 3, type: 'ch3_console_v22', controlId: 'route' });
@@ -443,17 +466,33 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
     const ls05 = storyTargetV70({ chapter: 3, type: 'tape', label: 'LS-05' });
     const fireDoor = storyTargetV70({ chapter: 3, type: 'door', label: 'East Wing Fire Door' });
 
+    // Verify all Option A mall objectives & Primary Security targets are reachable before Secondary Security unlocks
     for (const [name, pt] of [
       ['CCTV Console', cctv], ['Route Console', route], ['LUIS-ROUTE', luisNote],
-      ['Barricade Breach', { x: 39.6, z: -103.9 }], ['LS-05', ls05],
-      ['Luis Discovery', { x: 41.5, z: -103.5 }], ['West Shutter Approach', { x: 30.2, z: -105.5 }],
-      ['East Shutter Approach', { x: 37.5, z: -102.2 }], ['East Wing Fire Door', fireDoor]
+      ['CAM 05 Relay', { x: -5.5, z: -110.8 }], ['CAM 02 Relay', { x: -27.8, z: -109.0 }],
+      ['Luis Patrol Keycard', { x: -27.4, z: -45.5 }], ['Fountain Decoy', { x: 4.5, z: -75.0 }],
+      ['West Shutter Approach', { x: 30.2, z: -105.5 }], ['East Shutter Approach', { x: 37.5, z: -102.2 }],
+      ['East Wing Fire Door', fireDoor]
     ]) {
-      assert.equal(ch3Layout.canStand(pt.x, pt.z), true, `V269 collider obstructs ${name}`);
-      assert.ok(shortestRouteV70(ch3Layout, layout.spawn, pt).length > 0, `V269 collider blocks route to ${name}`);
+      assert.equal(lockedLayout.canStand(pt.x, pt.z), true, `V270 collider obstructs ${name}`);
+      assert.ok(shortestRouteV70(lockedLayout, layout.spawn, pt).length > 0, `V270 collider blocks route to ${name}`);
+    }
+
+    // Unlock Secondary Security mag-door and verify breach + Luis station + LS-05 become cleanly reachable!
+    inst.unlockSecondaryDoor();
+    const unlockedLayout = makeCh3Layout();
+    for (const [name, pt] of [
+      ['Secondary Security Doorway', { x: 39.6, z: -103.9 }],
+      ['LS-05', ls05],
+      ['Luis Discovery', { x: 41.5, z: -103.5 }]
+    ]) {
+      assert.equal(unlockedLayout.canStand(pt.x, pt.z), true, `V270 unlocked collider obstructs ${name}`);
+      assert.ok(shortestRouteV70(unlockedLayout, layout.spawn, pt).length > 0, `V270 unlocked collider blocks route to ${name}`);
     }
     inst.update(0.5);
     inst.dispose();
+    assert.equal(dupGate.visible, true, 'dispose must restore hidden shell gate');
+    assert.equal(flatLift.visible, true, 'dispose must restore hidden lift wall');
   } finally {
     THREE.TextureLoader.prototype.load = prevLoad;
     globalThis.window = prevWin;

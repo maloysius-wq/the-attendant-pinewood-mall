@@ -390,11 +390,41 @@ function createLiveCrtMonitorTex(THREE, feedId, feedLabel) {
   if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
   let lastState = null;
 
-  const draw = (seen, tickSec) => {
+  const draw = (seen, tickSec, offline = false) => {
     const sec = Math.floor(tickSec);
-    const key = `${seen ? 1 : 0}:${sec % 60}`;
+    const key = `${offline ? 2 : (seen ? 1 : 0)}:${sec % 60}`;
     if (key === lastState) return;
     lastState = key;
+
+    if (offline) {
+      ctx.fillStyle = '#140808';
+      ctx.fillRect(0, 0, c.width, c.height);
+      // Faint static snow bars
+      for (let y = 0; y < c.height; y += 6) {
+        const a = 0.06 + (((y * 19 + sec * 37) % 10) * 0.015);
+        ctx.fillStyle = `rgba(220,95,82,${a})`;
+        ctx.fillRect(0, y, c.width, 3);
+      }
+      ctx.strokeStyle = 'rgba(215,78,66,0.55)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(10, 10, c.width - 20, c.height - 20);
+      ctx.font = '700 16px monospace';
+      ctx.fillStyle = '#ff988c';
+      ctx.textAlign = 'left';
+      ctx.fillText(feedId, 16, 28);
+      ctx.textAlign = 'center';
+      ctx.font = '900 19px monospace';
+      ctx.fillStyle = (sec % 2 === 0) ? '#ff6454' : '#c94538';
+      ctx.fillText('NO SIGNAL', c.width / 2, 92);
+      ctx.font = '700 13px monospace';
+      ctx.fillStyle = '#e5a898';
+      ctx.fillText('RESTORE RELAY IN MALL', c.width / 2, 118);
+      ctx.font = '700 12px monospace';
+      ctx.fillStyle = '#b87a70';
+      ctx.fillText(feedLabel.slice(0, 22), c.width / 2, 168);
+      tex.needsUpdate = true;
+      return;
+    }
 
     ctx.fillStyle = seen ? '#180909' : '#06110d';
     ctx.fillRect(0, 0, c.width, c.height);
@@ -475,6 +505,7 @@ export function installSecurityChapter3V265(game, layout, THREE) {
 
   const disposables = { geos: [], mats: [], texs: [] };
   const addedColliders = [];
+  const addedInteractables = [];
   const hiddenLegacy = [];
   const pendingLoads = [];
   let disposed = false;
@@ -536,6 +567,25 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     if (game.ch3V22.luisRoot.visible) {
       game.ch3V22.luisRoot.visible = false;
       hiddenLegacy.push(game.ch3V22.luisRoot);
+    }
+  }
+  // V270: Hide duplicate shell gate behind East Wing Fire Door AND blank flat Ground North Service Lift wall
+  for (const shellName of ['gate_annex_threshold__east_wing_spine', 'v187_G_lift_sealed_front']) {
+    const m = game.mallV70?.group?.getObjectByName?.(shellName);
+    if (m && m.visible) {
+      m.visible = false;
+      hiddenLegacy.push(m);
+    }
+  }
+  // V270 Option A state initialization on ch3V22
+  if (game.ch3V22) {
+    if (typeof game.ch3V22.cam05Online !== 'boolean') game.ch3V22.cam05Online = false;
+    if (typeof game.ch3V22.cam02Online !== 'boolean') game.ch3V22.cam02Online = false;
+    if (typeof game.ch3V22.luisKeyFound !== 'boolean') game.ch3V22.luisKeyFound = false;
+    if (typeof game.ch3V22.secDoorOpen !== 'boolean') game.ch3V22.secDoorOpen = false;
+    if (Array.isArray(game.ch3V22.feeds) && game.ch3V22.feeds[1]) {
+      game.ch3V22.feeds[1].label = 'ATRIUM / CONCOURSE';
+      game.ch3V22.feeds[1].bounds = [-11, 29, -112, -43];
     }
   }
 
@@ -631,6 +681,206 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   // Improvised 1997 barricade crate tucked against the north doorway jamb (leaves a clean 1.7m breach at z=-103.9!)
   const barDesk = addBox(40.15, y0 + 0.44, -105.05, 0.78, 0.88, 0.56, matHazardWood, 0.18);
   addSolidCollider(39.72, 40.58, -105.36, -104.74, barDesk);
+
+  // V270 Option A: Locked Secondary Security Mag-Door (x = 39.60, z = -105.02..-102.98)
+  // Seals Luis Ortega's room behind the observation glass until CAM 05 + CAM 02 relays are restored & Luis's Override Keycard is recovered!
+  const secDoorLeaf = new THREE.Group();
+  secDoorLeaf.position.set(39.60, y0, -104.00);
+  secDoorLeaf.userData = { type: 'ch3_sec_door_v270', label: 'Secondary Security Mag-Door' };
+  root.add(secDoorLeaf);
+  const sdFrameL = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+  sdFrameL.scale.set(0.10, 2.48, 0.24); sdFrameL.position.set(0, 1.24, -0.88); secDoorLeaf.add(sdFrameL);
+  const sdFrameR = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+  sdFrameR.scale.set(0.10, 2.48, 0.24); sdFrameR.position.set(0, 1.24, 0.88); secDoorLeaf.add(sdFrameR);
+  const sdBottom = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+  sdBottom.scale.set(0.08, 1.15, 1.60); sdBottom.position.set(0, 0.58, 0); secDoorLeaf.add(sdBottom);
+  const sdTop = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+  sdTop.scale.set(0.08, 0.42, 1.60); sdTop.position.set(0, 2.27, 0); secDoorLeaf.add(sdTop);
+  const sdGlass = new THREE.Mesh(unitBoxGeo, matObsGlass);
+  sdGlass.scale.set(0.03, 0.92, 1.52); sdGlass.position.set(0, 1.60, 0); secDoorLeaf.add(sdGlass);
+  const sdBar = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+  sdBar.scale.set(0.14, 0.08, 1.46); sdBar.position.set(-0.04, 1.05, 0); secDoorLeaf.add(sdBar);
+  const secDoorCol = addSolidCollider(39.44, 39.76, -105.05, -102.95, secDoorLeaf);
+  if (game.world?.interactables) {
+    game.world.interactables.push(secDoorLeaf);
+    addedInteractables.push(secDoorLeaf);
+  }
+  // Wall-mounted mag-lock card reader right beside the Secondary Security door
+  addBox(39.46, y0 + 1.30, -102.70, 0.08, 0.26, 0.16, matDarkSteel);
+  const secReaderLedMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0x3a0c0a, emissive: 0xe63628, emissiveIntensity: 1.5, roughness: 0.25
+  }));
+  addBox(39.41, y0 + 1.36, -102.70, 0.03, 0.05, 0.08, secReaderLedMat);
+  let secDoorAnim = 0;
+  const unlockSecondaryDoor = () => {
+    if (game.ch3V22) game.ch3V22.secDoorOpen = true;
+    secDoorCol.disabled = true;
+    secReaderLedMat.emissive.setHex(0x3ed982);
+    game.world?.navCache?.clear?.();
+  };
+
+  // V270: Ground-floor North Service Lift Cab & Animated Center-Parting Elevator Doors (x=32.0, z=-114.74..-112.88)
+  // Replaces the blank flat steel wall behind the Chapter 3 spawn with the real elevator you just rode up from B1!
+  addBox(32.0, y0 + 0.02, -113.84, 1.98, 0.04, 1.84, matDarkSteel);    // Cab floor plate
+  addBox(32.0, y0 + 2.66, -113.84, 1.98, 0.06, 1.84, matDarkSteel);    // Cab ceiling
+  addBox(31.04, y0 + 1.34, -113.84, 0.06, 2.64, 1.82, matCabinetSteel);// West cab wall
+  addBox(32.96, y0 + 1.34, -113.84, 0.06, 2.64, 1.82, matCabinetSteel);// East cab wall
+  addBox(32.0, y0 + 1.34, -114.72, 1.96, 2.64, 0.06, matCabinetSteel); // North back wall
+  addBox(32.0, y0 + 0.96, -114.65, 1.70, 0.05, 0.06, matDarkSteel);    // Back handrail
+  addBox(31.11, y0 + 0.96, -113.84, 0.06, 0.05, 1.48, matDarkSteel);   // West handrail
+  addBox(32.89, y0 + 0.96, -113.84, 0.06, 0.05, 1.48, matDarkSteel);   // East handrail
+  const gLiftStripMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff, emissive: 0xffd28c, emissiveIntensity: 1.45, roughness: 0.3
+  }));
+  addBox(32.0, y0 + 2.62, -113.84, 1.24, 0.025, 0.16, gLiftStripMat);
+  virtualLights.push({ x: 32.0, y: y0 + 2.42, z: -113.84, color: 0xffd28c, intensity: 6.5, range: 6.5 });
+  // Landing surround: concrete transom above + heavy steel jambs
+  addMatchingWall(32.00, -112.90, 2.58, 0.24, 0.98, 2.50, false);
+  addBox(30.92, y0 + 1.25, -112.88, 0.38, 2.52, 0.26, matDarkSteel);   // West jamb
+  addBox(33.08, y0 + 1.25, -112.88, 0.38, 2.52, 0.26, matDarkSteel);   // East jamb
+  addBox(32.00, y0 + 2.52, -112.88, 2.54, 0.08, 0.28, matDarkSteel);   // Steel lintel trim
+  // Animated center-parting double steel elevator doors
+  const liftLeftDoor = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+  liftLeftDoor.scale.set(0.89, 2.48, 0.08);
+  liftLeftDoor.position.set(31.555, y0 + 1.24, -112.88);
+  root.add(liftLeftDoor);
+  const liftRightDoor = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+  liftRightDoor.scale.set(0.89, 2.48, 0.08);
+  liftRightDoor.position.set(32.445, y0 + 1.24, -112.88);
+  root.add(liftRightDoor);
+  const liftCenterSeam = new THREE.Mesh(unitBoxGeo, matCable);
+  liftCenterSeam.scale.set(0.03, 2.48, 0.095);
+  liftCenterSeam.position.set(32.00, y0 + 1.24, -112.88);
+  root.add(liftCenterSeam);
+  const setLiftDoorOpen = frac => {
+    const f = Math.max(0, Math.min(1, Number(frac) || 0));
+    liftLeftDoor.position.x = 31.555 - f * 0.84;
+    liftRightDoor.position.x = 32.445 + f * 0.84;
+    liftCenterSeam.visible = f < 0.04;
+  };
+  // Backlit "G" floor indicator box + stainless hall call button panel
+  const gIndTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#111514'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#53625d'; ctx.lineWidth = 8; ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+    ctx.fillStyle = '#7cf0b4'; ctx.font = '900 50px monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('G · SECURITY', c.width / 2, c.height / 2);
+  }, 384, 96));
+  const gIndMesh = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(0.96, 0.24)),
+    trackMat(new THREE.MeshStandardMaterial({ map: gIndTex, emissiveMap: gIndTex, emissive: 0x7cf0b4, emissiveIntensity: 0.72, roughness: 0.32 }))
+  );
+  gIndMesh.position.set(32.00, y0 + 2.68, -112.75);
+  root.add(gIndMesh);
+  addBox(33.12, y0 + 1.28, -112.74, 0.14, 0.28, 0.04, matCabinetSteel);
+  addBox(33.12, y0 + 1.33, -112.71, 0.04, 0.04, 0.02, trackMat(new THREE.MeshStandardMaterial({
+    color: 0x1a3826, emissive: 0x5ae098, emissiveIntensity: 1.3, roughness: 0.25
+  })));
+  const liftStencil = makeWallStencil(THREE, 'NORTH SERVICE LIFT', 2.05, 0.34);
+  trackTex(liftStencil.tex); trackMat(liftStencil.mat);
+  liftStencil.mesh.position.set(32.00, y0 + 3.06, -112.76);
+  root.add(liftStencil.mesh);
+
+  // V270: Solid concrete portal header & side jambs around East Wing Fire Door (x=55.65, z=-101..-97)
+  // Fills the 0.93m air gap above the fire door so the EAST WING sign & indicator light sit flush on real concrete!
+  addMatchingWall(55.65, -99.00, 0.28, 4.04, 0.98, 2.50, false);
+  addMatchingWall(55.65, -100.88, 0.28, 0.26, 2.50, 0, false);
+  addMatchingWall(55.65, -97.12,  0.28, 0.26, 2.50, 0, false);
+
+  // V270 Option A: 2 Offline Mall Camera Relay Junctions + Luis's SW Concourse Patrol Keycard + Fountain Decoy
+  const makeCamRelayJunction = (camId, zoneLabel, x, z, rotY) => {
+    const g = new THREE.Group();
+    g.position.set(x, y0 + 1.26, z);
+    g.rotation.y = rotY;
+    g.userData = { type: 'ch3_cam_relay_v270', camId, label: `${camId} Relay Junction (${zoneLabel})` };
+    const box = new THREE.Mesh(unitBoxGeo, matCabinetSteel);
+    box.scale.set(0.56, 0.68, 0.18); g.add(box);
+    const doorFace = new THREE.Mesh(unitBoxGeo, matDarkSteel);
+    doorFace.scale.set(0.46, 0.56, 0.04); doorFace.position.set(0, 0, 0.09); g.add(doorFace);
+    const lever = new THREE.Mesh(unitBoxGeo, matHazardWood);
+    lever.scale.set(0.06, 0.24, 0.10); lever.position.set(0.18, -0.02, 0.13); lever.rotation.x = 0.45; g.add(lever);
+    const ledMat = trackMat(new THREE.MeshStandardMaterial({
+      color: 0x3a0c0a, emissive: 0xe83b2c, emissiveIntensity: 1.65, roughness: 0.24
+    }));
+    const led = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.042, 10, 10)), ledMat);
+    led.position.set(-0.14, 0.18, 0.12); g.add(led);
+    const plateTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+      ctx.fillStyle = '#181e1c'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#d99848'; ctx.lineWidth = 8; ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ece8d8'; ctx.font = '900 32px monospace';
+      ctx.fillText(camId + ' RELAY', c.width / 2, 42);
+      ctx.fillStyle = '#e5a858'; ctx.font = '700 20px monospace';
+      ctx.fillText(zoneLabel, c.width / 2, 84);
+    }, 384, 112));
+    const plate = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(0.66, 0.20)),
+      trackMat(new THREE.MeshStandardMaterial({ map: plateTex, emissiveMap: plateTex, emissive: 0x775a38, emissiveIntensity: 0.45, roughness: 0.42 }))
+    );
+    plate.position.set(0, 0.50, 0.02); g.add(plate);
+    const cond = new THREE.Mesh(unitCylGeo, matConduit);
+    cond.scale.set(0.026, 2.2, 0.026); cond.position.set(0, 1.44, -0.02); g.add(cond);
+    root.add(g);
+    if (game.world?.interactables) {
+      game.world.interactables.push(g);
+      addedInteractables.push(g);
+    }
+    const nx = Math.sin(rotY), nz = Math.cos(rotY);
+    virtualLights.push({ x: x + nx * 0.9, y: y0 + 2.25, z: z + nz * 0.9, color: 0xe6a256, intensity: 7.0, range: 9.5 });
+    return { group: g, ledMat, lever };
+  };
+  const cam05Relay = makeCamRelayJunction('CAM 05', 'ATRIUM NORTH', -5.50, -111.80, 0);
+  const cam02Relay = makeCamRelayJunction('CAM 02', 'WEST GALLERY', -28.80, -109.00, Math.PI / 2);
+
+  // Luis Ortega's Last Patrol Post (SW Concourse against v129_firebreak_x_-29_-48) + Override Keycard
+  const patrolStand = addBox(-28.42, y0 + 0.48, -45.50, 0.62, 0.96, 1.04, matDarkSteel);
+  addSolidCollider(-28.78, -28.08, -46.06, -44.94, patrolStand);
+  const patrolStencil = makeWallStencil(THREE, 'PATROL POST 04', 1.68, 0.32, 'rgba(235,204,132,0.92)');
+  trackTex(patrolStencil.tex); trackMat(patrolStencil.mat);
+  patrolStencil.mesh.position.set(-28.86, y0 + 1.88, -45.50);
+  patrolStencil.mesh.rotation.y = Math.PI / 2;
+  root.add(patrolStencil.mesh);
+  // Glowing amber patrol lantern on the stand
+  addBox(-28.42, y0 + 1.06, -45.84, 0.14, 0.20, 0.14, trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffd27a, emissive: 0xffa838, emissiveIntensity: 1.5, roughness: 0.25
+  })));
+  virtualLights.push({ x: -27.4, y: y0 + 1.9, z: -45.5, color: 0xffb658, intensity: 8.5, range: 11.0 });
+  // Luis's Secondary Security Override Keycard pickup
+  const luisKeyGroup = new THREE.Group();
+  luisKeyGroup.position.set(-28.34, y0 + 1.06, -45.32);
+  luisKeyGroup.userData = { type: 'ch3_luis_key_v270', label: "Luis Ortega's Override Keycard", floatBase: y0 + 1.06 };
+  const keyCardMesh = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.18, 0.02, 0.28)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0xd8c882, emissive: 0xe5b848, emissiveIntensity: 0.85, roughness: 0.3, metalness: 0.45 }))
+  );
+  const keyLanyard = new THREE.Mesh(
+    trackGeo(new THREE.TorusGeometry(0.10, 0.014, 8, 16)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0x204878, roughness: 0.7 }))
+  );
+  keyLanyard.rotation.x = Math.PI / 2;
+  keyLanyard.position.set(0, 0.01, -0.18);
+  luisKeyGroup.add(keyCardMesh, keyLanyard);
+  root.add(luisKeyGroup);
+  if (game.world?.interactables) {
+    game.world.interactables.push(luisKeyGroup);
+    addedInteractables.push(luisKeyGroup);
+  }
+  // Extra Mall Patrol Pager decoy near Dry Fountain so players have stealth tools out in the concourse
+  const mallDecoy = new THREE.Group();
+  mallDecoy.position.set(4.50, y0 + 0.86, -75.00);
+  mallDecoy.userData = { type: 'decoy', label: 'Mall Patrol Pager', collected: false, floatBase: y0 + 0.86, phase: 1.2 };
+  const pagerBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.18, 0.10, 0.24)), matDarkSteel);
+  const pagerLed = new THREE.Mesh(
+    trackGeo(new THREE.SphereGeometry(0.03, 8, 8)),
+    trackMat(new THREE.MeshStandardMaterial({ color: 0x204832, emissive: 0x48e090, emissiveIntensity: 1.4 }))
+  );
+  pagerLed.position.set(0.05, 0.06, -0.06);
+  mallDecoy.add(pagerBody, pagerLed);
+  root.add(mallDecoy);
+  if (game.world?.interactables) {
+    game.world.interactables.push(mallDecoy);
+    addedInteractables.push(mallDecoy);
+  }
 
   // V269: Locked 1997 Emergency Fire Bulkhead sealing east_gallery__annex_threshold (x=29.0, z=-101..-97)
   // Makes South Annex Shutter (37.5, -101) the EXCLUSIVE way into annex_threshold -> East Wing Fire Door,
@@ -728,29 +978,31 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   const sectorMapTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
     ctx.fillStyle = '#141b1a'; ctx.fillRect(0, 0, c.width, c.height);
     ctx.strokeStyle = '#536e65'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
-    ctx.fillStyle = '#d6e4dc'; ctx.font = '900 21px monospace';
-    ctx.fillText('PINEWOOD SECURITY — ROUTE INTERLOCK', 22, 36);
-    // Primary Security box
+    ctx.fillStyle = '#d6e4dc'; ctx.font = '900 19px monospace';
+    ctx.fillText('PINEWOOD SECURITY — RECOVERY PLAN', 20, 34);
     ctx.strokeStyle = '#7db89c'; ctx.lineWidth = 3;
-    ctx.strokeRect(28, 54, 214, 108);
-    ctx.fillStyle = '#9cd9bc'; ctx.font = '700 14px monospace';
-    ctx.fillText('PRIMARY SECURITY', 42, 78);
-    ctx.fillStyle = '#7aa492'; ctx.font = '600 12px monospace';
-    ctx.fillText('1. CCTV  2. INTERLOCK', 42, 100);
-    ctx.fillStyle = '#5fd89c'; ctx.fillText('<- WEST MALL (ATTENDANT)', 34, 132);
-    ctx.fillStyle = '#e5a45c'; ctx.fillText('v SOUTH ANNEX (ESCAPE)', 52, 152);
+    ctx.strokeRect(24, 48, 224, 118);
+    ctx.fillStyle = '#9cd9bc'; ctx.font = '700 13px monospace';
+    ctx.fillText('OUTSIDE WEST SHUTTER:', 34, 70);
+    ctx.fillStyle = '#e8c47a'; ctx.font = '600 12px monospace';
+    ctx.fillText('• CAM 05: ATRIUM NORTH', 34, 94);
+    ctx.fillText('• CAM 02: WEST GALLERY', 34, 114);
+    ctx.fillText('• LUIS KEY: SW PATROL POST', 34, 134);
+    ctx.fillStyle = '#5fd89c'; ctx.fillText('(INTERLOCK SEALS WEST!)', 34, 155);
     // Secondary Security box
-    ctx.strokeStyle = '#e5a45c'; ctx.strokeRect(252, 84, 232, 78);
-    ctx.fillStyle = '#f2c278'; ctx.font = '700 14px monospace';
-    ctx.fillText('3. SECONDARY SECURITY', 266, 110);
+    ctx.strokeStyle = '#e5a45c'; ctx.strokeRect(258, 72, 228, 94);
+    ctx.fillStyle = '#f2c278'; ctx.font = '700 13px monospace';
+    ctx.fillText('SECONDARY SECURITY', 270, 96);
     ctx.fillStyle = '#cbb48c'; ctx.font = '600 12px monospace';
-    ctx.fillText('LUIS STATION + VHS LS-05', 266, 134);
-    // South Annex -> East Wing bar (showing West bulkhead sealed!)
-    ctx.strokeStyle = '#6ea2a6'; ctx.strokeRect(28, 178, 456, 56);
+    ctx.fillText('MAG-LOCK REQUIRES:', 270, 118);
+    ctx.fillText('2/2 CAM RELAYS + KEY', 270, 138);
+    ctx.fillText('-> RECOVER VHS LS-05', 270, 156);
+    // South Annex -> East Wing bar
+    ctx.strokeStyle = '#6ea2a6'; ctx.strokeRect(24, 180, 462, 54);
     ctx.fillStyle = '#e85a4f'; ctx.font = '900 14px monospace';
-    ctx.fillText('[X SEALED]', 38, 211);
-    ctx.fillStyle = '#b4d8dc'; ctx.font = '700 14px monospace';
-    ctx.fillText('SOUTH ANNEX ---> 4. EAST WING DOOR', 142, 211);
+    ctx.fillText('[X SEALED]', 34, 212);
+    ctx.fillStyle = '#b4d8dc'; ctx.font = '700 13px monospace';
+    ctx.fillText('SOUTH ANNEX ---> EAST WING FIRE DOOR', 138, 212);
   }, 512, 256));
   const sectorMap = new THREE.Mesh(
     trackGeo(new THREE.PlaneGeometry(1.62, 0.82)),
@@ -845,7 +1097,7 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   };
   const westInd = makeShutterIndicator(29.18, y0 + 2.66, -105.5, Math.PI / 2);
   const eastInd = makeShutterIndicator(37.50, y0 + 2.66, -101.16, 0);
-  const exitInd = makeShutterIndicator(55.45, y0 + 2.66, -99.0, Math.PI / 2);
+  const exitInd = makeShutterIndicator(55.48, y0 + 2.64, -99.0, Math.PI / 2);
 
   // Overhead steel cable trays & fire conduit runs through Security and Annex Threshold
   addPipe(37.7, ceilY - 0.18, -114.4, 37.7, ceilY - 0.18, -101.2, 0.045, matConduit);
@@ -858,7 +1110,7 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     { text: 'SECONDARY SECURITY', x: 39.48, y: y0 + 2.86, z: -104.0, ry: -Math.PI / 2, w: 1.96, h: 0.34 },
     { text: 'WEST MALL',          x: 29.14, y: y0 + 2.98, z: -105.5, ry:  Math.PI / 2, w: 1.85, h: 0.34 },
     { text: 'SOUTH ANNEX',        x: 37.50, y: y0 + 2.98, z: -101.14, ry: Math.PI,     w: 1.85, h: 0.34 },
-    { text: 'EAST WING',          x: 55.55, y: y0 + 2.98, z: -99.0,  ry: -Math.PI / 2, w: 1.85, h: 0.34 }
+    { text: 'EAST WING',          x: 55.50, y: y0 + 2.98, z: -99.0,  ry: -Math.PI / 2, w: 1.85, h: 0.34 }
   ];
   for (const st of stencils) {
     const s = makeWallStencil(THREE, st.text, st.w, st.h);
@@ -973,16 +1225,36 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     const s = game.ch3V22;
     const attPos = game.attendant?.root?.visible ? game.attendant.root.position : null;
 
-    // 1. Update live 4-CRT Surveillance Monitor Wall (real motion alerts + rolling timestamp)
+    // 1. Update live 4-CRT Surveillance Monitor Wall (real motion alerts, offline static for CAM 02/05 until restored!)
     for (const m of crtMonitors) {
+      const offline = (m.feed.id === 'CAM 02' && !s?.cam02Online) || (m.feed.id === 'CAM 05' && !s?.cam05Online);
       const b = m.feed.bounds;
-      const seen = !!(attPos && attPos.x >= b[0] && attPos.x <= b[1] && attPos.z >= b[2] && attPos.z <= b[3]);
-      m.crt.draw(seen, t);
-      m.ledMat.emissive.setHex(seen ? 0xff3b2c : 0x3ed982);
-      m.ledMat.emissiveIntensity = seen ? (1.2 + 0.5 * Math.sin(t * 8)) : 0.65;
+      const seen = !offline && !!(attPos && attPos.x >= b[0] && attPos.x <= b[1] && attPos.z >= b[2] && attPos.z <= b[3]);
+      m.crt.draw(seen, t, offline);
+      m.ledMat.emissive.setHex(offline ? 0xd94528 : seen ? 0xff3b2c : 0x3ed982);
+      m.ledMat.emissiveIntensity = offline ? (0.45 + 0.35 * Math.sin(t * 3.5)) : seen ? (1.2 + 0.5 * Math.sin(t * 8)) : 0.65;
     }
 
-    // 2. Sync overhead shutter & East Wing Fire Door indicator bars
+    // 2. Sync Camera Relay Junctions, Luis Keycard float, & Secondary Security sliding Mag-Door
+    cam05Relay.ledMat.emissive.setHex(s?.cam05Online ? 0x3ed982 : 0xe83b2c);
+    cam05Relay.lever.rotation.x = s?.cam05Online ? -0.45 : 0.45;
+    cam02Relay.ledMat.emissive.setHex(s?.cam02Online ? 0x3ed982 : 0xe83b2c);
+    cam02Relay.lever.rotation.x = s?.cam02Online ? -0.45 : 0.45;
+    if (luisKeyGroup.visible) {
+      luisKeyGroup.position.y = luisKeyGroup.userData.floatBase + Math.sin(t * 2.4) * 0.04;
+      luisKeyGroup.rotation.y = t * 1.1;
+    }
+    if (s?.secDoorOpen) {
+      secDoorCol.disabled = true;
+      secReaderLedMat.emissive.setHex(0x3ed982);
+      secDoorAnim = Math.min(1, secDoorAnim + dt * 2.2);
+      secDoorLeaf.position.z = -104.00 - secDoorAnim * 1.95;
+    } else if (s?.cam05Online && s?.cam02Online && s?.luisKeyFound) {
+      secReaderLedMat.emissive.setHex(0xf2b844);
+      secReaderLedMat.emissiveIntensity = 1.0 + 0.5 * Math.sin(t * 5);
+    }
+
+    // 3. Sync overhead shutter & East Wing Fire Door indicator bars
     const westOpen = !s || s.route === 'west';
     westInd.mat.emissive.setHex(westOpen ? 0x3ed982 : 0xd93428);
     eastInd.mat.emissive.setHex(westOpen ? 0xd93428 : 0x3ed982);
@@ -996,6 +1268,10 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     disposed = true;
     root.removeFromParent();
     for (const o of hiddenLegacy) o.visible = true;
+    for (const obj of addedInteractables) {
+      const idx = game.world?.interactables?.indexOf(obj) ?? -1;
+      if (idx >= 0) game.world.interactables.splice(idx, 1);
+    }
     for (const c of addedColliders) {
       const idx = game.world?.colliders?.indexOf(c) ?? -1;
       if (idx >= 0) game.world.colliders.splice(idx, 1);
@@ -1007,9 +1283,14 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   }
 
   window.__PINEWOOD_CH3_V265__ = {
-    version: 269,
+    version: 270,
     northLiftSpawn: true,
+    northLiftLandingDoor: true,
+    eastWingDuplicateGateHidden: true,
+    eastWingPortalHeaderSealed: true,
     secondarySecuritySubdivided: true,
+    secondarySecurityMagLocked: true,
+    mallCamRelaysAndLuisKey: true,
     westAnnexBulkheadSealed: true,
     liveCrtWall: crtMonitors.length,
     sculptedLuisRemains: true,
@@ -1018,7 +1299,7 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     extraSpotLights: 0,
     eastWingFireDoorAtPortal: true
   };
-  return { root, update, syncLights, dispose, ready };
+  return { root, update, syncLights, setLiftDoorOpen, unlockSecondaryDoor, dispose, ready };
 }
 
 /**
