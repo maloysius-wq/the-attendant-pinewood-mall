@@ -1016,9 +1016,14 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
     }
   }
   // Waist-high cast-iron side pipe manifolds framing the narrow flooded tunnel
-  for (const px of [16.50, 23.50]) {
-    addPipe(px, y0 + 0.72, -101.5, px, y0 + 0.72, -82.5, 0.09, matPipeRust);
-    addPipe(px, y0 + 1.12, -101.5, px, y0 + 1.12, -82.5, 0.065, matCastIron);
+  // East wall (x=23.50) runs continuously; west wall (x=16.50) breaks cleanly around the x=16 doorway (z=-93.6..-90.4)
+  addPipe(23.50, y0 + 0.72, -101.5, 23.50, y0 + 0.72, -82.5, 0.09, matPipeRust);
+  addPipe(23.50, y0 + 1.12, -101.5, 23.50, y0 + 1.12, -82.5, 0.065, matCastIron);
+  for (const [zA, zB, zElbow] of [[-101.5, -94.0, -94.0], [-90.0, -82.5, -90.0]]) {
+    addPipe(16.50, y0 + 0.72, zA, 16.50, y0 + 0.72, zB, 0.09, matPipeRust);
+    addPipe(16.50, y0 + 1.12, zA, 16.50, y0 + 1.12, zB, 0.065, matCastIron);
+    addPipe(16.12, y0 + 0.72, zElbow, 16.50, y0 + 0.72, zElbow, 0.09, matPipeRust);
+    addPipe(16.12, y0 + 1.12, zElbow, 16.50, y0 + 1.12, zElbow, 0.065, matCastIron);
   }
   // Solid pipe manifold colliders along the east edge (leaves 5.6m clear walking lane through the tunnel)
   addSolidCollider(23.15, 23.88, -101.8, -82.2, root);
@@ -1556,7 +1561,7 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   addIndustrialRack(27.6, -69.1, Math.PI, 2.4, 0.72, 19);
   addOilStain(30.4, -74.2, 2.8, 2.4, 0.5);
 
-  // 9. North Service Lift Vestibule (b1_stair): hydraulic elevator pump tank + corner bollards
+  // 9. North Service Lift Vestibule (b1_stair): hydraulic elevator pump tank, corner bollards & lit steel lift cab interior
   const hydTank = addBox(27.0, y0 + 0.78, -112.0, 1.15, 1.56, 1.85, matBoilerGreen);
   addPipe(27.0, y0 + 1.56, -112.0, 31.0, y0 + 2.45, -113.2, 0.055, matPipeRust);
   addSolidCollider(26.4, 27.6, -112.95, -111.05, hydTank);
@@ -1564,6 +1569,26 @@ export function installBelowGradeSceneV260(game, layout, THREE) {
   addBollard(33.3, -112.35);
   addFireStandpipe(34.65, -112.0);
   addOilStain(27.2, -112.0, 2.0, 2.2, 0.1);
+
+  // Enclosed steel North Service Lift cab interior (x: 31.02..32.98, z: -114.74..-112.94) for V267 boarding sequence
+  addBox(32.0, y0 + 0.02, -113.84, 1.98, 0.04, 1.84, matDarkSteel);   // Cab floor plate
+  addBox(32.0, y0 + 2.74, -113.84, 1.98, 0.06, 1.84, matDarkSteel);   // Cab ceiling panel
+  addBox(31.04, y0 + 1.38, -113.84, 0.06, 2.70, 1.82, matSteel);      // West cab wall
+  addBox(32.96, y0 + 1.38, -113.84, 0.06, 2.70, 1.82, matSteel);      // East cab wall
+  addBox(32.0, y0 + 1.38, -114.72, 1.96, 2.70, 0.06, matSteel);       // North back wall
+  addBox(32.0, y0 + 0.96, -114.65, 1.72, 0.05, 0.06, matCastIron);    // Back handrail
+  addBox(31.11, y0 + 0.96, -113.84, 0.06, 0.05, 1.50, matCastIron);   // West handrail
+  addBox(32.89, y0 + 0.96, -113.84, 0.06, 0.05, 1.50, matCastIron);   // East handrail
+  const cabStripMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0xffffff, emissive: 0xffc87a, emissiveIntensity: 1.45, roughness: 0.3
+  }));
+  addBox(32.0, y0 + 2.70, -113.84, 1.25, 0.025, 0.16, cabStripMat);   // Overhead cab light strip
+  addBox(32.91, y0 + 1.25, -113.34, 0.04, 0.34, 0.18, matDarkSteel);  // Interior floor button panel
+  const cabBtnMat = trackMat(new THREE.MeshStandardMaterial({
+    color: 0x1a3826, emissive: 0x4de088, emissiveIntensity: 1.5, roughness: 0.25
+  }));
+  addBox(32.88, y0 + 1.30, -113.34, 0.02, 0.05, 0.05, cabBtnMat);     // Lit "G - SECURITY" button
+  virtualLights.push({ x: 32.0, y: y0 + 2.48, z: -113.84, color: 0xffcf88, intensity: 6.5, range: 6.5 });
 
   // 7. Progressive Moody Basement Lighting (wakes up naturally as circuits come online!)
   addCeilingLamp(17.2, -113.0, 0x9cb3aa, 8.5, 11, Math.PI / 2);          // Freight arrival
