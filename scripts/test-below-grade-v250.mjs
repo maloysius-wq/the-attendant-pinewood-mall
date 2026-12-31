@@ -152,6 +152,7 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   assert.ok(source.includes('startCh3ArrivalV270()') && source.includes('updateCh3ArrivalV270(dt)'), 'V270 Chapter 3 must animate stepping out of the North Service Lift');
   assert.ok(source.includes('ch3_cam_relay_v270') && source.includes('ch3_luis_key_v270') && source.includes('ch3_sec_door_v270'), 'V270 Chapter 3 Option A surveillance loop must be wired');
   assert.ok(source.includes('openEvidenceOverlayV269'), 'V269 note/tape pickup must open paused evidence overlay');
+  assert.ok(source.includes('openCctvTerminalV271'), 'V271 CCTV console must open interactive live 3D surveillance terminal');
   assert.ok(!source.includes("UI.subtitle('THE LAST SHIFT',o.userData.text,'log',5200)"), 'V269 must replace old bottom popup on note/tape pickup');
   assert.ok(!source.includes('alongZ?new THREE.Vector3(.35,2.8,5.35):new THREE.Vector3(5.35,2.8,.35)'), 'V268 makeShutter must use hollow steel frame jambs instead of a solid black blocking wall');
   assert.ok(source.includes('1. Inspect the CCTV console on the north Security wall'), 'V269 Chapter 3 objectives must be clear and sequential');
@@ -313,7 +314,7 @@ test('V260 scratch-rebuilt Below Grade parses cleanly, uses local assets, moves 
       width: 256, height: 256,
       getContext: () => ({
         clearRect() {}, fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
-        closePath() {}, fill() {}, stroke() {}, arc() {}, fillText() {}, save() {}, restore() {},
+        closePath() {}, fill() {}, stroke() {}, arc() {}, ellipse() {}, fillText() {}, save() {}, restore() {},
         translate() {}, scale() {}, measureText: t => ({ width: String(t).length * 16 }),
         createLinearGradient: () => ({ addColorStop() {} }),
         createRadialGradient: () => ({ addColorStop() {} })
@@ -404,7 +405,7 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
       width: 256, height: 256,
       getContext: () => ({
         clearRect() {}, fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
-        closePath() {}, fill() {}, stroke() {}, arc() {}, fillText() {}, save() {}, restore() {},
+        closePath() {}, fill() {}, stroke() {}, arc() {}, ellipse() {}, fillText() {}, save() {}, restore() {},
         translate() {}, scale() {}, measureText: t => ({ width: String(t).length * 16 }),
         createLinearGradient: () => ({ addColorStop() {} }),
         createRadialGradient: () => ({ addColorStop() {} })
@@ -419,12 +420,14 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
     dupGate.name = 'gate_annex_threshold__east_wing_spine';
     const flatLift = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
     flatLift.name = 'v187_G_lift_sealed_front';
-    mallGroup.add(dupGate, flatLift);
+    const legacyFiles = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    legacyFiles.name = 'furnished_v188_security_files';
+    mallGroup.add(dupGate, flatLift, legacyFiles);
     const game = {
       scene: new THREE.Scene(),
       world: { root: new THREE.Group(), colliders, interactables: [], navCache: new Map() },
       mallV70: { group: mallGroup },
-      ch3V22: { feeds: [{ id: 'CAM 02', label: 'WEST JUNCTION', bounds: [-29, -11, -111, -43] }, { id: 'CAM 05', label: 'RECEIVING', bounds: [47, 56, -115, -101] }], route: 'west', luisRoot: new THREE.Group() }
+      ch3V22: { feeds: [{ id: 'CAM 02', label: 'WEST JUNCTION', bounds: [-29, -11, -111, -43] }, { id: 'CAM 05', label: 'RECEIVING', bounds: [47, 56, -115, -101] }], route: 'west', luisRoot: new THREE.Group(), cctvConsole: new THREE.Group(), routeConsole: new THREE.Group() }
     };
     const inst = installFn(game, layout, THREE);
     assert.ok(inst.ready && typeof inst.ready.then === 'function', 'V265 must expose awaitable ready promise');
@@ -433,6 +436,8 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
     assert.equal(typeof inst.unlockSecondaryDoor, 'function', 'V270 must expose unlockSecondaryDoor');
     assert.equal(dupGate.visible, false, 'V270 must hide duplicate shell gate behind East Wing Fire Door');
     assert.equal(flatLift.visible, false, 'V270 must hide blank flat North Service Lift wall and replace with real doors');
+    assert.equal(legacyFiles.visible, false, 'V271 must hide legacy backward Security room furniture');
+    assert.equal(globalThis.window.__PINEWOOD_CH3_V265__?.northLiftVerticalGate, true, 'V271 Ground North Service Lift must use a single vertical roll-up gate matching Level 2');
     inst.setLiftDoorOpen(1);
     inst.setLiftDoorOpen(0);
     await inst.ready;
@@ -493,6 +498,7 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
     inst.dispose();
     assert.equal(dupGate.visible, true, 'dispose must restore hidden shell gate');
     assert.equal(flatLift.visible, true, 'dispose must restore hidden lift wall');
+    assert.equal(legacyFiles.visible, true, 'dispose must restore legacy Security furniture');
   } finally {
     THREE.TextureLoader.prototype.load = prevLoad;
     globalThis.window = prevWin;
@@ -507,4 +513,13 @@ test('V269 evidence overlay module parses cleanly, uses local audio, and provide
   assert.equal(/https?:\/\//i.test(src), false, 'evidence-overlay-v269.js must not reference external URLs');
   assert.ok(src.includes('createAnalyser') && src.includes('getByteTimeDomainData'), 'Tape Player must animate a real-time AnalyserNode sinewave');
   assert.ok(src.includes('Replay Tape') && src.includes('Close & Resume'), 'Overlays must provide Replay and Close buttons');
+});
+
+test('V271 CCTV Surveillance Terminal parses cleanly, uses local assets, and renders live 3D security camera feeds', async () => {
+  const check = spawnSync(process.execPath, ['--check', 'mall/cctv-terminal-v271.js'], { encoding: 'utf8' });
+  assert.equal(check.status, 0, check.stderr || 'cctv-terminal-v271.js syntax check failed');
+  const src = await readFile('mall/cctv-terminal-v271.js', 'utf8');
+  assert.equal(/https?:\/\//i.test(src), false, 'cctv-terminal-v271.js must not reference external URLs');
+  assert.ok(src.includes('CAMERA_VIEWS_V271') && src.includes('game.renderer.render(game.scene, cctvCam)'), 'CCTV terminal must render live 3D security camera viewpoints');
+  assert.ok(src.includes('Close Terminal') && src.includes('NO SIGNAL'), 'CCTV terminal must show offline static & clean close button');
 });

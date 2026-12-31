@@ -40,10 +40,11 @@ import {installChapter1StaffInspectionV151} from './mall/chapter1-staff-inspecti
 import {patchStoryStaffRecognitionV151} from './mall/staff-recognition-source-v151.mjs';
 import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mjs';
 import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=269';
-import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=270';
+import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=271';
 import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=270';
-import {installSecurityChapter3V265,installGroundWallGapSealerV268} from './mall/security-chapter3-v265.js?v=270';
+import {installSecurityChapter3V265,installGroundWallGapSealerV268} from './mall/security-chapter3-v265.js?v=271';
 import {openEvidenceOverlayV269} from './mall/evidence-overlay-v269.js?v=269';
+import {openCctvTerminalV271} from './mall/cctv-terminal-v271.js?v=271';
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
 // Deployment loader for The Attendant: Pinewood Mall.
 // Runtime bundle stays immutable; authored room and world-prop overrides live in /patches.
@@ -370,7 +371,7 @@ try{
   // publication or explicit same-browser Builder preview persists across
   // chapters without touching chapter events or the immutable game bundle.
   window.__PINEWOOD_V70_BRIDGE__={
-   installDialogueAudioV247,prepareDialogueV247,openEvidenceOverlayV269,
+   installDialogueAudioV247,prepareDialogueV247,openEvidenceOverlayV269,openCctvTerminalV271,
    prepareConcourseV202,
    updatePlayerStrideV200:(game,distance,dt,sprint,holding,moving)=>updatePlayerStrideV200(game,distance,dt,sprint,holding,moving,window.matchMedia('(prefers-reduced-motion: reduce)').matches),
    resetPlayerStrideV200,
