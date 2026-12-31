@@ -68,28 +68,34 @@ function makeCanvasTex(THREE, drawFn, w = 512, h = 256) {
   return t;
 }
 
-function makeWallStencil(THREE, text, w = 2.0, h = 0.42, color = 'rgba(210,218,210,0.82)') {
+function makeWallStencil(THREE, text, w = 2.0, h = 0.36, color = 'rgba(218,226,218,0.88)') {
   const tex = makeCanvasTex(THREE, (ctx, c) => {
     ctx.clearRect(0, 0, c.width, c.height);
-    ctx.font = '900 44px "Arial Narrow", Impact, Arial, sans-serif';
+    let fontSize = 54;
+    const maxW = c.width - 144;
+    while (fontSize > 24) {
+      ctx.font = `900 ${fontSize}px "Arial Narrow", Impact, Arial, sans-serif`;
+      if (ctx.measureText(text).width <= maxW) break;
+      fontSize -= 2;
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(8,10,9,0.55)';
+    ctx.fillStyle = 'rgba(8,10,9,0.58)';
     ctx.fillText(text, c.width / 2 + 2, c.height / 2 + 2);
     ctx.fillStyle = color;
     ctx.fillText(text, c.width / 2, c.height / 2);
     ctx.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 40; i++) {
-      const gx = ((i * 89) % c.width);
+    for (let i = 0; i < 36; i++) {
+      const gx = ((i * 113) % c.width);
       const gy = ((i * 53) % c.height);
-      ctx.fillStyle = `rgba(0,0,0,${0.14 + (i % 4) * 0.08})`;
-      ctx.fillRect(gx, gy, 3 + (i % 7), 1 + (i % 3));
+      ctx.fillStyle = `rgba(0,0,0,${0.12 + (i % 4) * 0.06})`;
+      ctx.fillRect(gx, gy, 3 + (i % 6), 1 + (i % 3));
     }
     ctx.globalCompositeOperation = 'source-over';
-  }, 512, 112);
+  }, 768, 128);
   const mat = new THREE.MeshStandardMaterial({
     map: tex, transparent: true, roughness: 0.94, metalness: 0.02,
-    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.FrontSide
   });
   return { mesh: new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat), tex, mat };
 }
@@ -122,9 +128,9 @@ function makeBloodDecalTex(THREE) {
  */
 function buildSculptedLuisRemainsV265(THREE, root, y0, texSet, trackGeo, trackMat, trackTex) {
   const luis = new THREE.Group();
-  // Slumped in SE corner of Secondary Security facing NW toward the barricade doorway
-  luis.position.set(42.55, y0, -102.55);
-  luis.rotation.y = -2.32;
+  // Slumped flush against the real south concrete wall (z = -101.12) facing North into Secondary Security
+  luis.position.set(42.55, y0, -101.42);
+  luis.rotation.y = Math.PI;
   luis.userData.chapter3Setpiece = 'luis-sculpted-v265';
   root.add(luis);
 
@@ -180,10 +186,10 @@ function buildSculptedLuisRemainsV265(THREE, root, y0, texSet, trackGeo, trackMa
     return m;
   };
 
-  // Seated/slumped torso against the SE concrete corner (more upright than Gavin so he reads immediately!)
+  // Seated/slumped torso leaning directly back against the real south concrete wall (z = -101.12)
   const body = new THREE.Group();
-  body.position.set(0, 0.15, 0);
-  body.rotation.set(-0.42, 0.08, -0.18);
+  body.position.set(0, 0.14, -0.04);
+  body.rotation.set(-0.28, 0.06, -0.14);
   luis.add(body);
 
   const pelvisGeo = trackGeo(new THREE.CapsuleGeometry(0.145, 0.16, 10, 16));
@@ -526,7 +532,7 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     }
   }
   if (game.ch3V22?.luisRoot) {
-    game.ch3V22.luisRoot.position.set(42.55, y0, -102.55);
+    game.ch3V22.luisRoot.position.set(42.55, y0, -101.42);
     if (game.ch3V22.luisRoot.visible) {
       game.ch3V22.luisRoot.visible = false;
       hiddenLegacy.push(game.ch3V22.luisRoot);
@@ -626,12 +632,10 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   const barBox = addBox(38.58, y0 + 0.34, -103.12, 0.56, 0.68, 0.52, matHazardWood, -0.16);
   addSolidCollider(38.28, 38.88, -103.40, -102.84, barBox);
 
-  // 5. Primary Security Command Center (North Wall, x: 35..40.5, z: -114.6)
-  // Heavy steel console backing desk + 4-screen LIVE CRT surveillance wall
-  const wallMountZ = -114.48;
-  addBox(37.70, y0 + 0.54, wallMountZ, 4.90, 1.08, 0.72, matDarkSteel);
-  addBox(37.70, y0 + 1.10, wallMountZ + 0.04, 5.02, 0.06, 0.82, matCabinetSteel);
-  addSolidCollider(35.20, 40.20, -114.88, -114.08, root);
+  // 5. Primary Security Command Center (North Wall, x: 35..40.5, z: -114.80)
+  // Recessed wall-mounted 4-screen LIVE CRT surveillance rack cleanly ABOVE cctvConsole & routeConsole (zero overlap!)
+  const wallMountZ = -114.78;
+  addBox(37.70, y0 + 1.92, wallMountZ - 0.04, 4.95, 1.56, 0.16, matDarkSteel);
 
   const feeds = game.ch3V22?.feeds || [
     { id: 'CAM 02', label: 'WEST JUNCTION', bounds: [-29, -11, -111, -43] },
@@ -644,24 +648,84 @@ export function installSecurityChapter3V265(game, layout, THREE) {
     const col = i % 2;
     const row = Math.floor(i / 2);
     const mx = 36.75 + col * 1.90;
-    const my = y0 + 1.56 + (1 - row) * 0.72;
-    addBox(mx, my, wallMountZ - 0.02, 1.18, 0.62, 0.48, matDarkSteel);
+    const my = y0 + 1.62 + (1 - row) * 0.68;
+    addBox(mx, my, wallMountZ + 0.08, 1.18, 0.58, 0.34, matDarkSteel);
     const crt = createLiveCrtMonitorTex(THREE, feed.id, feed.label);
     trackTex(crt.tex);
     const screenMat = trackMat(new THREE.MeshStandardMaterial({
       map: crt.tex, emissiveMap: crt.tex, emissive: 0xffffff, emissiveIntensity: 0.92, roughness: 0.24
     }));
-    const screen = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(0.96, 0.48)), screenMat);
-    screen.position.set(mx, my, wallMountZ + 0.23);
+    const screen = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(0.96, 0.46)), screenMat);
+    screen.position.set(mx, my, wallMountZ + 0.26);
     root.add(screen);
     const ledMat = trackMat(new THREE.MeshStandardMaterial({
       color: 0x1a3828, emissive: 0x3ed982, emissiveIntensity: 0.7, roughness: 0.25
     }));
     const led = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.028, 10, 10)), ledMat);
-    led.position.set(mx + 0.48, my - 0.22, wallMountZ + 0.24);
+    led.position.set(mx + 0.48, my - 0.20, wallMountZ + 0.27);
     root.add(led);
     crtMonitors.push({ feed, crt, screenMat, ledMat });
   });
+
+  // Clear diegetic console headers above CCTV (left) & Shutter Interlock (right) + Security Sector Diagram
+  const makeWallPlate = (title, sub, accent, x, y, z, ry, w = 1.65, h = 0.36) => {
+    const tx = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+      ctx.fillStyle = '#141a18'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = accent; ctx.lineWidth = 8; ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e2eae2'; ctx.font = '900 34px monospace';
+      ctx.fillText(title, c.width / 2, sub ? 44 : 64);
+      if (sub) { ctx.fillStyle = accent; ctx.font = '700 22px monospace'; ctx.fillText(sub, c.width / 2, 88); }
+    }, 512, 128));
+    const m = new THREE.Mesh(
+      trackGeo(new THREE.PlaneGeometry(w, h)),
+      trackMat(new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0x88aa9c, emissiveIntensity: 0.35, roughness: 0.42 }))
+    );
+    m.position.set(x, y, z);
+    m.rotation.y = ry;
+    root.add(m);
+    return m;
+  };
+  makeWallPlate('1. CCTV MATRIX', 'INSPECT FEEDS [E]', '#5fd89c', 36.20, y0 + 2.86, -114.84, 0, 1.72, 0.38);
+  makeWallPlate('2. SHUTTER INTERLOCK', 'SWITCH ROUTE [E]', '#64b8ff', 39.20, y0 + 2.86, -114.84, 0, 1.72, 0.38);
+
+  // Compact side stand for PC tower + coffee cup (west of CCTV console, zero console overlap!)
+  const sideStand = addBox(34.55, y0 + 0.42, -114.42, 0.72, 0.84, 0.68, matCabinetSteel);
+  addSolidCollider(34.15, 34.95, -114.80, -114.04, sideStand);
+
+  // Institutional Security Sector Map mounted cleanly on west wall next to Key Control
+  const sectorMapTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
+    ctx.fillStyle = '#141b1a'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#536e65'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+    ctx.fillStyle = '#d6e4dc'; ctx.font = '900 22px monospace';
+    ctx.fillText('PINEWOOD SECURITY — SECTOR MAP', 24, 38);
+    // Schematic boxes
+    ctx.strokeStyle = '#7db89c'; ctx.lineWidth = 3;
+    ctx.strokeRect(30, 58, 210, 110);
+    ctx.fillStyle = '#9cd9bc'; ctx.font = '700 15px monospace';
+    ctx.fillText('PRIMARY SECURITY', 48, 84);
+    ctx.fillStyle = '#7aa492'; ctx.font = '600 13px monospace';
+    ctx.fillText('CCTV + SHUTTER CTRL', 48, 108);
+    ctx.fillStyle = '#5fd89c'; ctx.fillText('<- WEST MALL', 36, 152);
+    ctx.fillStyle = '#e5a45c'; ctx.fillText('v SOUTH ANNEX', 110, 162);
+    // Secondary Security box
+    ctx.strokeStyle = '#e5a45c'; ctx.strokeRect(250, 92, 224, 76);
+    ctx.fillStyle = '#f2c278'; ctx.font = '700 15px monospace';
+    ctx.fillText('SECONDARY SECURITY', 268, 118);
+    ctx.fillStyle = '#cbb48c'; ctx.font = '600 13px monospace';
+    ctx.fillText('LUIS STATION / VHS DECK', 268, 142);
+    // South Annex -> East Wing bar
+    ctx.strokeStyle = '#6ea2a6'; ctx.strokeRect(30, 182, 444, 54);
+    ctx.fillStyle = '#b4d8dc'; ctx.font = '700 15px monospace';
+    ctx.fillText('SOUTH ANNEX CORRIDOR  --->  EAST WING FIRE DOOR', 42, 214);
+  }, 512, 256));
+  const sectorMap = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(1.62, 0.82)),
+    trackMat(new THREE.MeshStandardMaterial({ map: sectorMapTex, emissiveMap: sectorMapTex, emissive: 0x55776c, emissiveIntensity: 0.28, roughness: 0.55 }))
+  );
+  sectorMap.position.set(29.15, y0 + 1.62, -110.5);
+  sectorMap.rotation.y = Math.PI / 2;
+  root.add(sectorMap);
 
   // Key-Control Pegboard + 1997 Pinewood Sector Diagram on North Wall west of monitors
   const keyBoardTex = trackTex(makeCanvasTex(THREE, (ctx, c) => {
@@ -756,12 +820,12 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   addPipe(29.4, ceilY - 0.18, -99.0, 55.6, ceilY - 0.18, -99.0, 0.050, matConduit);
   addPipe(29.4, ceilY - 0.26, -97.4, 55.6, ceilY - 0.26, -97.4, 0.032, matConduit);
 
-  // 8. Quiet Concrete Doorway Stencils (matching wall face, never floating mid-room!)
+  // 8. Quiet Concrete Doorway Stencils (auto-fitted width so never clipped; FrontSide so never mirrored!)
   const stencils = [
-    { text: 'SECONDARY SECURITY', x: 38.88, y: y0 + 2.74, z: -104.5, ry: -Math.PI / 2, w: 2.0, h: 0.36 },
-    { text: 'WEST MALL SHUTTER',  x: 29.16, y: y0 + 2.94, z: -105.5, ry:  Math.PI / 2, w: 2.0, h: 0.36 },
-    { text: 'SOUTH ANNEX SHUTTER',x: 37.50, y: y0 + 2.94, z: -101.14, ry: Math.PI,     w: 2.0, h: 0.36 },
-    { text: 'EAST WING — STAFF',  x: 55.44, y: y0 + 2.94, z: -99.0,  ry: -Math.PI / 2, w: 2.1, h: 0.38 }
+    { text: 'SECONDARY SECURITY', x: 38.88, y: y0 + 2.86, z: -104.5, ry: -Math.PI / 2, w: 1.96, h: 0.34 },
+    { text: 'WEST MALL',          x: 29.14, y: y0 + 2.98, z: -105.5, ry:  Math.PI / 2, w: 1.85, h: 0.34 },
+    { text: 'SOUTH ANNEX',        x: 37.50, y: y0 + 2.98, z: -101.14, ry: Math.PI,     w: 1.85, h: 0.34 },
+    { text: 'EAST WING',          x: 55.55, y: y0 + 2.98, z: -99.0,  ry: -Math.PI / 2, w: 1.85, h: 0.34 }
   ];
   for (const st of stencils) {
     const s = makeWallStencil(THREE, st.text, st.w, st.h);
@@ -783,20 +847,20 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   // 10. Grounded Local CC0 Institutional Dressing (pre-normalized once per GLB, awaited inside loading screen!)
   const gltfLoader = new GLTFLoader();
   const propSpecs = [
-    // Primary Security command office & 1990s workstation dressing (tucked strictly against walls/desks)
-    { key: 'pcTower',     x: 35.6,  z: -114.3, yOff: 1.13, h: 0.36, rot: 0,      bounds: [29.4, 43.6, -114.7, -101.4], noCol: true },
-    { key: 'cup',         x: 36.7,  z: -114.2, yOff: 1.13, h: 0.13, rot: 0.4,    bounds: [29.4, 43.6, -114.7, -101.4], noCol: true },
-    { key: 'spilledCan',  x: 34.7,  z: -114.2, h: 0.52, rot: 0.2,                bounds: [29.4, 43.6, -114.7, -101.4] },
-    { key: 'boxClosed',   x: 29.6,  z: -113.6, h: 0.54, rot: 0.12,               bounds: [29.4, 43.6, -114.7, -101.4] },
-    { key: 'boxOpen',     x: 29.7,  z: -102.0, h: 0.62, rot: -0.08,              bounds: [29.4, 38.6, -114.7, -101.4] },
+    // Primary Security command office & 1990s workstation dressing (tucked strictly against walls/stands)
+    { key: 'pcTower',     x: 34.45, z: -114.42, yOff: 0.84, h: 0.36, rot: 0,      bounds: [29.4, 43.6, -114.8, -101.4], noCol: true },
+    { key: 'cup',         x: 34.78, z: -114.28, yOff: 0.84, h: 0.13, rot: 0.4,    bounds: [29.4, 43.6, -114.8, -101.4], noCol: true },
+    { key: 'spilledCan',  x: 33.75, z: -114.30, h: 0.52, rot: 0.2,                bounds: [29.4, 43.6, -114.8, -101.4] },
+    { key: 'boxClosed',   x: 29.6,  z: -113.6,  h: 0.54, rot: 0.12,               bounds: [29.4, 43.6, -114.7, -101.4] },
+    { key: 'boxOpen',     x: 29.7,  z: -102.0,  h: 0.62, rot: -0.08,              bounds: [29.4, 38.6, -114.7, -101.4] },
     // Secondary Security archive clutter & knocked chair behind Luis's barricade
-    { key: 'boxClosed',   x: 41.3,  z: -107.4, h: 0.52, rot: 0.18,               bounds: [39.3, 43.7, -107.8, -101.4] },
-    { key: 'deskChair',   x: 41.9,  z: -106.2, h: 0.88, rot: 2.4,                bounds: [39.3, 43.7, -107.8, -101.4] },
-    { key: 'vhs',         x: 43.25, z: -106.4, yOff: 0.80, h: 0.04, rot: 0.35,   bounds: [39.3, 43.7, -107.8, -101.4], noCol: true },
+    { key: 'boxClosed',   x: 41.3,  z: -107.4,  h: 0.52, rot: 0.18,               bounds: [39.3, 43.7, -107.8, -101.4] },
+    { key: 'deskChair',   x: 41.9,  z: -106.2,  h: 0.88, rot: 2.4,                bounds: [39.3, 43.7, -107.8, -101.4] },
+    { key: 'vhs',         x: 43.25, z: -106.4,  yOff: 0.80, h: 0.04, rot: 0.35,   bounds: [39.3, 43.7, -107.8, -101.4], noCol: true },
     // Annex Threshold service corridor utility props (strictly along south wall z=-97.5 so 2.6m lane stays wide open!)
-    { key: 'barrel',      x: 33.4,  z: -97.55, h: 0.92, rot: 0,                  bounds: [29.5, 55.2, -100.7, -97.2] },
-    { key: 'pushCart',    x: 42.2,  z: -97.55, h: 0.88, rot: 0.04,               bounds: [29.5, 55.2, -100.7, -97.2] },
-    { key: 'barrel',      x: 52.6,  z: -97.55, h: 0.92, rot: 0.4,                bounds: [29.5, 55.2, -100.7, -97.2] }
+    { key: 'barrel',      x: 33.4,  z: -97.55,  h: 0.92, rot: 0,                  bounds: [29.5, 55.2, -100.7, -97.2] },
+    { key: 'pushCart',    x: 42.2,  z: -97.55,  h: 0.88, rot: 0.04,               bounds: [29.5, 55.2, -100.7, -97.2] },
+    { key: 'barrel',      x: 52.6,  z: -97.55,  h: 0.92, rot: 0.4,                bounds: [29.5, 55.2, -100.7, -97.2] }
   ];
 
   const loadNormalizedGlb = relPath => {
@@ -910,14 +974,98 @@ export function installSecurityChapter3V265(game, layout, THREE) {
   }
 
   window.__PINEWOOD_CH3_V265__ = {
-    version: 265,
+    version: 268,
     northLiftSpawn: true,
     secondarySecuritySubdivided: true,
     liveCrtWall: crtMonitors.length,
     sculptedLuisRemains: true,
+    luisWallPropped: true,
     pooledPointLights: CH3_LIGHT_POOL_SIZE,
     extraSpotLights: 0,
     eastWingFireDoorAtPortal: true
   };
   return { root, update, syncLights, dispose, ready };
+}
+
+/**
+ * V268 Ground-Floor Wall Gap Sealer: closes all 9 measured horizontal & vertical
+ * black-void seams between rooms on the Ground Floor (G) using the live shell wall
+ * material so walls meet cleanly across Chapters 1, 3, 4, and 6 without altering
+ * physical-shell-v67 or V164 section invariants.
+ */
+export function installGroundWallGapSealerV268(game, layout, THREE) {
+  const root = new THREE.Group();
+  root.name = 'ground_wall_gap_sealer_v268';
+  game.world.root.add(root);
+
+  const geos = [];
+  const addedCols = [];
+  const y0 = layout?.y ?? 0;
+
+  const liveWall = game.mallV70?.group?.getObjectByName?.('security_x_46_-115')
+    || game.mallV70?.group?.getObjectByName?.('north_service_z_-112_-11')
+    || game.mallV70?.group?.getObjectByName?.('food_court_z_-97_29');
+  const matFallback = liveWall?.material
+    ? null
+    : new THREE.MeshStandardMaterial({ color: 0xaba79c, roughness: 0.92, metalness: 0.02 });
+  const mat = liveWall?.material || matFallback;
+
+  const seal = (id, cx, cz, w, d, bottom, top, addCol = false) => {
+    const h = top - bottom;
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const uv = geo.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) {
+      const f = Math.floor(i / 4);
+      const uLen = f < 2 ? d : w;
+      const vLen = (f === 2 || f === 3) ? d : h;
+      uv.setXY(i, uv.getX(i) * uLen / 3, uv.getY(i) * vLen / 3);
+    }
+    uv.needsUpdate = true;
+    geos.push(geo);
+    const m = new THREE.Mesh(geo, mat);
+    m.name = 'v268_seal_' + id;
+    m.position.set(cx, y0 + bottom + h / 2, cz);
+    m.receiveShadow = true;
+    root.add(m);
+    if (addCol && game.world?.colliders) {
+      const c = {
+        minX: cx - w / 2, maxX: cx + w / 2,
+        minZ: cz - d / 2, maxZ: cz + d / 2,
+        navBlock: true, physicalBlock: true, disabled: false, owner: m
+      };
+      game.world.colliders.push(c);
+      addedCols.push(c);
+    }
+    return m;
+  };
+
+  // 1 & 2. Annex Threshold floor-to-ceiling 1.0m gaps at x=46..47 (north z=-101 & south z=-97)
+  seal('annex_north_46_47', 46.5, -101.0, 1.24, 0.24, 0, 3.55, true);
+  seal('annex_south_46_47', 46.5, -97.0,  1.24, 0.24, 0, 3.55, true);
+  // 3. East Gallery upper spandrel above Annex Threshold opening (x=29, z=-101..-97, y=3.44..5.30)
+  seal('east_gallery_annex_upper', 29.0, -99.0, 0.24, 4.24, 3.44, 5.30, false);
+  // 4. Central Gallery north upper spandrel above North Service (z=-112, x=-11..11, y=3.54..5.40)
+  seal('atrium_north_upper', 0.0, -112.0, 22.24, 0.24, 3.54, 5.40, false);
+  // 5 & 6. Central Gallery north-west & north-east upper corner returns (x=-11 z=-112..-111, x=11 z=-112..-110)
+  seal('atrium_nw_corner_upper', -11.0, -111.5, 0.24, 1.24, 3.44, 5.40, false);
+  seal('atrium_ne_corner_upper',  11.0, -111.0, 0.24, 2.24, 3.54, 5.40, false);
+  // 7 & 8. Central Gallery south upper spandrel above Service Vestibule (z=-43, x=7..11) + 0.09m vertical crack at x=8.95
+  seal('atrium_south_vestibule_upper', 9.0, -43.0, 4.24, 0.24, 3.54, 5.40, false);
+  seal('atrium_south_crack_895', 8.96, -43.0, 0.22, 0.24, 0, 3.55, false);
+  // 9. Boarded Lobby / West Gallery ceiling height transition soffit (z=-43, x=-17..-11, y=5.20..6.12)
+  seal('boarded_west_gallery_soffit', -14.0, -43.0, 6.24, 0.24, 5.20, 6.12, false);
+
+  return {
+    root,
+    sealedCount: 9,
+    dispose() {
+      root.removeFromParent();
+      for (const c of addedCols) {
+        const idx = game.world?.colliders?.indexOf(c) ?? -1;
+        if (idx >= 0) game.world.colliders.splice(idx, 1);
+      }
+      geos.forEach(g => g.dispose?.());
+      matFallback?.dispose?.();
+    }
+  };
 }

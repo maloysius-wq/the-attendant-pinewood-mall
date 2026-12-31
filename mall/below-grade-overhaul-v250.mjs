@@ -202,6 +202,18 @@ export function patchBelowGradeV250(source){
   updateBelowGradeV21(dt){`
   );
 
+  // 3A3. V268: Replace makeShutter's solid filled black 'frame' wall box with a real hollow 3-piece steel frame
+  // (left jamb + right jamb + top lintel) so OPEN shutters never leave a solid black wall blocking the doorway!
+  replaceOnce('Hollow steel frame for makeShutter across all chapters',
+    "addBox(g,new THREE.Vector3(0,1.35,0),alongZ?new THREE.Vector3(.35,2.8,5.35):new THREE.Vector3(5.35,2.8,.35),frame);",
+    "if(alongZ){addBox(g,new THREE.Vector3(0,1.35,-2.62),new THREE.Vector3(.36,2.8,.16),frame);addBox(g,new THREE.Vector3(0,1.35,2.62),new THREE.Vector3(.36,2.8,.16),frame);addBox(g,new THREE.Vector3(0,2.76,0),new THREE.Vector3(.38,.22,5.40),frame);}else{addBox(g,new THREE.Vector3(-2.62,1.35,0),new THREE.Vector3(.16,2.8,.36),frame);addBox(g,new THREE.Vector3(2.62,1.35,0),new THREE.Vector3(.16,2.8,.36),frame);addBox(g,new THREE.Vector3(0,2.76,0),new THREE.Vector3(5.40,.22,.38),frame);}"
+  );
+  // 3A4. V268: Clear, direct Chapter 3 objective text aligned with Primary/Secondary Security layout
+  replaceOnce('Clear Chapter 3 objective guidance',
+    "chapter3ObjectiveV22(){const s=this.ch3V22;if(!s)return'Locate Pinewood Security';if(!s.cctvUsed)return'Find primary Security • review the CCTV groups';if(s.routeSwaps<1)return'Use the Security shutter console • choose a route';if(!s.luisSeen)return'Follow the camera routes • find Luis Ortega’s station';if(!s.luisEvidence)return'Recover Luis Ortega’s Security VHS (LS-05)';return'Reach the East Wing fire door';}",
+    "chapter3ObjectiveV22(){const s=this.ch3V22;if(!s)return'Locate Pinewood Security';if(!s.cctvUsed)return'Inspect the CCTV console on the north Security wall';if(s.routeSwaps<1)return'Use the Shutter Interlock console to switch routes';if(!s.luisSeen)return'Enter Secondary Security behind the observation glass';if(!s.luisEvidence)return'Recover Luis Ortega’s Security VHS (LS-05) by the VCR';return'Take South Annex east to the East Wing Fire Door';}"
+  );
+
   // 3B. V263: Crack hiding cabinet doors ajar (0.42 => ~7.4cm physical clear gap between the 9cm-thick GLB doors,
   // ~21 deg horizontal FOV) and place hide eye centered in the upper compartment (y=1.56, z=0.20) so players have
   // genuine limited sight out into the hallway instead of staring at solid metal doors.

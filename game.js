@@ -20,7 +20,7 @@ import {buildGameplayLayoutV70,eyeHeightOnMezzStairV70} from './mall/gameplay-la
 import {VISUAL_VIEWPOINTS_V70} from './mall/visual-anchors-v70.mjs';
 import {CCTV_FEEDS_V70} from './mall/story-placement-v70.mjs';
 import {installNorthstarTraversalV162} from './mall/northstar-traversal-v162.js';
-import {relocateStoryV70,descendToExitV70} from './mall/story-runtime-v70.js?v=265';
+import {relocateStoryV70,descendToExitV70} from './mall/story-runtime-v70.js?v=268';
 import {installVestibuleDoorGameplayV112} from './mall/vestibule-door-gameplay-v112.js';
 import {installChapter1WorkOrderV137,restoreChapter1PickupV137} from './mall/chapter1-workorder-v137.js';
 import {installChapter1CircuitLightsV138} from './mall/chapter1-circuit-lights-v138.js';
@@ -40,9 +40,9 @@ import {installChapter1StaffInspectionV151} from './mall/chapter1-staff-inspecti
 import {patchStoryStaffRecognitionV151} from './mall/staff-recognition-source-v151.mjs';
 import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mjs';
 import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=266';
-import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=267';
+import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=268';
 import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=267';
-import {installSecurityChapter3V265} from './mall/security-chapter3-v265.js?v=265';
+import {installSecurityChapter3V265,installGroundWallGapSealerV268} from './mall/security-chapter3-v265.js?v=268';
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
 // Deployment loader for The Attendant: Pinewood Mall.
 // Runtime bundle stays immutable; authored room and world-prop overrides live in /patches.
@@ -414,6 +414,8 @@ try{
     const result=relocateStoryV70(args);
     args.game.belowGradeV253?.dispose?.();
     args.game.belowGradeV253=args.game.levelIndex===1?installBelowGradeSceneV260(args.game,args.layout,args.THREE):null;
+    args.game.groundGapSealerV268?.dispose?.();
+    args.game.groundGapSealerV268=args.layout.level==='G'?installGroundWallGapSealerV268(args.game,args.layout,args.THREE):null;
     args.game.securityV265?.dispose?.();
     args.game.securityV265=args.game.levelIndex===2?installSecurityChapter3V265(args.game,args.layout,args.THREE):null;
     if(args.game.belowGradeV253?.ready){
