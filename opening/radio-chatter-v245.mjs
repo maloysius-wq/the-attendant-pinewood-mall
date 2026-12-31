@@ -103,8 +103,9 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
 
  // Pre-map per-frame target pitch, formants, and smooth vocal envelope
  const dry=new Float32Array(frames);
- const baseF0=pa?98:overlap?142:162;
- const formantScale=pa?.84:overlap?.92:1.0;
+ // V266: Slightly higher, natural warm female pitch for Renee (205 Hz) and deeper, darker PA pitch for PCAS (78 Hz)
+ const baseF0=pa?78:overlap?178:205;
+ const formantScale=pa?.76:overlap?.98:1.08;
  const randSplit=seeded('split-v257|'+id+'|'+text);
  const bellTab=pa?BELL_PA:BELL_RADIO;
 
@@ -203,7 +204,7 @@ export function renderRadioWav(text,duration,id='',profile='radio'){
  // Warm mellow analog channel (gentle low-pass kills piercing highs; zero 1190 Hz whine; zero 8-bit grit)
  let rnC=seedInt('radio-channel-v256|'+id+'|'+text);
  const low=(hz)=>1-Math.exp(-TWO_PI*hz/sr);
- const aHp=low(pa?110:180),bLp=low(pa?1200:1350);
+ const aHp=low(pa?75:180),bLp=low(pa?1100:1450);
  const na=low(220),nb=low(pa?950:1150);
  const echoLpA=low(950);
  let hp1=0,lp1=0,hp2=0,lp2=0,nh=0,nl=0,nl2=0,echoLp=0;

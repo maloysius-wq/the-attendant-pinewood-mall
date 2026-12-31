@@ -39,9 +39,9 @@ import {installChapter1StaffBelongingsV150} from './mall/chapter1-staff-belongin
 import {installChapter1StaffInspectionV151} from './mall/chapter1-staff-inspection-v151.js';
 import {patchStoryStaffRecognitionV151} from './mall/staff-recognition-source-v151.mjs';
 import {patchChapterHandoffVoiceV152} from './mall/chapter-handoff-voice-v152.mjs';
-import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=264';
+import {patchDialogueV247,installDialogueAudioV247,prepareDialogueV247} from './mall/dialogue-runtime-v247.mjs?v=266';
 import {patchBelowGradeV250} from './mall/below-grade-overhaul-v250.mjs?v=265';
-import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=264';
+import {installBelowGradeSceneV260} from './mall/below-grade-v260.js?v=266';
 import {installSecurityChapter3V265} from './mall/security-chapter3-v265.js?v=265';
 import {paceOriginalDecoyBeepV146} from './mall/chapter1-decoy-response-v146.mjs';
 // Deployment loader for The Attendant: Pinewood Mall.
