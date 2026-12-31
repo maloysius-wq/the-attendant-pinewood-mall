@@ -87,6 +87,121 @@ export function patchBelowGradeV250(source){
     "updateSecurityV22(dt){\n    if(this.levelIndex!==2||!this.ch3V22)return;this.securityV265?.update?.(dt);const s=this.ch3V22,p=this.controls.yaw.position;"
   );
 
+  // 3A2. V267: Full Level 2 North Service Lift escape sequence:
+  // animate door opening -> board lift & turn around -> Attendant charges & door slams shut just in time ->
+  // wait inside the ascending cab until Renee finishes ch2_exit before transitioning to Chapter 3!
+  replaceOnce('Level 2 lift exit resets on chapter reset',
+    "this.hideTransition=null;this.hiddenYaw=0;",
+    "this.hideTransition=null;this.b1LiftExitV267=null;this.hiddenYaw=0;"
+  );
+  replaceOnce('Level 2 lift exit triggers cinematic boarding instead of 1.8s cutoff',
+    "if(this.levelIndex===1&&this.exitObject===o&&o.userData.open){this.storyV17.queueDialogue('ch2_exit',.4);setTimeout(()=>{if(!this.dead)this.winChapter();},1800);}",
+    "if(this.levelIndex===1&&this.exitObject===o&&o.userData.open){if(!this.b1LiftExitV267){this.storyV17.queueDialogue('ch2_exit',.4);this.startB1LiftExitV267(o);}}"
+  );
+  replaceOnce('Level 2 lift exit update intercept and methods',
+    "this.updateHide(dt);this.updateDecoys(dt);this.updateElevator(dt);",
+    "this.updateHide(dt);this.updateDecoys(dt);this.updateElevator(dt);if(this.b1LiftExitV267){this.updateB1LiftExitV267(dt);return;}"
+  );
+  replaceOnce('Insert V267 Level 2 lift exit methods',
+    "  updateBelowGradeV21(dt){",
+`  startB1LiftExitV267(door){
+    const p=this.controls.yaw.position.clone(),yaw=this.controls.yaw.rotation.y,pitch=this.controls.pitch.rotation.x;
+    const baseY=(this.mallLevelYV70??-4.3)+1.70;
+    const normA=a=>THREE.MathUtils.euclideanModulo(a+Math.PI,TAU)-Math.PI;
+    this.b1LiftExitV267={
+      door,t:0,baseY,startPos:p,startYaw:normA(yaw),startPitch:pitch,
+      approachPos:new THREE.Vector3(32.0,baseY,-111.75),
+      cabPos:new THREE.Vector3(32.0,baseY,-113.92),
+      attendantSpawned:false,doorClosed:false,doorImpact:false,stepSoundT:0
+    };
+    this.attendant.stunUntil=this.time+20;
+    UI.hint('North Service Lift opening…');
+  }
+  updateB1LiftExitV267(dt){
+    const ex=this.b1LiftExitV267;if(!ex)return;
+    ex.t+=dt;const t=ex.t,y0=this.mallLevelYV70??-4.3,d=ex.door;
+    const smooth01=v=>{const c=clamp(v,0,1);return c*c*(3-2*c);};
+    // Animate the steel lift shutter smoothly (faster slam on close!)
+    if(d){
+      const rate=ex.doorClosed?12:6.5;
+      d.userData.anim=lerp(d.userData.anim||0,d.userData.open?1:0,smooth(dt,rate));
+      if(d.userData.slab)d.userData.slab.position.y=1.32+d.userData.anim*2.7;
+      if(d.userData.collider)d.userData.collider.disabled=d.userData.anim>.72;
+    }
+    const camPos=this.controls.yaw.position;
+    if(t<1.05){
+      // Phase 1: Lift gate rolls open while player lines up facing north into the lit cab
+      const e=smooth01(t/1.05);
+      camPos.lerpVectors(ex.startPos,ex.approachPos,e);
+      this.controls.yaw.rotation.y=lerp(ex.startYaw,0,e);
+      this.controls.pitch.rotation.x=lerp(ex.startPitch,0,e);
+    }else if(t<2.35){
+      // Phase 2: Step into the lift cab, then spin 180 deg to face south back out the open door
+      const walkE=smooth01((t-1.05)/.78);
+      camPos.lerpVectors(ex.approachPos,ex.cabPos,walkE);
+      camPos.y=ex.baseY+Math.sin(walkE*Math.PI*3)*.032*(1-walkE);
+      if(walkE<.92){ex.stepSoundT+=dt;if(ex.stepSoundT>.30){ex.stepSoundT=0;audio.step(false,false);}}
+      const turnE=smooth01((t-1.52)/.78);
+      this.controls.yaw.rotation.y=lerp(0,Math.PI,turnE);
+      this.controls.pitch.rotation.x=lerp(0,-.04,turnE);
+      if(t>1.45&&!ex.attendantSpawned){
+        ex.attendantSpawned=true;
+        const a=this.attendant;
+        a.awake=true;a.state='hunt';a.root.visible=true;
+        a.root.position.set(31.85,y0,-104.2);a.root.rotation.set(0,Math.PI,0);
+        if(a.prevPos)a.prevPos.copy(a.root.position);
+        UI.hint('Inside the lift — close the gate!');
+      }
+    }else{
+      // Phase 3 & 4: Door slams shut inches before The Attendant reaches the threshold; ride & wait for Renee
+      camPos.copy(ex.cabPos);
+      this.controls.yaw.rotation.y=Math.PI;
+      if(!ex.doorClosed&&t>=2.45){
+        ex.doorClosed=true;
+        if(d)d.userData.open=false;
+        audio.slam();
+        UI.hint('Closing lift gate!');
+      }
+      if(!ex.doorImpact&&t>=2.92){
+        ex.doorImpact=true;
+        audio.impact(.68);
+        UI.static(300);
+        UI.flash();
+        UI.hint('North Service Lift ascending to Security…');
+      }
+      // Brief camera jolt on door slam + subtle ascending cab hum vibration
+      const jolt=ex.doorImpact&&t<3.28?(1-(t-2.92)/.36)*.045:0;
+      const hum=t>3.35?Math.sin(t*30)*.0035:0;
+      camPos.x=ex.cabPos.x+(jolt?Math.sin(t*95)*jolt:0);
+      camPos.y=ex.baseY+hum+(jolt?Math.cos(t*80)*jolt*.5:0);
+      this.controls.pitch.rotation.x=-.04+(jolt?Math.sin(t*70)*jolt*.8:0);
+    }
+    // Drive The Attendant sprinting down b1_stair toward the lift door until the gate slams shut
+    if(ex.attendantSpawned){
+      const a=this.attendant,before=a.root.position.clone();
+      const chargeE=clamp((t-1.45)/1.42,0,1);
+      const targetZ=lerp(-104.2,-111.72,chargeE);
+      a.root.position.set(lerp(31.85,32.0,chargeE),y0,targetZ);
+      a.root.rotation.set(0,Math.PI,0);
+      a.state=chargeE<1?'hunt':'stalk';
+      a.visualV184?.tick?.(dt,this.time,before);
+    }
+    // Keep flashlight aimed & suspense audio ticking
+    this.flashlight.position.copy(camPos);
+    const fdir=new THREE.Vector3();this.camera.getWorldDirection(fdir);
+    this.flashlight.target.position.copy(camPos).add(fdir.multiplyScalar(3));
+    const near=ex.attendantSpawned?(ex.doorImpact?clamp(1-(t-2.92)*.22,.15,.95):.88):.15;
+    audio.tick(dt,near,near*.85,0);
+    // Wait inside the lift until Renee's ch2_exit transmission completes cleanly (with safe fallback timeout)
+    const voiceDone=!audio.voiceBusyV27()&&this.time>=(this.storyVoiceUntilV27||0)-.15&&this.storyQueue.length===0;
+    if((t>=4.8&&voiceDone)||t>=16.0){
+      this.b1LiftExitV267=null;
+      this.winChapter();
+    }
+  }
+  updateBelowGradeV21(dt){`
+  );
+
   // 3B. V263: Crack hiding cabinet doors ajar (0.42 => ~7.4cm physical clear gap between the 9cm-thick GLB doors,
   // ~21 deg horizontal FOV) and place hide eye centered in the upper compartment (y=1.56, z=0.20) so players have
   // genuine limited sight out into the hallway instead of staring at solid metal doors.

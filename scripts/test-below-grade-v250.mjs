@@ -146,6 +146,7 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   assert.ok(source.includes('addFloodBarrierV250(world,9,-5.15)'));
   assert.ok(source.includes('setCabinetDoors(c,.42)') && source.includes('new THREE.Vector3(0,1.56,.20)'), 'V263 cabinet doors must stay cracked ajar with eye centered in upper compartment');
   assert.ok(source.includes('_playPendingV264') && source.includes("err?.name==='AbortError'"), 'V264 music starter must guard pending play() and ignore AbortError');
+  assert.ok(source.includes('startB1LiftExitV267(o)') && source.includes('updateB1LiftExitV267(dt)') && source.includes('!audio.voiceBusyV27()'), 'V267 Level 2 lift exit must animate boarding, Attendant close call, and wait for Renee to finish speaking');
   assert.ok(!source.includes('[-27,-6],[-25,-8],[-5,22],[25,-10],[15,16]'));
 
   const dir = await mkdtemp(join(tmpdir(), 'pinewood-v250-'));
