@@ -46,7 +46,9 @@ export async function prepareConcourseV202(game,index){
     [37.5,-111.5,0],
     [34.0,-105.5,-Math.PI/2],
     [41.2,-104.5,-Math.PI*0.75],
-    [44.0,-99.0,-Math.PI/2]
+    [44.0,-99.0,-Math.PI/2],
+    [20.0,-105.0,Math.PI/2],
+    [0.0,-90.0,0]
    ]:[
     [old.x,old.z,y],
     [old.x,old.z,y+Math.PI]

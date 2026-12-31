@@ -90,17 +90,21 @@ export function patchBelowGradeV250(source){
   // 3A2. V267: Full Level 2 North Service Lift escape sequence:
   // animate door opening -> board lift & turn around -> Attendant charges & door slams shut just in time ->
   // wait inside the ascending cab until Renee finishes ch2_exit before transitioning to Chapter 3!
-  replaceOnce('Level 2 lift exit resets on chapter reset',
+  replaceOnce('Level 2 lift and Chapter 3 exit resets on chapter reset',
     "this.hideTransition=null;this.hiddenYaw=0;",
-    "this.hideTransition=null;this.b1LiftExitV267=null;this.hiddenYaw=0;"
+    "this.hideTransition=null;this.b1LiftExitV267=null;this.ch3ExitV269=null;this.hiddenYaw=0;"
   );
   replaceOnce('Level 2 lift exit triggers cinematic boarding instead of 1.8s cutoff',
     "if(this.levelIndex===1&&this.exitObject===o&&o.userData.open){this.storyV17.queueDialogue('ch2_exit',.4);setTimeout(()=>{if(!this.dead)this.winChapter();},1800);}",
     "if(this.levelIndex===1&&this.exitObject===o&&o.userData.open){if(!this.b1LiftExitV267){this.storyV17.queueDialogue('ch2_exit',.4);this.startB1LiftExitV267(o);}}"
   );
-  replaceOnce('Level 2 lift exit update intercept and methods',
+  replaceOnce('Chapter 3 East Wing fire door exit waits for Renee to finish ch3_exit',
+    "if(this.levelIndex===2&&this.exitObject===o&&o.userData.open){this.storyV17.queueDialogue('ch3_exit',.35);setTimeout(()=>{if(!this.dead)this.completeSecurityV22();},1800);}",
+    "if(this.levelIndex===2&&this.exitObject===o&&o.userData.open){if(!this.ch3ExitV269){this.storyV17.queueDialogue('ch3_exit',.35);this.startCh3ExitV269(o);}}"
+  );
+  replaceOnce('Level 2 and Chapter 3 exit update intercept',
     "this.updateHide(dt);this.updateDecoys(dt);this.updateElevator(dt);",
-    "this.updateHide(dt);this.updateDecoys(dt);this.updateElevator(dt);if(this.b1LiftExitV267){this.updateB1LiftExitV267(dt);return;}"
+    "this.updateHide(dt);this.updateDecoys(dt);this.updateElevator(dt);if(this.b1LiftExitV267){this.updateB1LiftExitV267(dt);return;}if(this.ch3ExitV269){this.updateCh3ExitV269(dt);return;}"
   );
   replaceOnce('Insert V267 Level 2 lift exit methods',
     "  updateBelowGradeV21(dt){",
@@ -199,6 +203,64 @@ export function patchBelowGradeV250(source){
       this.winChapter();
     }
   }
+  startCh3ExitV269(door){
+    const p=this.controls.yaw.position.clone(),yaw=this.controls.yaw.rotation.y,pitch=this.controls.pitch.rotation.x;
+    const baseY=(this.mallLevelYV70??0)+1.70;
+    const normA=a=>THREE.MathUtils.euclideanModulo(a+Math.PI,TAU)-Math.PI;
+    this.ch3ExitV269={
+      door,t:0,baseY,startPos:p,startYaw:normA(yaw),startPitch:pitch,
+      approachPos:new THREE.Vector3(54.45,baseY,-99.0),
+      beyondPos:new THREE.Vector3(56.35,baseY,-99.0),
+      doorClosed:false,stepSoundT:0
+    };
+    this.attendant.stunUntil=this.time+25;
+    UI.hint('East Wing fire door opening…');
+  }
+  updateCh3ExitV269(dt){
+    const ex=this.ch3ExitV269;if(!ex)return;
+    ex.t+=dt;const t=ex.t,d=ex.door;
+    const smooth01=v=>{const c=clamp(v,0,1);return c*c*(3-2*c);};
+    if(d){
+      const rate=ex.doorClosed?11:6.5;
+      d.userData.anim=lerp(d.userData.anim||0,d.userData.open?1:0,smooth(dt,rate));
+      if(d.userData.slab)d.userData.slab.position.y=1.32+d.userData.anim*2.7;
+      if(d.userData.collider)d.userData.collider.disabled=d.userData.anim>.72;
+    }
+    const camPos=this.controls.yaw.position;
+    if(t<1.0){
+      const e=smooth01(t/1.0);
+      camPos.lerpVectors(ex.startPos,ex.approachPos,e);
+      this.controls.yaw.rotation.y=lerp(ex.startYaw,-Math.PI/2,e);
+      this.controls.pitch.rotation.x=lerp(ex.startPitch,0,e);
+    }else if(t<2.15){
+      const walkE=smooth01((t-1.0)/1.15);
+      camPos.lerpVectors(ex.approachPos,ex.beyondPos,walkE);
+      camPos.y=ex.baseY+Math.sin(walkE*Math.PI*3)*.03*(1-walkE);
+      this.controls.yaw.rotation.y=-Math.PI/2;
+      this.controls.pitch.rotation.x=0;
+      if(walkE<.92){ex.stepSoundT+=dt;if(ex.stepSoundT>.32){ex.stepSoundT=0;audio.step(false,false);}}
+    }else{
+      camPos.copy(ex.beyondPos);
+      this.controls.yaw.rotation.y=-Math.PI/2;
+      this.controls.pitch.rotation.x=0;
+      if(!ex.doorClosed){
+        ex.doorClosed=true;
+        if(d)d.userData.open=false;
+        audio.slam();
+        UI.hint('East Wing fire door sealed behind you — listening to Dispatch…');
+      }
+    }
+    this.flashlight.position.copy(camPos);
+    const fdir=new THREE.Vector3();this.camera.getWorldDirection(fdir);
+    this.flashlight.target.position.copy(camPos).add(fdir.multiplyScalar(3));
+    audio.tick(dt,.12,.08,0);
+    // Keep Chapter 3 active until Renee finishes her entire ch3_exit radio line
+    const voiceDone=!audio.voiceBusyV27()&&this.time>=(this.storyVoiceUntilV27||0)-.15&&this.storyQueue.length===0;
+    if((t>=3.8&&voiceDone)||t>=18.0){
+      this.ch3ExitV269=null;
+      this.completeSecurityV22();
+    }
+  }
   updateBelowGradeV21(dt){`
   );
 
@@ -208,10 +270,29 @@ export function patchBelowGradeV250(source){
     "addBox(g,new THREE.Vector3(0,1.35,0),alongZ?new THREE.Vector3(.35,2.8,5.35):new THREE.Vector3(5.35,2.8,.35),frame);",
     "if(alongZ){addBox(g,new THREE.Vector3(0,1.35,-2.62),new THREE.Vector3(.36,2.8,.16),frame);addBox(g,new THREE.Vector3(0,1.35,2.62),new THREE.Vector3(.36,2.8,.16),frame);addBox(g,new THREE.Vector3(0,2.76,0),new THREE.Vector3(.38,.22,5.40),frame);}else{addBox(g,new THREE.Vector3(-2.62,1.35,0),new THREE.Vector3(.16,2.8,.36),frame);addBox(g,new THREE.Vector3(2.62,1.35,0),new THREE.Vector3(.16,2.8,.36),frame);addBox(g,new THREE.Vector3(0,2.76,0),new THREE.Vector3(5.40,.22,.38),frame);}"
   );
-  // 3A4. V268: Clear, direct Chapter 3 objective text aligned with Primary/Secondary Security layout
+  // 3A4. V268/V269: Clear, direct Chapter 3 objective text & meaningful Shutter Interlock hints
   replaceOnce('Clear Chapter 3 objective guidance',
     "chapter3ObjectiveV22(){const s=this.ch3V22;if(!s)return'Locate Pinewood Security';if(!s.cctvUsed)return'Find primary Security • review the CCTV groups';if(s.routeSwaps<1)return'Use the Security shutter console • choose a route';if(!s.luisSeen)return'Follow the camera routes • find Luis Ortega’s station';if(!s.luisEvidence)return'Recover Luis Ortega’s Security VHS (LS-05)';return'Reach the East Wing fire door';}",
-    "chapter3ObjectiveV22(){const s=this.ch3V22;if(!s)return'Locate Pinewood Security';if(!s.cctvUsed)return'Inspect the CCTV console on the north Security wall';if(s.routeSwaps<1)return'Use the Shutter Interlock console to switch routes';if(!s.luisSeen)return'Enter Secondary Security behind the observation glass';if(!s.luisEvidence)return'Recover Luis Ortega’s Security VHS (LS-05) by the VCR';return'Take South Annex east to the East Wing Fire Door';}"
+    "chapter3ObjectiveV22(){const s=this.ch3V22;if(!s)return'Locate Pinewood Security';if(!s.cctvUsed)return'1. Inspect the CCTV console on the north Security wall';if(s.routeSwaps<1)return'2. Flip Shutter Interlock to seal West Mall & open South Annex';if(!s.luisSeen)return'3. Enter Secondary Security behind the observation glass';if(!s.luisEvidence)return'4. Recover Luis Ortega’s Security VHS (LS-05) by the VCR';return'5. Take South Annex east to the East Wing Fire Door';}"
+  );
+  replaceOnce('Clear Shutter Interlock route status hint',
+    "UI.hint(westOpen?'SECURITY ROUTE: west hall open • east hall sealed':'SECURITY ROUTE: east hall open • west hall sealed');",
+    "UI.hint(westOpen?'INTERLOCK: West Mall OPEN • South Annex SEALED':'INTERLOCK: West Mall SEALED • South Annex OPEN (East Wing route)');"
+  );
+
+  // 3A5. V269: Full-game paused Note Reader & Reactive Sinewave Tape Player overlays
+  // Replaces bottom log popup on note/journal/tape pickup across ALL 6 chapters so players can read/listen safely!
+  replaceOnce('Full-game paused Note and Tape evidence overlay on pickup',
+    "UI.subtitle('THE LAST SHIFT',o.userData.text,'log',5200);",
+    "window.__PINEWOOD_V70_BRIDGE__?.openEvidenceOverlayV269?.({game:this,audio,type:t,label:o.userData.label,text:o.userData.text,audioId:o.userData.label==='LS-06'?'recording_jo_ls06':o.userData.label==='LS-08'?'recording_eli_ls08':null});"
+  );
+  replaceOnce('Prevent duplicate LS-06 audio playback outside Tape Player overlay',
+    "else if(o.userData.label==='LS-06'){audio.characterV27('recording_jo_ls06');s.ls06Found=true;",
+    "else if(o.userData.label==='LS-06'){s.ls06Found=true;"
+  );
+  replaceOnce('Prevent duplicate LS-08 audio playback outside Tape Player overlay',
+    "else if(label==='LS-08'){audio.characterV27('recording_eli_ls08');s.eliRecorder=true;",
+    "else if(label==='LS-08'){s.eliRecorder=true;"
   );
 
   // 3B. V263: Crack hiding cabinet doors ajar (0.42 => ~7.4cm physical clear gap between the 9cm-thick GLB doors,

@@ -147,8 +147,11 @@ test('patchBelowGradeV250 assembles cleanly and passes syntax check', async () =
   assert.ok(source.includes('setCabinetDoors(c,.42)') && source.includes('new THREE.Vector3(0,1.56,.20)'), 'V263 cabinet doors must stay cracked ajar with eye centered in upper compartment');
   assert.ok(source.includes('_playPendingV264') && source.includes("err?.name==='AbortError'"), 'V264 music starter must guard pending play() and ignore AbortError');
   assert.ok(source.includes('startB1LiftExitV267(o)') && source.includes('updateB1LiftExitV267(dt)') && source.includes('!audio.voiceBusyV27()'), 'V267 Level 2 lift exit must animate boarding, Attendant close call, and wait for Renee to finish speaking');
+  assert.ok(source.includes('startCh3ExitV269(o)') && source.includes('updateCh3ExitV269(dt)'), 'V269 Chapter 3 East Wing fire door exit must wait for Renee to finish ch3_exit');
+  assert.ok(source.includes('openEvidenceOverlayV269'), 'V269 note/tape pickup must open paused evidence overlay');
+  assert.ok(!source.includes("UI.subtitle('THE LAST SHIFT',o.userData.text,'log',5200)"), 'V269 must replace old bottom popup on note/tape pickup');
   assert.ok(!source.includes('alongZ?new THREE.Vector3(.35,2.8,5.35):new THREE.Vector3(5.35,2.8,.35)'), 'V268 makeShutter must use hollow steel frame jambs instead of a solid black blocking wall');
-  assert.ok(source.includes('Inspect the CCTV console on the north Security wall'), 'V268 Chapter 3 objectives must be clear and specific');
+  assert.ok(source.includes('1. Inspect the CCTV console on the north Security wall'), 'V269 Chapter 3 objectives must be clear and sequential');
   assert.ok(!source.includes('[-27,-6],[-25,-8],[-5,22],[25,-10],[15,16]'));
 
   const dir = await mkdtemp(join(tmpdir(), 'pinewood-v250-'));
@@ -429,8 +432,10 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
         return !activeCols.some(c => x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ);
       }
     };
-    // Observation glass wall along z=-108.1 separates Primary & Secondary Security
-    assert.equal(ch3Layout.canStand(41.5, -108.1), false, 'observation glass wall must separate Primary and Secondary Security');
+    // V269: Observation glass wall sits at z=-109.20 (clear of tape vault shutter at z=-108.8..-107.2)
+    assert.equal(ch3Layout.canStand(41.5, -109.2), false, 'observation glass wall must separate Primary and Secondary Security at z=-109.2');
+    // V269: Locked fire bulkhead seals east_gallery__annex_threshold (x=29, z=-101..-97) so Shutter Interlock is meaningful
+    assert.equal(ch3Layout.canStand(29.0, -99.0), false, 'West Annex fire bulkhead must seal east_gallery__annex_threshold');
 
     const cctv = storyTargetV70({ chapter: 3, type: 'ch3_console_v22', controlId: 'cctv' });
     const route = storyTargetV70({ chapter: 3, type: 'ch3_console_v22', controlId: 'route' });
@@ -440,12 +445,12 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
 
     for (const [name, pt] of [
       ['CCTV Console', cctv], ['Route Console', route], ['LUIS-ROUTE', luisNote],
-      ['Barricade Breach', { x: 39.0, z: -104.2 }], ['LS-05', ls05],
+      ['Barricade Breach', { x: 39.6, z: -103.9 }], ['LS-05', ls05],
       ['Luis Discovery', { x: 41.5, z: -103.5 }], ['West Shutter Approach', { x: 30.2, z: -105.5 }],
       ['East Shutter Approach', { x: 37.5, z: -102.2 }], ['East Wing Fire Door', fireDoor]
     ]) {
-      assert.equal(ch3Layout.canStand(pt.x, pt.z), true, `V265 collider obstructs ${name}`);
-      assert.ok(shortestRouteV70(ch3Layout, layout.spawn, pt).length > 0, `V265 collider blocks route to ${name}`);
+      assert.equal(ch3Layout.canStand(pt.x, pt.z), true, `V269 collider obstructs ${name}`);
+      assert.ok(shortestRouteV70(ch3Layout, layout.spawn, pt).length > 0, `V269 collider blocks route to ${name}`);
     }
     inst.update(0.5);
     inst.dispose();
@@ -454,4 +459,13 @@ test('V265 Chapter 3 Eyes in Security parses cleanly, uses local assets, pools l
     globalThis.window = prevWin;
     globalThis.document = prevDoc;
   }
+});
+
+test('V269 evidence overlay module parses cleanly, uses local audio, and provides Note Reader + reactive sinewave Tape Player', async () => {
+  const check = spawnSync(process.execPath, ['--check', 'mall/evidence-overlay-v269.js'], { encoding: 'utf8' });
+  assert.equal(check.status, 0, check.stderr || 'evidence-overlay-v269.js syntax check failed');
+  const src = await readFile('mall/evidence-overlay-v269.js', 'utf8');
+  assert.equal(/https?:\/\//i.test(src), false, 'evidence-overlay-v269.js must not reference external URLs');
+  assert.ok(src.includes('createAnalyser') && src.includes('getByteTimeDomainData'), 'Tape Player must animate a real-time AnalyserNode sinewave');
+  assert.ok(src.includes('Replay Tape') && src.includes('Close & Resume'), 'Overlays must provide Replay and Close buttons');
 });
